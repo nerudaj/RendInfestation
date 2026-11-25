@@ -2,7 +2,7 @@
 #include "appstate/Game/builders/ActorBuilder.hpp"
 #include "appstate/Game/utility/EntityUtility.hpp"
 
-void EmptyHealthHandlerEngine::update(const dgm::Time& time)
+void EmptyHealthHandlerEngine::update(const dgm::Time&)
 {
     for (auto&& [entity, health] : scene.actors.view<Health>().each())
     {
