@@ -131,7 +131,8 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
     { WeaponModule_PassthruAmmo, "Phaser" },
     { WeaponModule_BigBullet, "Heavy rounds" },
     { WeaponModule_Spikes, "Spikes" },
-    { WeaponModule_Splitter, "Splitter" },
+    { WeaponModule_Splitter, "Cluster Casings" },
+    { WeaponModule_Durable, "Durable Casings" },
     { WeaponModule_Push, "Kickback" },
     { WeaponModule_Turret, "Turret" },
     { WeaponModule_Zap, "Zapper" },
@@ -160,6 +161,7 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
       "is increased." },
     { WeaponModuleDesc_Splitter,
       "Projectiles shatter into smaller projectiles upon impact." },
+    { WeaponModuleDesc_Durable, "Projectile lifespan is tripled." },
     { WeaponModuleDesc_Spikes,
       "Projectiles transform into trip spikes that remain lying on the "
       "floor." },

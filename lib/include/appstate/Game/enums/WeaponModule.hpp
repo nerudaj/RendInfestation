@@ -11,16 +11,21 @@ enum class [[nodiscard]] WeaponModule
     SpreadBarrel_x4,
     SpreadBarrel_x2,
     CadenceBarrel,
+    Burster,
     Ricochet,
     PassthruAmmo,
     BigBullet,
     Splitter,
+    Homing,
+    Durable,
     Spikes,
     Push,
     Dummy,
     ExplosiveAmmo,
     Turret,
     Zap,
+    Freeze,
+    Vampire,
     ExtraHealth,
     ExtraGun,
     ShatteringRicochet,
@@ -35,7 +40,7 @@ constexpr auto ALLOWED_MODULES = std::array {
     WeaponModule::Ricochet,        WeaponModule::PassthruAmmo,
     WeaponModule::BigBullet,       WeaponModule::Spikes,
     WeaponModule::Splitter,        WeaponModule::Push,
-    WeaponModule::Turret,
+    WeaponModule::Turret,          WeaponModule::Durable,
 };
 
 constexpr auto GOLD_MODULES = std::array {
@@ -64,6 +69,8 @@ static inline StringId getModuleName(WeaponModule module)
         return StringId::WeaponModule_BigBullet;
     case WeaponModule::Splitter:
         return StringId::WeaponModule_Splitter;
+    case WeaponModule::Durable:
+        return StringId::WeaponModule_Durable;
     case WeaponModule::Spikes:
         return StringId::WeaponModule_Spikes;
     case WeaponModule::Push:
@@ -110,6 +117,8 @@ static inline StringId getModuleDescription(WeaponModule module)
         return StringId::WeaponModuleDesc_BigBullet;
     case WeaponModule::Splitter:
         return StringId::WeaponModuleDesc_Splitter;
+    case WeaponModule::Durable:
+        return StringId::WeaponModuleDesc_Durable;
     case WeaponModule::Spikes:
         return StringId::WeaponModuleDesc_Spikes;
     case WeaponModule::Push:

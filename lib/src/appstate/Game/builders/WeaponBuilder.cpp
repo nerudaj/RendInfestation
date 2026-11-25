@@ -84,6 +84,10 @@ WeaponBuilder::createWeaponModuleTransformer(WeaponModule module)
             return props;
         };
 
+    case Durable:
+        // this is on purpose, must be handled as a last module
+        return std::identity {};
+
     case Spikes:
         return [](WeaponProperties props)
         {
@@ -204,6 +208,12 @@ Weapon WeaponBuilder::createWeapon(EntityKind ownerKind, WeaponConfig config)
         {
             properties = createWeaponModuleTransformer(module)(properties);
         }
+    }
+
+    if (uni::ranges::contains(config.modules, WeaponModule::Durable))
+    {
+        properties.projectileLifetime =
+            sf::seconds(properties.projectileLifetime.asSeconds() * 3u);
     }
 
     return Weapon {
