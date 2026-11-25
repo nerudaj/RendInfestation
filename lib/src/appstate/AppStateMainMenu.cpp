@@ -48,9 +48,7 @@ void AppStateMainMenu::buildLayout()
         builderFactory.createDefaultLayoutBuilder()
             .withBackgroundImage(
                 dic.resmgr.get<tgui::Texture>("main_screen.png"))
-            .withNoTitle()
-            /*.withTexturedTitle(
-                dic.resmgr.get<tgui::Texture>("main_menu_logo.png"))*/
+            .withTitle(StringId::GameTitle, HeadingLevel::H1)
             .withContent(
                 builderFactory.createButtonListBuilder()
                     .addButton(StringId::SurvivalButton, [&] { onSurvival(); })
@@ -59,7 +57,13 @@ void AppStateMainMenu::buildLayout()
                         StringId::ExitButton,
                         [&] { onExit(); },
                         "MainMenu_Button_Exit")
-                    .build())
+                    .build(ButtonListOptions {
+#ifdef ANDROID
+                        .alignment = tgui::HorizontalAlignment::Left,
+#endif
+                        .width = "33%",
+                        .setFirstButtonFocused = true,
+                    }))
             .withNoCornerButtons()
             .build());
 }
