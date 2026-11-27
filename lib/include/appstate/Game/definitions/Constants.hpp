@@ -21,8 +21,9 @@ constexpr float BASE_FIREBALL_BLAST_RADIUS = 12.f;
 constexpr int EFFECT_FPS = 8;
 constexpr int BASE_ANIMATION_FPS = 8;
 constexpr float MIN_ENEMY_SPAWN_DISTANCE = 256.f;
-constexpr int BASE_TURRET_HEALTH = BASE_PROJECTILE_DAMAGE * 10;
-constexpr int BASE_PLAYER_HEALTH = 100;
+constexpr const int BASE_TURRET_HEALTH = BASE_PROJECTILE_DAMAGE * 10;
+constexpr const int BASE_PLAYER_HEALTH = 100;
+constexpr const float FREEZE_CHANCE = 0.25f;
 
 // Semighosting
 constexpr int SEMIGHOST_PLAYER = 1;
@@ -82,8 +83,11 @@ constexpr const size_t SHOW_DIRECTIONS_TO_ENEMIES_THRESHOLD = 3;
 
 constexpr const size_t MAP_LIMIT = 4;
 const sf::Time RESPAWN_INVINCIBILITY_DURATION = sf::seconds(3);
+const sf::Time FROSTBURN_DURATION = sf::seconds(5);
 constexpr const int EASY_ATTACK_TICKET_COUNT = 4;
 constexpr const int HARD_ATTACK_TICKET_COUNT = 8;
+constexpr const float FROSTBURN_DAMAGE_MULTIPLICATOR = 1.3f;
+constexpr const float FROSTBURN_SPEED_MULTIPLIER = 0.7f;
 
 // Z-indices
 constexpr const int ZINDEX_FLOOR_DECOR = 0;

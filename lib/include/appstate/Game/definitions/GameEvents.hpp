@@ -79,6 +79,7 @@ namespace event
         entt::entity entity;
         int damageAmount;
         sf::Vector2f impactForce;
+        std::vector<StatusEffectType> contractedStatusEffects;
     };
 
     struct [[nodiscard]] WorkbenchOpened final

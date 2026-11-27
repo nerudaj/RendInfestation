@@ -153,6 +153,14 @@ WeaponBuilder::createWeaponModuleTransformer(WeaponModule module)
             return props;
         };
 
+    case Freeze:
+        return [](WeaponProperties props)
+        {
+            props.projectileTraits =
+                props.projectileTraits | ProjectileTraits::Freezing;
+            return props;
+        };
+
     case ShatteringRicochet:
         return [](WeaponProperties props)
         {

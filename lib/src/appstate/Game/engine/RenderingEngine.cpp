@@ -119,7 +119,8 @@ void RenderingEngine::renderWorld(dgm::Window& window)
             { face.origin.x, face.origin.y },
             face.texUvs,
             face.rotation,
-            face.scale);
+            face.scale,
+            face.color);
 
     // Render crosshair
     const auto playerPosition =
@@ -549,6 +550,9 @@ std::vector<Face> RenderingEngine::getActorFaces() const
                     }
                     * skin.scale,
                 .rotation = getEntityRotation(entity, skin.kind),
+                .color = scene.actors.any_of<StatusEffectFrozen>(entity)
+                             ? sf::Color(64, 128, 255, 255)
+                             : sf::Color::White,
             });
         }
     }

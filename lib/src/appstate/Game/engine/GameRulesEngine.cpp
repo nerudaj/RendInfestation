@@ -217,7 +217,17 @@ void GameRulesEngine::operator()(const event::ActorDamaged& e)
 
     auto&& body = scene.actors.get<PhysicsBody>(e.entity);
 
-    health->value -= e.damageAmount;
+    const float damageMultiplier =
+        scene.actors.any_of<StatusEffectFrozen>(e.entity)
+            ? FROSTBURN_DAMAGE_MULTIPLICATOR
+            : 1.f;
+
+    health->value -= static_cast<int>(e.damageAmount * damageMultiplier);
+
+    for (auto&& type : e.contractedStatusEffects)
+    {
+        EntityUtility::applyStatusEffect(scene.actors, e.entity, type);
+    }
 
     if (e.impactForce.length() == 0.f || body.pinned) return;
 
@@ -277,8 +287,8 @@ void GameRulesEngine::operator()(const event::PlayerKilled&)
     health = Health(scene.playerInventory.playerMaxHealth);
     scene.playerInventory.emergencyReviveActive = false;
 
-    EntityUtility::applyStatusEffect<StatusEffectInvincibility>(
-        scene.actors, scene.playerEntity, RESPAWN_INVINCIBILITY_DURATION);
+    EntityUtility::applyStatusEffect(
+        scene.actors, scene.playerEntity, StatusEffectType::Invincibility);
 
     postMessage(StringId::Revived, "updateLedger"_false);
 }
@@ -461,8 +471,25 @@ void GameRulesEngine::handleDamageMarkerToActorCollision(
     auto [skin, health] = scene.actors.try_get<Skin, Health>(actor);
     if (!skin || !health || skin->kind == inventory->originator) return;
 
+    auto&& contractedStatusEffect = std::vector<StatusEffectType>();
+    for (auto&& [type, chance] : inventory->statusEffectChances)
+    {
+        const auto roll = rand() % 100;
+        if (roll / 100.f <= chance) contractedStatusEffect.push_back(type);
+    }
+
     eventQueue.pushEvent<event::ActorDamaged>(
-        actor, inventory->damage, inventory->impactForceImpulse);
+        actor,
+        inventory->damage,
+        inventory->impactForceImpulse,
+        inventory->statusEffectChances
+            | uni::views::filter(
+                [](const std::pair<StatusEffectType, float>& kv)
+                {
+                    const auto roll = rand() % 100;
+                    return roll / 100.f <= kv.second;
+                })
+            | uni::views::keys | uni::ranges::to<std::vector>());
 }
 
 void GameRulesEngine::handleTriggerToActorCollision(

@@ -15,6 +15,7 @@ enum class [[nodiscard]] ProjectileTraits
     Turret = 128,
     Push = 256,
     ShrapnellingBounce = 512,
+    Freezing = 1024,
 };
 
 constexpr ProjectileTraits operator|(ProjectileTraits a, ProjectileTraits b)

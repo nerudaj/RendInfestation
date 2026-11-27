@@ -6,6 +6,7 @@ here.
 #pragma once
 
 #include "appstate/Game/Types.hpp"
+#include "appstate/Game/definitions/StatusEffect.hpp"
 #include "appstate/Game/enums/EntityKind.hpp"
 #include "appstate/Game/enums/InteractionTriggerType.hpp"
 #include "appstate/Game/enums/ProjectileTraits.hpp"
@@ -185,6 +186,7 @@ struct [[nodiscard]] DamageMarkerInventory final
     EntityKind originator = {};
     int damage = {};
     sf::Vector2f impactForceImpulse = {};
+    std::map<StatusEffectType, float> statusEffectChances = {};
 };
 
 struct [[nodiscard]] ProjectileInventory final

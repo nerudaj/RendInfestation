@@ -292,6 +292,11 @@ void GameSceneBuilder::updateLoadoutWithStartingWeapon(
 {
     if (startingWeapon == WeaponCombo::None)
     {
+        artifact.unlockedModules = {
+            WeaponModule::CadenceBarrel,
+            WeaponModule::Freeze,
+            WeaponModule::None,
+        };
         return;
     }
     else if (startingWeapon == WeaponCombo::Random)

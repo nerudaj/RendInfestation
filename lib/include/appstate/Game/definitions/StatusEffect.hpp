@@ -2,12 +2,18 @@
 
 #include <SFML/System/Time.hpp>
 
-struct [[nodiscard]] StatusEffect
+enum class [[nodiscard]] StatusEffectType
+{
+    None,
+    Invincibility,
+    Frost,
+};
+
+struct [[nodiscard]] StatusEffectInvincibility final
 {
 };
 
-struct [[nodiscard]] StatusEffectInvincibility : public StatusEffect
+struct [[nodiscard]] StatusEffectFrozen final
 {
+    float oldMaxSpeed = 0.f;
 };
-
-// NOTE: status effect frozen

@@ -5,6 +5,7 @@
 #include "appstate/Game/definitions/NpcBlackboard.hpp"
 #include "appstate/Game/definitions/ParticleSystemConstants.hpp"
 #include "appstate/Game/definitions/PropConstants.hpp"
+#include "appstate/Game/definitions/StatusEffect.hpp"
 #include "appstate/Game/input/NpcInput.hpp"
 #include "appstate/Game/input/PlayerInput.hpp"
 #include "types/SemanticTypes.hpp"
@@ -298,6 +299,12 @@ entt::entity ActorBuilder::createProjectile(
         actors.emplace<Interval>(
             entity, Interval { .delay = sf::milliseconds(30) });
     }
+
+    if (weapon.defaultProjectileInventory.traits & ProjectileTraits::Freezing)
+    {
+        actors.emplace<StatusEffectFrozen>(entity, StatusEffectFrozen { 0.f });
+    }
+
     return entity;
 }
 
@@ -396,12 +403,20 @@ entt::entity ActorBuilder::createDamageMarker(
             .reportActorCollisions = true,
             .nonblocking = true,
         });
+
+    decltype(DamageMarkerInventory::statusEffectChances) statusEffectChances;
+    if (inventory.traits & ProjectileTraits::Freezing)
+    {
+        statusEffectChances[StatusEffectType::Frost] = FREEZE_CHANCE;
+    }
+
     actors.emplace<DamageMarkerInventory>(
         entity,
         DamageMarkerInventory {
             .originator = inventory.originator,
             .damage = inventory.damage,
             .impactForceImpulse = projectileDirection * pushForce,
+            .statusEffectChances = std::move(statusEffectChances),
         });
     actors.emplace<Lifetime>(entity, sf::Time::Zero);
 

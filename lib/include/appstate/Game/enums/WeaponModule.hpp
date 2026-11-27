@@ -41,6 +41,7 @@ constexpr auto ALLOWED_MODULES = std::array {
     WeaponModule::BigBullet,       WeaponModule::Spikes,
     WeaponModule::Splitter,        WeaponModule::Push,
     WeaponModule::Turret,          WeaponModule::Durable,
+    WeaponModule::Freeze,
 };
 
 constexpr auto GOLD_MODULES = std::array {
@@ -81,6 +82,8 @@ static inline StringId getModuleName(WeaponModule module)
         return StringId::WeaponModule_Turret;
     case WeaponModule::Zap:
         return StringId::WeaponModule_Zap;
+    case WeaponModule::Freeze:
+        return StringId::WeaponModule_Freeze;
     case WeaponModule::ExtraHealth:
         return StringId::WeaponModule_ExtraHealth;
     case WeaponModule::ExtraGun:
@@ -129,6 +132,8 @@ static inline StringId getModuleDescription(WeaponModule module)
         return StringId::WeaponModuleDesc_Turret;
     case WeaponModule::Zap:
         return StringId::WeaponModuleDesc_Zap;
+    case WeaponModule::Freeze:
+        return StringId::WeaponModuleDesc_Freeze;
     case WeaponModule::ExtraHealth:
         return StringId::WeaponModuleDesc_ExtraHealth;
     case WeaponModule::ExtraGun:
