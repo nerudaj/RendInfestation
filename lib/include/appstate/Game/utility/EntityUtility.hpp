@@ -30,16 +30,19 @@ public:
     }
 
     template<>
-    static void applyStatusEffect<StatusEffectFrozen>(
+    void applyStatusEffect<StatusEffectFrozen>(
         entt::registry& actors, entt::entity target, const sf::Time duration)
     {
         if (actors.any_of<StatusEffectFrozen>(target)) return;
 
-        auto&& body = actors.try_get<PhysicsBody>(target);
-        if (!body) return;
+        {
+            auto&& body = actors.try_get<PhysicsBody>(target);
+            if (!body) return;
 
-        actors.emplace<StatusEffectFrozen>(target, body->maxSpeed);
-        actors.get<PhysicsBody>(target).maxSpeed *= FROSTBURN_SPEED_MULTIPLIER;
+            actors.emplace<StatusEffectFrozen>(target, body->maxSpeed);
+            actors.get<PhysicsBody>(target).maxSpeed *=
+                FROSTBURN_SPEED_MULTIPLIER;
+        }
 
         auto future = actors.create();
         actors.emplace<TimedScript>(

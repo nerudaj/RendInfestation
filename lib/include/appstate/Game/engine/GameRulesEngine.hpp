@@ -44,19 +44,13 @@ public:
         EventQueue<GameEvent>& eventQueue,
         GameScene& scene,
         const GameTextureAtlas& atlas,
-        Input& input,
         AudioUtility& audio,
-        const StringProvider<StringId>& strings,
-        SaveManager& saveManager,
-        const size_t mapIdx) noexcept
+        const StringProvider<StringId>& strings) noexcept
         : eventQueue(eventQueue)
         , scene(scene)
         , atlas(atlas)
-        , input(input)
         , audio(audio)
         , strings(strings)
-        , saves(saveManager)
-        , mapIdx(mapIdx)
     {
     }
 
@@ -132,9 +126,6 @@ private:
     EventQueue<GameEvent>& eventQueue;
     GameScene& scene;
     const GameTextureAtlas& atlas;
-    Input& input;
     AudioUtility& audio;
     const StringProvider<StringId>& strings;
-    SaveManager& saves;
-    const size_t mapIdx;
 };

@@ -109,7 +109,7 @@ struct [[nodiscard]] Skin final
     EntityKind kind = EntityKind::Player;
     SkinType skinType = SkinType::PlayerDefault;
     dgm::Animation animation;
-    sf::Vector2f spriteOriginOffsetFromCollider;
+    sf::Vector2f spriteOriginOffsetFromCollider = {};
     float scale = 1.f;
 };
 

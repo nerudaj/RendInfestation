@@ -39,14 +39,7 @@ public:
         , audioUtility(scene, dic.soundPlayer)
         , systemExecutor(
               GameRulesEngine(
-                  gameEvents,
-                  scene,
-                  atlas,
-                  dic.input,
-                  audioUtility,
-                  dic.strings,
-                  dic.saveManager,
-                  gameProps.mapIdx),
+                  gameEvents, scene, atlas, audioUtility, dic.strings),
               AnimationEngine(scene, gameEvents, atlas),
               PhysicsEngine(scene, gameEvents),
               ParticleEngine(scene),

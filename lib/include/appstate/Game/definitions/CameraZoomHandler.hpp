@@ -17,7 +17,7 @@ public:
 public:
     void update(const sf::Time& time, dgm::Camera& camera);
 
-    [[nodiscard]] constexpr const float getCurrentZoom() const noexcept
+    [[nodiscard]] constexpr float getCurrentZoom() const noexcept
     {
         return state == State::Default ? 1.f : 2.f;
     }
