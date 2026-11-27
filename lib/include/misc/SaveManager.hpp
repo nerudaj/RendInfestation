@@ -40,11 +40,6 @@ public:
         return reviveUnlocked;
     }
 
-    [[nodiscard]] constexpr bool areGoldModulesUnlocked() const noexcept
-    {
-        return goldModulesUnlocked;
-    }
-
     [[nodiscard]] constexpr bool isHardModeUnlocked() const noexcept
     {
         return hardModeUnlocked;
@@ -90,13 +85,6 @@ public:
         return UnlockStatus::Ok;
     }
 
-    constexpr UnlockStatus tryUnlockGoldModules() noexcept
-    {
-        return std::exchange(goldModulesUnlocked, true)
-                   ? UnlockStatus::AlreadyUnlocked
-                   : UnlockStatus::Ok;
-    }
-
     UnlockStatus tryUnlockHardMode() noexcept
     {
         return std::exchange(hardModeUnlocked, true)
@@ -112,7 +100,6 @@ private:
     bool wave4startUnlocked = false;
     bool extraWeaponUnlocked = false;
     bool reviveUnlocked = false;
-    bool goldModulesUnlocked = false;
     bool hardModeUnlocked = false;
     std::set<WeaponCombo> unlockedWeaponCombos = { WeaponCombo::None };
     size_t unlockedSurvivalMapCount = 1;

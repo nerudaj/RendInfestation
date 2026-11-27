@@ -10,7 +10,6 @@ namespace Keys
     constexpr const char* ExtraWeapon = "extraWeapon";
     constexpr const char* Combos = "combos";
     constexpr const char* Revive = "revive";
-    constexpr const char* GoldModules = "goldModules";
     constexpr const char* HardMode = "hardMode";
     constexpr const char* SurvivalMapCount = "unlockedSurvivalMapCount";
 }; // namespace Keys
@@ -23,19 +22,10 @@ void to_json(nlohmann::json& j, const SaveManager& mgr)
     j[Keys::ExtraWeapon] = mgr.extraWeaponUnlocked;
     j[Keys::Combos] = mgr.unlockedWeaponCombos;
     j[Keys::Revive] = mgr.reviveUnlocked;
-    j[Keys::GoldModules] = mgr.goldModulesUnlocked;
     j[Keys::HardMode] = mgr.hardModeUnlocked;
     j[Keys::SurvivalMapCount] = mgr.unlockedSurvivalMapCount;
 
-    if (!mgr.goldModulesUnlocked
-        && mgr.unlockedWeaponCombos.contains(WeaponCombo::Obliterator))
-    {
-        throw std::runtime_error(
-            "Corrupted save - obliterator cannot be unlocked before gold "
-            "modules");
-    }
-    else if (
-        mgr.unlockedSurvivalMapCount < 1
+    if (mgr.unlockedSurvivalMapCount < 1
         || mgr.unlockedSurvivalMapCount > MAP_LIMIT)
     {
         throw std::runtime_error(
@@ -79,7 +69,6 @@ void from_json(const nlohmann::json& j, SaveManager& mgr)
 
     if (jsonVersion >= 6)
     {
-        j.at(Keys::GoldModules).get_to(mgr.goldModulesUnlocked);
         j.at(Keys::HardMode).get_to(mgr.hardModeUnlocked);
     }
 }

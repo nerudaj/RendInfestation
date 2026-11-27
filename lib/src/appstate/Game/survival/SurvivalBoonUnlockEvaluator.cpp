@@ -121,16 +121,6 @@ void SurvivalBoonUnlockEvaluator::evaluateUnlocks(
         postMessage(StringId::NewWeaponComboUnlocked);
     }
 
-    // Note: this unlocks when the player unlocks all base combos
-    // obliterator is from gold modules, so impossible to get at that stage
-    // but it makes for a great delimiter
-    if (saves.getUnlockedCombos().size()
-            == std::to_underlying(WeaponCombo::Obliterator)
-        && saves.tryUnlockGoldModules() == UnlockStatus::Ok)
-    {
-        postMessage(StringId::GoldModulesUnlocked);
-    }
-
     if (playerInventory.emergencyReviveActive
         && saves.tryUnlockRevive() == UnlockStatus::Ok)
     {
