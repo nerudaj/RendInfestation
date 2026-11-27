@@ -40,20 +40,26 @@ void AppStateWeaponModification::draw()
 
 void AppStateWeaponModification::buildLayout()
 {
-    auto&& hbox = tgui::HorizontalLayout::create();
+#ifdef ANDROID
+    auto&& box = tgui::HorizontalLayout::create({ "90%", "80%" });
+#else
+    auto&& box = tgui::VerticalLayout::create({ "50%", "80%" });
+#endif
+
+    TguiHelper::centerInParent(box);
 
     auto&& weapon1Panel = buildLoadoutPanel(0);
     auto&& weapon2Panel = buildLoadoutPanel(1);
 
-    hbox->add(weapon1Panel);
-    hbox->addSpace(0.05f);
-    hbox->add(weapon2Panel);
+    box->add(weapon1Panel);
+    box->addSpace(0.05f);
+    box->add(weapon2Panel);
 
     dic.gui.rebuildWith(
         dic.guiBuilderFactory.createSimpleLayoutBuilder()
             .withNoBackground()
             .withNoTitle()
-            .withContent(hbox)
+            .withContent(box)
             .withNoBottomLeftButton()
             .withBottomRightButton(StringId::Apply, [&] { onResume(); })
             .build());
@@ -95,7 +101,7 @@ AppStateWeaponModification::buildLoadoutPanel(size_t loadoutIdx)
     // === module select buttons ===
     auto&& buttonHbox = tgui::HorizontalLayout::create(
         { "100%", 3 * dic.sizer.getBaseContainerHeight() });
-    buttonHbox->setPosition({ "0%", "100% - height - ClearButton.height" });
+    buttonHbox->setPosition({ "0%", "50% - height / 2" });
 
     for (auto idx : std::views::iota(0u, 3u))
     {
@@ -105,21 +111,6 @@ AppStateWeaponModification::buildLoadoutPanel(size_t loadoutIdx)
     }
 
     panel->add(buttonHbox, "ModuleButtonsHbox");
-
-    // === image ===
-    auto&& imageGroup = tgui::Group::create(
-        { "100%",
-          "100% - WeaponTitle.height - ModuleButtonsHbox.height - "
-          "ClearButton.height" });
-    imageGroup->setPosition({ "0%", "WeaponTitle.height" });
-
-    auto&& imagePanel = tgui::Panel::create({ "height * 16 / 9", "80%" });
-    TguiHelper::centerInParent(imagePanel);
-    imagePanel->getRenderer()->setTextureBackground(
-        dic.resmgr.get<tgui::Texture>("placeholder16_9.png"));
-    imageGroup->add(imagePanel);
-
-    panel->add(imageGroup);
 
     return panel;
 }
