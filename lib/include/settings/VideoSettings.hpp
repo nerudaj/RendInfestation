@@ -24,7 +24,7 @@ struct [[nodiscard]] VideoSettingsStorageModel final
 #endif
     float uiScale = 1.f;
     bool renderColliders = false;
-    int fpsLimit = 3;
+    int fpsLimit = 120;
 };
 
 namespace sf
