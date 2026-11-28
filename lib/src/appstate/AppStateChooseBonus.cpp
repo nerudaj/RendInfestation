@@ -179,7 +179,7 @@ AppStateChooseBonus::generatePickerSelection(const bool allowGoldModules)
     }
 
     // If draft pool is small enough, we can try the gold modules
-    if (draftPool.size() <= 2 && allowGoldModules)
+    if (draftPool.size() <= 3 && allowGoldModules)
     {
         for (auto&& goldModule : GOLD_MODULES)
         {
