@@ -157,6 +157,9 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
                     WidgetOptions {
                         .enabled = saveMgr.isHardModeUnlocked(),
                     }))
+#ifndef ANDROID
+            .addGap()
+#endif
             .addFullRowOption(getStartingWeaponLabel())
             .addFullRowOption(WidgetBuilder::createListChoice(
                 unlockedCombosLabels,
