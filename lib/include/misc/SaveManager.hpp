@@ -1,6 +1,7 @@
 #pragma once
 
 #include "appstate/Game/enums/WeaponCombo.hpp"
+#include "misc/Compatibility.hpp"
 #include <nlohmann/json.hpp>
 
 enum class [[nodiscard]] UnlockStatus : bool
@@ -50,6 +51,19 @@ public:
         return unlockedWeaponCombos;
     }
 
+    bool wasComboSeen(const WeaponCombo combo) const noexcept
+    {
+        return seenUnlockedWeaponCombos.contains(combo);
+    }
+
+    bool anyUnseenCombos() const noexcept
+    {
+        return uni::ranges::any_of(
+            unlockedWeaponCombos,
+            [&](const WeaponCombo combo)
+            { return !seenUnlockedWeaponCombos.contains(combo); });
+    }
+
     [[nodiscard]] constexpr bool
     isNthSurvivalMapUnlocked(size_t mapIdx) const noexcept
     {
@@ -85,6 +99,12 @@ public:
         return UnlockStatus::Ok;
     }
 
+    void markUnlockedWeaponComboAsSeen(const WeaponCombo combo)
+    {
+        assert(unlockedWeaponCombos.contains(combo));
+        seenUnlockedWeaponCombos.insert(combo);
+    }
+
     UnlockStatus tryUnlockHardMode() noexcept
     {
         return std::exchange(hardModeUnlocked, true)
@@ -95,12 +115,13 @@ public:
     UnlockStatus tryUnlockSurvivalMap(size_t idx);
 
 private:
-    const static inline int version = 6;
+    const static inline int version = 7;
     std::vector<int> bestScores = {};
     bool wave4startUnlocked = false;
     bool extraWeaponUnlocked = false;
     bool reviveUnlocked = false;
     bool hardModeUnlocked = false;
     std::set<WeaponCombo> unlockedWeaponCombos = { WeaponCombo::None };
+    std::set<WeaponCombo> seenUnlockedWeaponCombos = { WeaponCombo::None };
     size_t unlockedSurvivalMapCount = 1;
 };

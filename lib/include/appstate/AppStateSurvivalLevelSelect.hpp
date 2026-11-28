@@ -27,6 +27,8 @@ private:
 
     tgui::Container::Ptr buildBoonSelectLayout();
 
+    tgui::Label::Ptr getStartingWeaponLabel() const;
+
     void buildMapDetailLayout(tgui::Container::Ptr parent, size_t mapIdx);
 
     void onMapSelected(size_t mapIdx);

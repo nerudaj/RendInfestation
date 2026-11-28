@@ -9,6 +9,7 @@ namespace Keys
     constexpr const char* Wave4 = "wave4";
     constexpr const char* ExtraWeapon = "extraWeapon";
     constexpr const char* Combos = "combos";
+    constexpr const char* SeenCombos = "seenCombos";
     constexpr const char* Revive = "revive";
     constexpr const char* HardMode = "hardMode";
     constexpr const char* SurvivalMapCount = "unlockedSurvivalMapCount";
@@ -21,6 +22,7 @@ void to_json(nlohmann::json& j, const SaveManager& mgr)
     j[Keys::Wave4] = mgr.wave4startUnlocked;
     j[Keys::ExtraWeapon] = mgr.extraWeaponUnlocked;
     j[Keys::Combos] = mgr.unlockedWeaponCombos;
+    j[Keys::SeenCombos] = mgr.seenUnlockedWeaponCombos;
     j[Keys::Revive] = mgr.reviveUnlocked;
     j[Keys::HardMode] = mgr.hardModeUnlocked;
     j[Keys::SurvivalMapCount] = mgr.unlockedSurvivalMapCount;
@@ -70,6 +72,11 @@ void from_json(const nlohmann::json& j, SaveManager& mgr)
     if (jsonVersion >= 6)
     {
         j.at(Keys::HardMode).get_to(mgr.hardModeUnlocked);
+    }
+
+    if (jsonVersion >= 7)
+    {
+        j.at(Keys::SeenCombos).get_to(mgr.seenUnlockedWeaponCombos);
     }
 }
 

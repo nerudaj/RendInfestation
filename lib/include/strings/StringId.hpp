@@ -49,6 +49,8 @@ enum class [[nodiscard]] StringId
     SurvivalMap03_Locked,
     SurvivalMap04_Name,
     BestScore,
+    NewAvailable,
+    New,
 
     // Options
     Apply,

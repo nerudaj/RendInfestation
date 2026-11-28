@@ -99,8 +99,18 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
         | std::views::transform(
             [&](WeaponCombo combo)
             {
-                return std::string(
+                const auto baseLabel = std::string(
                     dic.strings.getString(getWeaponComboName(combo)));
+
+                if (!dic.saveManager.wasComboSeen(combo))
+                {
+                    return std::format(
+                        "{} ({})",
+                        baseLabel,
+                        dic.strings.getString(StringId::New));
+                }
+
+                return baseLabel;
             })
         | std::ranges::to<std::vector>();
 
@@ -147,8 +157,7 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
                     WidgetOptions {
                         .enabled = saveMgr.isHardModeUnlocked(),
                     }))
-            //.addGap()
-            .addLabel(StringId::StartingWeapon)
+            .addFullRowOption(getStartingWeaponLabel())
             .addFullRowOption(WidgetBuilder::createListChoice(
                 unlockedCombosLabels,
                 0u,
@@ -156,6 +165,7 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
                 {
                     auto&& combos = saveMgr.getUnlockedCombos()
                                     | std::ranges::to<std::vector>();
+                    saveMgr.markUnlockedWeaponComboAsSeen(combos.at(pageIdx));
                     gameProps.boons.startingWeapon = combos.at(pageIdx);
                 },
                 dic.sizer,
@@ -163,6 +173,19 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
             .build());
 
     return boonSelectPanel;
+}
+
+tgui::Label::Ptr AppStateSurvivalLevelSelect::getStartingWeaponLabel() const
+{
+    const auto text =
+        dic.saveManager.anyUnseenCombos()
+            ? std::format(
+                  "{} ({})",
+                  dic.strings.getString(StringId::StartingWeapon),
+                  dic.strings.getString(StringId::NewAvailable))
+            : std::string(dic.strings.getString(StringId::StartingWeapon));
+
+    return WidgetBuilder::createTextLabel(text, dic.sizer, "justify"_true);
 }
 
 void AppStateSurvivalLevelSelect::buildMapDetailLayout(

@@ -53,6 +53,8 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
       "You need to beat wave 12 of Botanical Sector to unlock this map." },
     { SurvivalMap04_Name, "Bonus: Devlog map" },
     { BestScore, "Best score" },
+    { NewAvailable, "New available!" },
+    { New, "New" },
 
     // Options
     { Apply, "Apply" },
