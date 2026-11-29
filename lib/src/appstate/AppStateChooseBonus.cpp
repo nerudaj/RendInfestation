@@ -132,6 +132,7 @@ AppStateChooseBonus::generatePickerSelection(const bool allowGoldModules)
     draftPool.insert(WeaponModule::Ricochet);
     draftPool.insert(WeaponModule::PassthruAmmo);
     draftPool.insert(WeaponModule::Push);
+    draftPool.insert(WeaponModule::Freeze);
 
     auto& unlockedModules = scene.playerInventory.unlockedModules;
 
@@ -167,6 +168,13 @@ AppStateChooseBonus::generatePickerSelection(const bool allowGoldModules)
         && scene.playerInventory.loadout.weapons.size() == 1)
     {
         draftPool.insert(WeaponModule::ExtraGun);
+    }
+
+    if (unlockedModules.contains(WeaponModule::Spikes)
+        || unlockedModules.contains(WeaponModule::Dummy)
+        || unlockedModules.contains(WeaponModule::Turret))
+    {
+        draftPool.insert(WeaponModule::Durable);
     }
 
     // Clear already unlocked modules
