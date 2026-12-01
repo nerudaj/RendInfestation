@@ -185,8 +185,8 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
       "Projectile shatters into smaller projectiles upon hitting the wall. "
       "These can shatter again upon hitting another wall" },
     { WeaponModuleDesc_PulseRounds,
-      "Projectiles gets bigger and more powerful, while being faster and with "
-      "shorter cooldowns than Heavy rounds." },
+      "Projectiles get bigger and more powerful, while remaining faster with "
+      "shorter cooldowns than Heavy Rounds." },
     { WeaponModuleDesc_AutomaticShotgun,
       "Shoots 3 projectiles per shot really, really fast." },
 
