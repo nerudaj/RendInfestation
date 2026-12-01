@@ -151,7 +151,7 @@ void AppStateOptions::onAudioVideoTabSelected(tgui::Container::Ptr content)
                 StringId::EnableFullscreen,
                 WidgetBuilder::createCheckbox(
                     dic.settings.video.fullscreen,
-                    [&](bool val)
+                    [&](const bool val)
                     {
                         dic.settings.video.fullscreen = val;
                         app.window.toggleFullscreen();
@@ -183,7 +183,7 @@ void AppStateOptions::onAudioVideoTabSelected(tgui::Container::Ptr content)
                 StringId::SetUiScale,
                 WidgetBuilder::createSlider(
                     dic.settings.video.uiScale,
-                    [&](float val) { dic.settings.video.uiScale = val; },
+                    [&](const float val) { dic.settings.video.uiScale = val; },
                     dic.gui,
                     dic.sizer,
                     SliderProperties {
@@ -207,14 +207,14 @@ void AppStateOptions::onAudioVideoTabSelected(tgui::Container::Ptr content)
                 StringId::RenderColliders,
                 WidgetBuilder::createCheckbox(
                     dic.settings.video.renderColliders,
-                    [&](bool val)
+                    [&](const bool val)
                     { dic.settings.video.renderColliders = val; }))
             .addOption(
                 StringId::SetTheme,
                 WidgetBuilder::createDropdown(
                     dic.resmgr.getLoadedResourceIds<tgui::Theme::Ptr>().value(),
                     "",
-                    [&](size_t idx)
+                    [&](const size_t idx)
                     {
                         dic.gui.setTheme(dic.resmgr.get<tgui::Theme::Ptr>(
                             dic.resmgr.getLoadedResourceIds<tgui::Theme::Ptr>()
@@ -228,7 +228,8 @@ void AppStateOptions::onAudioVideoTabSelected(tgui::Container::Ptr content)
                 StringId::MusicVolume,
                 WidgetBuilder::createSlider(
                     dic.settings.audio.musicVolume,
-                    [&](float val) { dic.settings.audio.musicVolume = val; },
+                    [&](const float val)
+                    { dic.settings.audio.musicVolume = val; },
                     dic.gui,
                     dic.sizer,
                     SliderProperties { .valueFormatter = intValueFormatter,
@@ -239,7 +240,8 @@ void AppStateOptions::onAudioVideoTabSelected(tgui::Container::Ptr content)
                 StringId::SoundVolume,
                 WidgetBuilder::createSlider(
                     dic.settings.audio.soundVolume,
-                    [&](float val) { dic.settings.audio.soundVolume = val; },
+                    [&](const float val)
+                    { dic.settings.audio.soundVolume = val; },
                     dic.gui,
                     dic.sizer,
                     SliderProperties { .valueFormatter = intValueFormatter,
@@ -260,7 +262,7 @@ void AppStateOptions::onInputTabSelected(tgui::Container::Ptr content)
                 StringId::GamepadDeadzone,
                 WidgetBuilder::createSlider(
                     dic.settings.input.gamepadDeadzone,
-                    [&](float val)
+                    [&](const float val)
                     { dic.settings.input.gamepadDeadzone = val; },
                     dic.gui,
                     dic.sizer,
@@ -272,26 +274,25 @@ void AppStateOptions::onInputTabSelected(tgui::Container::Ptr content)
                 StringId::CursorSpeed,
                 WidgetBuilder::createSlider(
                     dic.settings.input.cursorSpeed,
-                    [&](float val) { dic.settings.input.cursorSpeed = val; },
+                    [&](const float val)
+                    { dic.settings.input.cursorSpeed = val; },
                     dic.gui,
                     dic.sizer,
                     SliderProperties { .valueFormatter = intValueFormatter,
                                        .low = 100.f,
                                        .high = 1000.f,
                                        .step = 10.f }))
-#if defined(_DEBUG) or defined(ANDROID)
             .addOption(
                 StringId::ShowTouchControls,
                 WidgetBuilder::createCheckbox(
                     dic.settings.input.showTouchControls,
-                    [&](bool val)
+                    [&](const bool val)
                     { dic.settings.input.showTouchControls = val; }))
-#endif
             .addOption(
                 StringId::CameraFollowsCrosshair,
                 WidgetBuilder::createCheckbox(
                     dic.settings.input.cameraFollowsCrosshair,
-                    [&](bool val)
+                    [&](const bool val)
                     { dic.settings.input.cameraFollowsCrosshair = val; }))
             .addSeparator()
             .addOption(

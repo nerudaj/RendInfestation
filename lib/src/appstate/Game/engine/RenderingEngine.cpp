@@ -433,7 +433,8 @@ void RenderingEngine::renderHudNavigationArrows(dgm::Window& window)
 void RenderingEngine::renderTouchControls(
     dgm::Window& window, const bool renderAllTouchControls)
 {
-    auto&& finally = Finally([this] { hudSprite.setScale({ 1.f, 1.f }); });
+    [[maybe_unused]] auto&& finally =
+        Finally([this] { hudSprite.setScale({ 1.f, 1.f }); });
 
     auto& model = touchController.getTouchModel();
     dgm::Circle thumb({ 0.f, 0.f }, 16.f);
