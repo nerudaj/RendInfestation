@@ -56,19 +56,21 @@ int SurvivalGameDirector::markKilledEnemy(const Skin& skin)
 
 int SurvivalGameDirector::getScoreForEnemy(const Skin& skin) const
 {
-    auto score = [](const Skin& skin) -> int
+    auto&& [score, hardModeMultiplier] = [](const Skin& skin) -> std::pair<int, float>
     {
         if (skin.skinType == SkinType::Scuttlebug)
-            return 1;
+            return {1, 1.1f};
         else if (skin.skinType == SkinType::ScuttlebugBlue)
-            return 2;
+            return {2, 1.2f};
         else if (skin.skinType == SkinType::Bighead)
-            return 4;
+            return {4, 1.4f};
         else if (skin.skinType == SkinType::Beholder)
-            return 8;
-        return 0;
+            return {8, 1.6f};
+        return {0, 0.f};
     }(skin);
 
+    if (hardMode)
+        return static_cast<int>(score * context.wave * hardModeMultiplier);
     return score * context.wave;
 }
 
