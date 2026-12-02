@@ -1,6 +1,6 @@
 #include "appstate/Game/engine/PhysicsEngine.hpp"
 
-void PhysicsEngine::update(const dgm::Time& time)
+void PhysicsEngine::fixedUpdate(const sf::Time& time)
 {
     spatialIndex.clear();
     for (auto&& [entity, collider] : scene.actors.view<Collider>().each())
@@ -29,13 +29,13 @@ void PhysicsEngine::update(const dgm::Time& time)
 template<class T>
     requires std::same_as<T, dgm::Circle> || std::same_as<T, dgm::Rect>
 void PhysicsEngine::updateForConcreteCollider(
-    const dgm::Time& time,
+    const sf::Time& time,
     entt::entity entity,
     T& collider,
     const ColliderOptions& options,
     PhysicsBody& body)
 {
-    auto moment = body.forward * time.getDeltaTime();
+    auto moment = body.forward * time.asSeconds();
 
     if (dgm::Collision::advanced(
             body.useAltMesh ? scene.altLevelMesh : scene.levelMesh,

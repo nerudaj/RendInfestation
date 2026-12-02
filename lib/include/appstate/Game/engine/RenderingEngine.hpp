@@ -28,13 +28,13 @@ public:
     RenderingEngine(const RenderingEngine&) = delete;
 
 public:
-    void update(const dgm::Time& time);
-
-    void updateCameraPosition(const dgm::Time& time);
+    void lateUpdate(const dgm::Time& time);
 
     void draw(dgm::Window& window);
 
 private:
+    void updateCameraPosition(const dgm::Time& time);
+
     static dgm::Camera createFullscreenCamera(
         const sf::Vector2f& currentResolution,
         const sf::Vector2f& desiredResolution);
@@ -101,6 +101,11 @@ private:
     const TouchController& touchController;
     const StringProvider<StringId>& strings;
     const dgm::ResourceManager& resmgr;
+    // NOTE: if the cameras were part of the scene (at least the world camera)
+    // I could turn CameraZoomHandler into an ESC system
+    // I need to reconsider what are the responsibilites/dependencies of dgm::Camera
+    // and whether there could be more lightweight implementation so it is easier to
+    // initialize and put into the scene directly
     dgm::Camera worldCamera;
     dgm::Camera hudCamera;
     dgm::Camera touchInputCamera;

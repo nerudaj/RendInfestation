@@ -46,7 +46,7 @@ RenderingEngine::RenderingEngine(
         scene.actors.get<Collider>(scene.playerEntity).getPosition());
 }
 
-void RenderingEngine::update(const dgm::Time& time)
+void RenderingEngine::lateUpdate(const dgm::Time& time)
 {
     worldCamera.update(time);
     fpsCounter.update(time.getDeltaTime());
