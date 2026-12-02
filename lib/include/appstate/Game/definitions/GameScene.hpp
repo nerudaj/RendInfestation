@@ -58,7 +58,7 @@ struct [[nodiscard]] GameScene final
     std::vector<sf::Vector2f> playerSpawns;
     std::vector<sf::Vector2f> enemySpawns;
     const std::vector<LightSource> lights;
-    std::optional<SurvivalGameDirector> survivalGameDirector = std::nullopt;
+    std::optional<SurvivalSpawnerContext> survivalContext = std::nullopt;
     HudMessage hudMessage;
     std::optional<InteractionTriggerInventory> interactionTrigger =
         std::nullopt;

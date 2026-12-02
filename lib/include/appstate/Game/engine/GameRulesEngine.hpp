@@ -29,13 +29,6 @@
  *
  * Also - put all entites under "entites" folder and namespace instead of
  * definitions.
- *
- * An extra thought - can I intermix ECS with event queue? If every single
- * system participates in event handling then it could arbitrarily prolong
- * runtime without added benefit. Shall event handlers be always logically
- * separated from systems, even if they are implemented by the same classes (and
- * should they be implemented by the same classes if those classes don't have
- * internal state?)
  */
 class [[nodiscard]] GameRulesEngine final
 {

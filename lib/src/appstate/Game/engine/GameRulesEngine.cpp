@@ -172,11 +172,9 @@ void GameRulesEngine::operator()(const event::ObjectDestroyed& e)
     if (skin && skin->kind == EntityKind::Npc)
     {
         assert(skin->skinType != SkinType::Turret);
-        if (scene.survivalGameDirector)
-            scene.status.score +=
-                scene.survivalGameDirector->markKilledEnemy(*skin);
-        ++scene.status.enemiesKilled;
+        eventQueue.pushEvent<event::EnemyNpcKilled>(skin->skinType);
 
+        ++scene.status.enemiesKilled;
         ActorBuilder::createParticleSystem(
             scene.actors,
             scene.actors.get<Collider>(e.entity).getPosition(),

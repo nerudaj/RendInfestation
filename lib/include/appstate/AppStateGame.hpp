@@ -13,6 +13,7 @@
 #include "appstate/Game/engine/ParticleEngine.hpp"
 #include "appstate/Game/engine/PhysicsEngine.hpp"
 #include "appstate/Game/engine/RenderingEngine.hpp"
+#include "appstate/Game/engine/SurvivalGameDirector.hpp"
 #include "appstate/Game/survival/SurvivalBoonUnlockEvaluator.hpp"
 #include "appstate/Game/utility/AudioUtility.hpp"
 #include "ecs/SystemExecutor.hpp"
@@ -45,6 +46,7 @@ public:
               ParticleEngine(scene),
               LifetimeEngine(scene, gameEvents, atlas),
               EmptyHealthHandlerEngine(scene, gameEvents, audioUtility),
+              SurvivalGameDirectorEngine(scene, gameProps.boons.hardMode),
               RenderingEngine(
                   dic.resmgr,
                   scene,
@@ -92,6 +94,7 @@ private:
         ParticleEngine,
         LifetimeEngine,
         EmptyHealthHandlerEngine,
+        SurvivalGameDirectorEngine,
         RenderingEngine>
         systemExecutor;
     AiEngine aiEngine;
