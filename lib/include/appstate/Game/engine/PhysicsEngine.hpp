@@ -15,15 +15,12 @@ public:
     }
 
 public:
-    void operator()(const auto&) {}
-
-public:
-    void update(const dgm::Time& time);
+    void fixedUpdate(const sf::Time& time);
 
     template<class T>
         requires std::same_as<T, dgm::Circle> || std::same_as<T, dgm::Rect>
     void updateForConcreteCollider(
-        const dgm::Time& time,
+        const sf::Time& time,
         entt::entity entity,
         T& collider,
         const ColliderOptions& options,
