@@ -65,8 +65,6 @@ public:
 
     void operator()(const event::ObjectDestroyed& e);
 
-    void operator()(const event::SurvivalSpawnerTimerHit& e);
-
     void operator()(const event::ActorDamaged& e);
 
     void operator()(const event::WaveEnded& e);
@@ -95,11 +93,7 @@ private:
     void handleTriggerToActorCollision(
         entt::entity triggerIdx, entt::entity actorIdx);
 
-    sf::Vector2f pickEnemySpawnPosition() const;
-
     bool shallGainEmergencyRevive() const noexcept;
-
-    [[nodiscard]] sf::Vector2f getIdealPlayerRespawnLocation() const;
 
 private:
     EventQueue<GameEvent>& eventQueue;

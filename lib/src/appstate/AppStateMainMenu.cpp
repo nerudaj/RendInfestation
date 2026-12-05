@@ -12,6 +12,7 @@ AppStateMainMenu::AppStateMainMenu(
     dgm::App& app, DependencyContainer& dic) noexcept
     : dgm::AppState(app), dic(dic)
 {
+    srand(static_cast<unsigned>(time(nullptr)));
     buildLayout();
     dic.jukebox.changePlaylist(PLAYLIST.menuSongs);
 }

@@ -35,7 +35,7 @@ public:
         , systemExecutor(
               AiEngine(scene),
               SurvivalGameDirectorEngine(
-                  scene, gameEvents, gameProps.boons.hardMode),
+                  scene, gameEvents, atlas, gameProps.boons.hardMode),
               EntityInputEngine(scene, gameEvents),
               GameRulesEngine(gameEvents, scene, atlas, audioUtility),
               TriggerUpdateEngine(scene, gameEvents),
@@ -55,7 +55,6 @@ public:
         , boonUnlockEvaluator(dic.saveManager)
         , gameProps(gameProps)
     {
-        srand(static_cast<unsigned>(time(nullptr)));
         gameEvents.pushEvent<event::WaveEnded>();
         dic.jukebox.changePlaylist(PLAYLIST.gameSongs);
         systemExecutor.setFixedUpdateRate(120);

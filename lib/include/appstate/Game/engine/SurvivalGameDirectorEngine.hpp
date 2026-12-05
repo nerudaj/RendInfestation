@@ -3,6 +3,7 @@
 #include "appstate/Game/definitions/Components.hpp"
 #include "appstate/Game/definitions/GameEvents.hpp"
 #include "appstate/Game/definitions/GameScene.hpp"
+#include "appstate/Game/definitions/GameTextureAtlas.hpp"
 #include "appstate/Game/definitions/SurvivalSpawnerContext.hpp"
 #include "ecs/SystemInterface.hpp"
 #include "misc/EventQueue.hpp"
@@ -22,10 +23,13 @@ public:
     SurvivalGameDirectorEngine(
         GameScene& scene,
         EventQueue<GameEvent>& eventQueue,
+        const GameTextureAtlas& atlas,
         const bool hardMode);
 
 public:
     void operator()(const event::EnemyNpcKilled&);
+
+    void operator()(const event::SurvivalSpawnerTimerHit& e);
 
     void operator()(const auto&) {}
 
@@ -49,6 +53,7 @@ private:
 private:
     GameScene& scene;
     EventQueue<GameEvent>& eventQueue;
+    const GameTextureAtlas& atlas;
     const bool hardMode = false;
 };
 

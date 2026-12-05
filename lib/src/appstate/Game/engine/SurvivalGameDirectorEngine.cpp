@@ -1,15 +1,31 @@
 #include "appstate/Game/engine/SurvivalGameDirectorEngine.hpp"
+#include "appstate/Game/builders/ActorBuilder.hpp"
+#include "appstate/Game/utility/SpawnUtility.hpp"
 #include <cassert>
 
 SurvivalGameDirectorEngine::SurvivalGameDirectorEngine(
-    GameScene& scene, EventQueue<GameEvent>& eventQueue, const bool hardMode)
-    : scene(scene), eventQueue(eventQueue), hardMode(hardMode)
+    GameScene& scene,
+    EventQueue<GameEvent>& eventQueue,
+    const GameTextureAtlas& atlas,
+    const bool hardMode)
+    : scene(scene), eventQueue(eventQueue), atlas(atlas), hardMode(hardMode)
 {
 }
 
 void SurvivalGameDirectorEngine::operator()(const event::EnemyNpcKilled& e)
 {
     scene.status.score += markKilledEnemy(e.skin);
+}
+
+void SurvivalGameDirectorEngine::operator()(
+    const event::SurvivalSpawnerTimerHit& e)
+{
+    ActorBuilder::createNpc(
+        scene.actors,
+        SpawnUtility::pickEnemySpawnPosition(scene),
+        scene,
+        e.typeToSpawn,
+        atlas);
 }
 
 void SurvivalGameDirectorEngine::update(const dgm::Time& time)
