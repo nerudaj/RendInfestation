@@ -35,14 +35,14 @@ public:
         , systemExecutor(
               SurvivalGameDirectorEngine(
                   scene, gameEvents, gameProps.boons.hardMode),
-              GameRulesEngine(
-                  gameEvents, scene, atlas, audioUtility, dic.strings),
+              GameRulesEngine(gameEvents, scene, atlas, audioUtility),
               TriggerUpdateEngine(scene, gameEvents),
               AnimationEngine(scene, gameEvents, atlas),
               PhysicsEngine(scene, gameEvents),
               ParticleEngine(scene),
               LifetimeEngine(scene, gameEvents, atlas),
               EmptyHealthHandlerEngine(scene, gameEvents, audioUtility),
+              MessageEngine(scene, dic.strings),
               RenderingEngine(
                   dic.resmgr,
                   scene,
@@ -92,6 +92,7 @@ private:
         ParticleEngine,
         LifetimeEngine,
         EmptyHealthHandlerEngine,
+        MessageEngine,
         RenderingEngine>
         systemExecutor;
     AiEngine aiEngine;

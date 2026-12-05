@@ -257,7 +257,7 @@ void GameRulesEngine::operator()(const event::WaveEnded&)
     if (shallGainEmergencyRevive())
     {
         scene.playerInventory.emergencyReviveActive = true;
-        postMessage(StringId::GotRevive, "updateLedger"_false);
+        eventQueue.pushEvent<event::EmergencyReviveAcquired>();
     }
 
     auto&& health = scene.actors.try_get<Health>(scene.playerEntity);
@@ -288,7 +288,7 @@ void GameRulesEngine::operator()(const event::PlayerKilled&)
     EntityUtility::applyStatusEffect(
         scene.actors, scene.playerEntity, StatusEffectType::Invincibility);
 
-    postMessage(StringId::Revived, "updateLedger"_false);
+    eventQueue.pushEvent<event::PlayerRevived>();
 }
 
 void GameRulesEngine::operator()(const event::PlayerKilledForGood&)
@@ -323,8 +323,6 @@ void GameRulesEngine::update(const dgm::Time& time)
             eventQueue.pushEvent<event::ObjectDestroyed>(entity);
         }
     }
-
-    updateMessages(time);
 }
 
 void GameRulesEngine::updateEntitiesWithInput(const dgm::Time& time)
@@ -389,20 +387,6 @@ void GameRulesEngine::updateEntitiesWithInput(const dgm::Time& time)
             if (w.timeTillFire < sf::Time::Zero)
                 w.timeTillFire = sf::Time::Zero;
         }
-    }
-}
-
-void GameRulesEngine::updateMessages(const dgm::Time& time)
-{
-    if (scene.hudMessage.displayTime > sf::Time::Zero)
-        scene.hudMessage.displayTime -= time.getElapsed();
-    else if (
-        scene.hudMessage.displayTime <= sf::Time::Zero
-        && !scene.hudMessage.queuedMessages.empty())
-    {
-        const auto messageId = scene.hudMessage.queuedMessages.front();
-        scene.hudMessage.queuedMessages.pop();
-        postMessage(messageId);
     }
 }
 
@@ -485,22 +469,6 @@ void GameRulesEngine::handleTriggerToActorCollision(
             scene.actors.try_get<InteractionTriggerInventory>(triggerIdx))
     {
         scene.interactionTrigger = *inventory2;
-    }
-}
-
-void GameRulesEngine::postMessage(StringId messageId, bool updateLedger)
-{
-    if (updateLedger) scene.status.ledger.insert(messageId);
-
-    // Still displaying previous message
-    if (scene.hudMessage.displayTime > sf::Time::Zero)
-    {
-        scene.hudMessage.queuedMessages.push(messageId);
-    }
-    else
-    {
-        scene.hudMessage.text = strings.getString(messageId);
-        scene.hudMessage.displayTime = sf::seconds(3.f);
     }
 }
 

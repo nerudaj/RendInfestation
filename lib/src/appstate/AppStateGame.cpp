@@ -111,7 +111,7 @@ void AppStateGame::restoreFocusImpl(const std::string& msg)
         gameProps.mapIdx,
         scene.playerInventory,
         [&](StringId msg)
-        { systemExecutor.get<GameRulesEngine>().postMessage(msg); });
+        { systemExecutor.get<MessageEngine>().postMessage(msg); });
 
     // I don't care anymore about placement of this code:
     if (wave > 14) aiEngine.setAttackTicketCount(HARD_ATTACK_TICKET_COUNT);

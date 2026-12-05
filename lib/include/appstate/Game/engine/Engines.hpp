@@ -5,6 +5,7 @@
 #include "EmptyHealthHandlerEngine.hpp"
 #include "GameRulesEngine.hpp"
 #include "LifetimeEngine.hpp"
+#include "MessageEngine.hpp"
 #include "ParticleEngine.hpp"
 #include "PhysicsEngine.hpp"
 #include "RenderingEngine.hpp"

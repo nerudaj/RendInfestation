@@ -36,13 +36,8 @@ public:
         EventQueue<GameEvent>& eventQueue,
         GameScene& scene,
         const GameTextureAtlas& atlas,
-        AudioUtility& audio,
-        const StringProvider<StringId>& strings) noexcept
-        : eventQueue(eventQueue)
-        , scene(scene)
-        , atlas(atlas)
-        , audio(audio)
-        , strings(strings)
+        AudioUtility& audio) noexcept
+        : eventQueue(eventQueue), scene(scene), atlas(atlas), audio(audio)
     {
     }
 
@@ -87,11 +82,7 @@ public:
 
     void updateEntitiesWithInput(const dgm::Time& time);
 
-    void postMessage(StringId messageId, bool updateLedger = true);
-
 private:
-    void updateMessages(const dgm::Time& time);
-
     Weapon& getActiveWeapon(WeaponInventory& inventory) const
     {
         return inventory.weapons[inventory.activeWeapon];
@@ -117,5 +108,4 @@ private:
     GameScene& scene;
     const GameTextureAtlas& atlas;
     AudioUtility& audio;
-    const StringProvider<StringId>& strings;
 };
