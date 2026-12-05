@@ -101,6 +101,9 @@ void AppStateGame::restoreFocusImpl(const std::string& msg)
             *message);
     }
 
+    // Prevent escaping from workbench/note reader to pause
+    dic.input.forceRelease(InputKind::PauseButton);
+
     // "If this fails, you've probably decided to add back campaign without "
     // "refactoring hard-coded survival bits"
     assert(scene.survivalContext);
