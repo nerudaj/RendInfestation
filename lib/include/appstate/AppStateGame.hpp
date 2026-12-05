@@ -35,6 +35,7 @@ public:
         , systemExecutor(
               SurvivalGameDirectorEngine(
                   scene, gameEvents, gameProps.boons.hardMode),
+              EntityInputEngine(scene, gameEvents),
               GameRulesEngine(gameEvents, scene, atlas, audioUtility),
               TriggerUpdateEngine(scene, gameEvents),
               AnimationEngine(scene, gameEvents, atlas),
@@ -85,6 +86,7 @@ private:
     AudioUtility audioUtility;
     ecs::SystemExecutor<
         SurvivalGameDirectorEngine,
+        EntityInputEngine,
         GameRulesEngine,
         TriggerUpdateEngine,
         AnimationEngine,

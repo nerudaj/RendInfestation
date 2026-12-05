@@ -80,8 +80,6 @@ public:
 public:
     void update(const dgm::Time& time);
 
-    void updateEntitiesWithInput(const dgm::Time& time);
-
 private:
     Weapon& getActiveWeapon(WeaponInventory& inventory) const
     {
