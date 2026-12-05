@@ -342,7 +342,7 @@ std::optional<entt::entity> AiEngine::chooseTarget(
 
 #define NOT(x) [](const NpcBlackboard& b) -> bool { return !x(b); }
 
-fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForScuttlebug(AiEngine& self)
+fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForScuttlebug()
 {
     // clang-format off
     return fsm::Builder<NpcBlackboard>()
@@ -390,7 +390,7 @@ fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForScuttlebug(AiEngine& self)
     // clang-format on
 }
 
-fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForGreaterScuttlebug(AiEngine& self)
+fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForGreaterScuttlebug()
 {
     // clang-format off
     return fsm::Builder<NpcBlackboard>()
@@ -438,7 +438,7 @@ fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForGreaterScuttlebug(AiEngine& self)
     // clang-format on
 }
 
-fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForBighead(AiEngine& self)
+fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForBighead()
 {
     // clang-format off
     return fsm::Builder<NpcBlackboard>()
@@ -486,7 +486,7 @@ fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForBighead(AiEngine& self)
     // clang-format on
 }
 
-fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForBeholder(AiEngine& self)
+fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForBeholder()
 {
     // clang-format off
     return fsm::Builder<NpcBlackboard>()
@@ -534,7 +534,7 @@ fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForBeholder(AiEngine& self)
     // clang-format on
 }
 
-fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForTurretNpc(AiEngine& self)
+fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForTurretNpc()
 {
     // clang-format off
     return fsm::Builder<NpcBlackboard>()

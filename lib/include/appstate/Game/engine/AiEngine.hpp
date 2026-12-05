@@ -22,11 +22,11 @@ public:
 #ifdef FSM_LOGGING_ENABLED
         , logger("ai_log.csv")
 #endif
-        , fsmsByKind(std::array { buildFsmForScuttlebug(*this),
-                                  buildFsmForGreaterScuttlebug(*this),
-                                  buildFsmForBighead(*this),
-                                  buildFsmForBeholder(*this),
-                                  buildFsmForTurretNpc(*this) })
+        , fsmsByKind(std::array { buildFsmForScuttlebug(),
+                                  buildFsmForGreaterScuttlebug(),
+                                  buildFsmForBighead(),
+                                  buildFsmForBeholder(),
+                                  buildFsmForTurretNpc() })
     {
 #ifdef FSM_LOGGING_ENABLED
         for (auto& fsm : fsmsByKind)
@@ -128,15 +128,15 @@ private: // Utils
         const sf::Vector2f& thisEntityPosition,
         const entt::registry& actors);
 
-    static fsm::Fsm<NpcBlackboard> buildFsmForScuttlebug(AiEngine& self);
+    static fsm::Fsm<NpcBlackboard> buildFsmForScuttlebug();
 
-    static fsm::Fsm<NpcBlackboard> buildFsmForGreaterScuttlebug(AiEngine& self);
+    static fsm::Fsm<NpcBlackboard> buildFsmForGreaterScuttlebug();
 
-    static fsm::Fsm<NpcBlackboard> buildFsmForBighead(AiEngine& self);
+    static fsm::Fsm<NpcBlackboard> buildFsmForBighead();
 
-    static fsm::Fsm<NpcBlackboard> buildFsmForBeholder(AiEngine& self);
+    static fsm::Fsm<NpcBlackboard> buildFsmForBeholder();
 
-    static fsm::Fsm<NpcBlackboard> buildFsmForTurretNpc(AiEngine& self);
+    static fsm::Fsm<NpcBlackboard> buildFsmForTurretNpc();
 
 private:
     GameScene& scene;

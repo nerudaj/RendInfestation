@@ -303,6 +303,8 @@ void GameRulesEngine::operator()(const event::PlayerKilledForGood&)
 
 void GameRulesEngine::update(const dgm::Time& time)
 {
+    // NOTE: TimedScript probably should've just been an Interval
+    // with custom destruction logic
     for (auto&& [entity, interval] : scene.actors.view<Interval>().each())
     {
         if (interval.timer > sf::Time::Zero)
