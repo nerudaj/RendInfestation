@@ -6,7 +6,6 @@
 
 struct [[nodiscard]] SurvivalSpawnerContext final
 {
-    // starting in WaitingForNextWave, which will increment the wave number
     int wave = -1;
     int enemiesInCurrentWave = 0;
     int enemiesSpawnedInCurrentWave = 0;

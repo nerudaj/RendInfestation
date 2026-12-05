@@ -103,8 +103,8 @@ void AppStateGame::restoreFocusImpl(const std::string& msg)
 
     // "If this fails, you've probably decided to add back campaign without "
     // "refactoring hard-coded survival bits"
-    assert(scene.survivalGameDirector);
-    const int wave = scene.survivalGameDirector->getContext().wave;
+    assert(scene.survivalContext);
+    const int wave = scene.survivalContext->wave;
 
     boonUnlockEvaluator.evaluateUnlocks(
         wave,

@@ -5,7 +5,6 @@
 #include "appstate/Game/definitions/GameScene.hpp"
 #include "appstate/Game/definitions/GameTextureAtlas.hpp"
 #include "appstate/Game/enums/WeaponModule.hpp"
-#include "appstate/Game/survival/SurvivalGameDirector.hpp"
 #include "appstate/Game/utility/AudioUtility.hpp"
 #include "audio/SoundPlayer.hpp"
 #include "input/Input.hpp"
@@ -87,8 +86,6 @@ public:
     void update(const dgm::Time& time);
 
     void updateEntitiesWithInput(const dgm::Time& time);
-
-    void updateTriggers(const dgm::Time& time);
 
     void postMessage(StringId messageId, bool updateLedger = true);
 

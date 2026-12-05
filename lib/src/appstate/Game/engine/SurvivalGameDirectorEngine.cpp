@@ -1,25 +1,25 @@
 #include "appstate/Game/engine/SurvivalGameDirectorEngine.hpp"
 #include <cassert>
 
-SurvivalGameDirectorEngine::SurvivalGameDirectorEngine(GameScene& scene, const bool hardMode)
-    : scene(scene), hardMode(hardMode)
+SurvivalGameDirectorEngine::SurvivalGameDirectorEngine(
+    GameScene& scene, EventQueue<GameEvent>& eventQueue, const bool hardMode)
+    : scene(scene), eventQueue(eventQueue), hardMode(hardMode)
 {
 }
 
 void SurvivalGameDirectorEngine::operator()(const event::EnemyNpcKilled& e)
 {
-    scene.status.score += markKilledEnemy(*skin);
+    scene.status.score += markKilledEnemy(e.skin);
 }
 
-void SurvivalGameDirectorEngine::update(
-    const sf::Time& time, EventQueue<GameEvent>& eventQueue)
+void SurvivalGameDirectorEngine::update(const dgm::Time& time)
 {
     assert(scene.survivalContext);
     auto& context = scene.survivalContext.value();
 
     if (context.state == SurvivalModeState::WaitingForNextWave)
     {
-        context.timeTillNextWave -= time;
+        context.timeTillNextWave -= time.getElapsed();
         if (context.timeTillNextWave <= sf::Time::Zero)
         {
             ++context.wave;
@@ -28,7 +28,7 @@ void SurvivalGameDirectorEngine::update(
     }
     else if (context.state == SurvivalModeState::SpawningEnemies)
     {
-        context.timeTillNextSpawn -= time;
+        context.timeTillNextSpawn -= time.getElapsed();
         if (context.timeTillNextSpawn <= sf::Time::Zero)
         {
             context.timeTillNextSpawn = getEnemySpawnDelay(context.wave);
@@ -54,7 +54,7 @@ void SurvivalGameDirectorEngine::update(
     }
 }
 
-int SurvivalGameDirectorEngine::markKilledEnemy(const Skin& skin)
+int SurvivalGameDirectorEngine::markKilledEnemy(const SkinType& skin)
 {
     assert(scene.survivalContext);
 
@@ -62,23 +62,24 @@ int SurvivalGameDirectorEngine::markKilledEnemy(const Skin& skin)
     return getScoreForEnemy(skin, scene.survivalContext->wave);
 }
 
-int SurvivalGameDirectorEngine::getScoreForEnemy(const SkinType& skinType, const int wave) const
+int SurvivalGameDirectorEngine::getScoreForEnemy(
+    const SkinType& skinType, const int wave) const
 {
-    auto&& [score, hardModeMultiplier] = [](const SkinType& skin) -> std::pair<int, float>
+    auto&& [score, hardModeMultiplier] =
+        [](const SkinType& skin) -> std::pair<int, float>
     {
         if (skin == SkinType::Scuttlebug)
-            return {1, 1.1f};
+            return { 1, 1.1f };
         else if (skin == SkinType::ScuttlebugBlue)
-            return {2, 1.2f};
+            return { 2, 1.2f };
         else if (skin == SkinType::Bighead)
-            return {4, 1.4f};
+            return { 4, 1.4f };
         else if (skin == SkinType::Beholder)
-            return {8, 1.6f};
-        return {0, 0.f};
-    }(skin);
+            return { 8, 1.6f };
+        return { 0, 0.f };
+    }(skinType);
 
-    if (hardMode)
-        return static_cast<int>(score * wave * hardModeMultiplier);
+    if (hardMode) return static_cast<int>(score * wave * hardModeMultiplier);
     return score * wave;
 }
 

@@ -4,9 +4,11 @@
 #include "appstate/Game/definitions/GameEvents.hpp"
 #include "appstate/Game/definitions/GameScene.hpp"
 #include "appstate/Game/definitions/SurvivalSpawnerContext.hpp"
+#include "ecs/SystemInterface.hpp"
 #include "misc/EventQueue.hpp"
 #include <SFML/System/Time.hpp>
 #include <optional>
+#include <utility>
 
 /*
  * NOTE for future me
@@ -17,7 +19,10 @@
 class [[nodiscard]] SurvivalGameDirectorEngine final
 {
 public:
-    explicit SurvivalGameDirectorEngine(GameScene& scene, const bool hardMode);
+    SurvivalGameDirectorEngine(
+        GameScene& scene,
+        EventQueue<GameEvent>& eventQueue,
+        const bool hardMode);
 
 public:
     void operator()(const event::EnemyNpcKilled&);
@@ -25,7 +30,7 @@ public:
     void operator()(const auto&) {}
 
 public:
-    void update(const sf::Time& time, EventQueue<GameEvent>& eventQueue);
+    void update(const dgm::Time& time);
 
 private:
     /// <returns>Score for killing the enemy</returns>
@@ -43,5 +48,10 @@ private:
 
 private:
     GameScene& scene;
+    EventQueue<GameEvent>& eventQueue;
     const bool hardMode = false;
 };
+
+static_assert(std::is_move_constructible_v<SurvivalGameDirectorEngine>);
+static_assert(ecs::IsUpdateable<SurvivalGameDirectorEngine>);
+static_assert(ecs::SystemType<SurvivalGameDirectorEngine>);

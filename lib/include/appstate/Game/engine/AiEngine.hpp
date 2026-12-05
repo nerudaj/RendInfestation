@@ -1,5 +1,6 @@
 #pragma once
 
+#include "appstate/Game/definitions/GameEvents.hpp"
 #include "appstate/Game/definitions/GameScene.hpp"
 #include "appstate/Game/definitions/NpcBlackboard.hpp"
 #include "appstate/Game/enums/NpcKind.hpp"
