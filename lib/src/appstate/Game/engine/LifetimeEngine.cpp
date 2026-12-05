@@ -16,6 +16,7 @@ void LifetimeEngine::update(const dgm::Time& time)
                 scene.actors,
                 scene.actors.get<Collider>(entity).getPosition(),
                 atlas,
+                scene,
                 *inventory);
             eventQueue.pushEvent<event::ObjectDestroyed>(entity);
         }

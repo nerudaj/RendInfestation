@@ -49,6 +49,8 @@ struct [[nodiscard]] GameScene final
     entt::registry actors;
     entt::entity playerEntity;
     entt::entity playerEntityLower;
+    dgm::WorldNavMesh navMesh;
+    dgm::WorldNavMesh altNavMesh;
     dgm::Mesh levelMesh;
     dgm::Mesh decorationsMesh;
     dgm::Mesh altLevelMesh;
@@ -65,6 +67,9 @@ struct [[nodiscard]] GameScene final
     // recomputed each frame, used for progressive cooldowns
     std::map<SkinType, unsigned> skinCounts = {};
     size_t actorWithInputCount = 0;
+
+    // AI
+    int attackTickets = 4;
 
     void updatePlayerLoadout();
 };

@@ -36,6 +36,7 @@ public:
     static entt::entity createNpc(
         entt::registry& actors,
         const sf::Vector2f& spawnPosition,
+        GameScene& scene,
         const SkinType skin,
         const GameTextureAtlas& atlas);
 
@@ -62,6 +63,7 @@ public:
         entt::registry& actors,
         const sf::Vector2f& origin,
         const GameTextureAtlas& atlas,
+        GameScene& scene,
         const ProjectileInventory& inventory);
 
     static entt::entity createDamageMarker(

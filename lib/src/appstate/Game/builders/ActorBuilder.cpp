@@ -98,6 +98,7 @@ entt::entity ActorBuilder::createPlayerLegs(
 entt::entity ActorBuilder::createNpc(
     entt::registry& actors,
     const sf::Vector2f& spawnPosition,
+    GameScene& scene,
     const SkinType skin,
     const GameTextureAtlas& atlas)
 {
@@ -144,6 +145,7 @@ entt::entity ActorBuilder::createNpc(
     actors.emplace<NpcBlackboard>(
         entity,
         NpcBlackboard {
+            .scene = scene,
             .ownerEntity = entity,
             .input = dynamic_cast<NpcInput&>(*underlyingInput),
             .kind = config.npcKind,
@@ -312,6 +314,7 @@ entt::entity ActorBuilder::createTurret(
     entt::registry& actors,
     const sf::Vector2f& origin,
     const GameTextureAtlas& atlas,
+    GameScene& scene,
     const ProjectileInventory& inventory)
 {
     auto entity = actors.create();
@@ -372,6 +375,7 @@ entt::entity ActorBuilder::createTurret(
     actors.emplace<NpcBlackboard>(
         entity,
         NpcBlackboard {
+            .scene = scene,
             .ownerEntity = entity,
             .input = dynamic_cast<NpcInput&>(*underlyingInput),
             .kind = NpcKind::Turret,

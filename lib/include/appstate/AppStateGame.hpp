@@ -33,6 +33,7 @@ public:
         , scene(scene)
         , audioUtility(scene, dic.soundPlayer)
         , systemExecutor(
+              AiEngine(scene),
               SurvivalGameDirectorEngine(
                   scene, gameEvents, gameProps.boons.hardMode),
               EntityInputEngine(scene, gameEvents),
@@ -51,14 +52,13 @@ public:
                   dic.settings,
                   dic.touchController,
                   dic.strings))
-        , aiEngine(scene)
         , boonUnlockEvaluator(dic.saveManager)
         , gameProps(gameProps)
     {
         srand(static_cast<unsigned>(time(nullptr)));
         gameEvents.pushEvent<event::WaveEnded>();
         dic.jukebox.changePlaylist(PLAYLIST.gameSongs);
-        aiEngine.setAttackTicketCount(
+        systemExecutor.get<AiEngine>().setAttackTicketCount(
             gameProps.boons.hardMode ? HARD_ATTACK_TICKET_COUNT
                                      : EASY_ATTACK_TICKET_COUNT);
     }
@@ -85,6 +85,7 @@ private:
     EventQueue<GameEvent> gameEvents;
     AudioUtility audioUtility;
     ecs::SystemExecutor<
+        AiEngine,
         SurvivalGameDirectorEngine,
         EntityInputEngine,
         GameRulesEngine,
@@ -97,7 +98,6 @@ private:
         MessageEngine,
         RenderingEngine>
         systemExecutor;
-    AiEngine aiEngine;
     Janitor janitor;
     SurvivalBoonUnlockEvaluator boonUnlockEvaluator;
     const GameModeProperties gameProps;

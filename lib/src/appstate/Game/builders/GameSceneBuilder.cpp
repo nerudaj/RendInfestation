@@ -120,23 +120,39 @@ GameScene GameSceneBuilder::createScene(
         artifact.loadout.weapons.push_back(WeaponConfig {});
     }
 
+    auto&& levelMesh = dgm::Mesh(
+        level.meshLayer.data
+            | std::views::transform(
+                [](int tile)
+                {
+                    return isPassableTile(tile - 1) ? -(tile - 1)
+                           : shouldDecorTileBeTransparent(tile)
+                               ? TRANSPARENT_TILE_ID
+                               : tile - 1;
+                })
+            | uni::ranges::to<std::vector>(),
+        level.dataSize,
+        level.voxelSize);
+    auto&& altLevelMesh = dgm::Mesh(
+        level.meshLayer.data
+            | std::views::transform(
+                [](int tile)
+                {
+                    return isPassableTileAlt(tile - 1)
+                               ? isAbyssTile(tile - 1) ? -(tile - 1) : 0
+                               : (tile - 1);
+                })
+            | uni::ranges::to<std::vector>(),
+        level.dataSize,
+        level.voxelSize);
+
     return GameScene {
         .actors = std::move(actors),
         .playerEntity = artifact.playerEntity,
         .playerEntityLower = artifact.playerEntityLower,
-        .levelMesh = dgm::Mesh(
-            level.meshLayer.data
-                | std::views::transform(
-                    [](int tile)
-                    {
-                        return isPassableTile(tile - 1) ? -(tile - 1)
-                               : shouldDecorTileBeTransparent(tile)
-                                   ? TRANSPARENT_TILE_ID
-                                   : tile - 1;
-                    })
-                | uni::ranges::to<std::vector>(),
-            level.dataSize,
-            level.voxelSize),
+        .navMesh = dgm::WorldNavMesh(levelMesh.clone()),
+        .altNavMesh = dgm::WorldNavMesh(altLevelMesh.clone()),
+        .levelMesh = std::move(levelMesh),
         .decorationsMesh = dgm::Mesh(
             level.decorLayer.data
                 | std::views::transform(
@@ -149,18 +165,7 @@ GameScene GameSceneBuilder::createScene(
                 | uni::ranges::to<std::vector>(),
             level.dataSize,
             level.voxelSize),
-        .altLevelMesh = dgm::Mesh(
-            level.meshLayer.data
-                | std::views::transform(
-                    [](int tile)
-                    {
-                        return isPassableTileAlt(tile - 1)
-                                   ? isAbyssTile(tile - 1) ? -(tile - 1) : 0
-                                   : (tile - 1);
-                    })
-                | uni::ranges::to<std::vector>(),
-            level.dataSize,
-            level.voxelSize),
+        .altLevelMesh = std::move(altLevelMesh),
         .levelBounds = dgm::Rect(
             { 0.f, 0.f },
             sf::Vector2f(level.dataSize.componentWiseMul(level.voxelSize))),

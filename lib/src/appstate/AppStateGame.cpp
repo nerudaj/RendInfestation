@@ -47,10 +47,7 @@ void AppStateGame::update()
 
     systemExecutor.update(app.time);
 
-    aiEngine.update(app.time);
-
     gameEvents.processEvents(
-        aiEngine,
         systemExecutor,
         janitor,
         overloads { [&](event::WorkbenchOpened&)
@@ -116,8 +113,12 @@ void AppStateGame::restoreFocusImpl(const std::string& msg)
         [&](StringId msg)
         { systemExecutor.get<MessageEngine>().postMessage(msg); });
 
-    // I don't care anymore about placement of this code:
-    if (wave > 14) aiEngine.setAttackTicketCount(HARD_ATTACK_TICKET_COUNT);
+    // I don't care anymore about placement of this code
+    if (wave > 14)
+    {
+        systemExecutor.get<AiEngine>().setAttackTicketCount(
+            HARD_ATTACK_TICKET_COUNT);
+    }
 
     sf::Mouse::setPosition(
         sf::Vector2i(app.window.getSize() / 2u),

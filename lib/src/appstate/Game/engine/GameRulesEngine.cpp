@@ -203,7 +203,7 @@ void GameRulesEngine::operator()(const event::ObjectDestroyed& e)
 void GameRulesEngine::operator()(const event::SurvivalSpawnerTimerHit& e)
 {
     ActorBuilder::createNpc(
-        scene.actors, pickEnemySpawnPosition(), e.typeToSpawn, atlas);
+        scene.actors, pickEnemySpawnPosition(), scene, e.typeToSpawn, atlas);
 }
 
 void GameRulesEngine::operator()(const event::ActorDamaged& e)

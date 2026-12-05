@@ -19,8 +19,6 @@ class [[nodiscard]] AiEngine final
 public:
     AiEngine(GameScene& _scene)
         : scene(_scene)
-        , navMesh(scene.levelMesh.clone())
-        , altNavMesh(scene.altLevelMesh.clone())
 #ifdef FSM_LOGGING_ENABLED
         , logger("ai_log.csv")
 #endif
@@ -36,10 +34,6 @@ public:
 #endif
     }
 
-    AiEngine(AiEngine&&) =
-        delete; // builders capture this pointer which breaks after move :(
-    AiEngine(const AiEngine&) = delete;
-
 public:
     void operator()(const event::ObjectDestroyed& e);
 
@@ -47,7 +41,7 @@ public:
 
     void setAttackTicketCount(int newCount)
     {
-        attackTickets = newCount;
+        scene.attackTickets = newCount;
     }
 
     void update(const dgm::Time& time);
@@ -56,81 +50,83 @@ private:
     void updateBorrowedAttackTicket(NpcBlackboard& blackboard);
 
 private: // Actions
-    void waitTillAttackFinishes(NpcBlackboard& blackboard);
+    static void waitTillAttackFinishes(NpcBlackboard& blackboard);
 
-    void attack(NpcBlackboard& blackboard);
+    static void attack(NpcBlackboard& blackboard);
 
-    void moveTowardsWaypoint(NpcBlackboard& blackboard);
+    static void moveTowardsWaypoint(NpcBlackboard& blackboard);
 
-    void moveTowardsTarget(NpcBlackboard& blackboard);
+    static void moveTowardsTarget(NpcBlackboard& blackboard);
 
-    void generateWaypointInFrontOfTarget(NpcBlackboard& blackboard);
+    static void generateWaypointInFrontOfTarget(NpcBlackboard& blackboard);
 
-    void generateWaypointBehindOfTarget(NpcBlackboard& blackboard);
+    static void generateWaypointBehindOfTarget(NpcBlackboard& blackboard);
 
-    void generateWaypointShortestPath(NpcBlackboard& blackboard);
+    static void generateWaypointShortestPath(NpcBlackboard& blackboard);
 
-    void generateWaypointForFlyingNpc(NpcBlackboard& blackboard);
+    static void generateWaypointForFlyingNpc(NpcBlackboard& blackboard);
 
-    void lookAtTarget(NpcBlackboard& blackboard);
+    static void lookAtTarget(NpcBlackboard& blackboard);
 
-    void choosePlayerAsTarget(NpcBlackboard& blackboard);
+    static void choosePlayerAsTarget(NpcBlackboard& blackboard);
 
-    void chooseTargetForEnemyNpc(NpcBlackboard& blackboard);
+    static void chooseTargetForEnemyNpc(NpcBlackboard& blackboard);
 
-    void chooseTargetForFriendlyNpc(NpcBlackboard& blackboard);
+    static void chooseTargetForFriendlyNpc(NpcBlackboard& blackboard);
 
-    void invalidateWaypoint(NpcBlackboard& blackboard);
+    static void invalidateWaypoint(NpcBlackboard& blackboard);
 
-    void doNothing(NpcBlackboard&) {}
+    static void doNothing(NpcBlackboard&) {}
 
 private: // Predicates
-    bool isTargetVisible(const NpcBlackboard& blackboard) const;
+    static bool isTargetVisible(const NpcBlackboard& blackboard);
 
-    bool isTargetVisibleOnAltMesh(const NpcBlackboard& blackboard) const;
+    static bool isTargetVisibleOnAltMesh(const NpcBlackboard& blackboard);
 
-    bool isTargetInMeleeRange(const NpcBlackboard& blackboard) const;
+    static bool isTargetInMeleeRange(const NpcBlackboard& blackboard);
 
-    bool isTargetInShootingRange(const NpcBlackboard& blackboard) const;
+    static bool isTargetInShootingRange(const NpcBlackboard& blackboard);
 
-    bool isOwnerIdleOrWalking(const NpcBlackboard& blackboard) const;
+    static bool isOwnerIdleOrWalking(const NpcBlackboard& blackboard);
 
-    bool hasNpcReachedWaypoint(const NpcBlackboard& blackboard) const;
+    static bool hasNpcReachedWaypoint(const NpcBlackboard& blackboard);
 
-    bool hasValidTarget(const NpcBlackboard& blackboard) const
+    static bool hasValidTarget(const NpcBlackboard& blackboard)
     {
         return blackboard.targetEntity != entt::null
-               && scene.actors.valid(blackboard.targetEntity);
+               && blackboard.scene.actors.valid(blackboard.targetEntity);
     }
 
-    bool isTargetVisibleForShooting(const NpcBlackboard& blackboard) const;
+    static bool isTargetVisibleForShooting(const NpcBlackboard& blackboard);
 
-    bool isGunReady(const NpcBlackboard& blackboard) const;
+    static bool isGunReady(const NpcBlackboard& blackboard);
 
-    bool isTargetValidAndVisibleAndInShootingRange(
-        const NpcBlackboard& blackboard) const;
+    static bool
+    isTargetValidAndVisibleAndInShootingRange(const NpcBlackboard& blackboard);
 
-    bool enemyOnly_isTargetEligibleForMeleeAttacking(
-        const NpcBlackboard& blackboard) const;
+    static bool enemyOnly_isTargetEligibleForMeleeAttacking(
+        const NpcBlackboard& blackboard);
 
-    bool enemyOnly_isTargetEligibleForRangedAttacking(
-        const NpcBlackboard& blackboard) const;
+    static bool enemyOnly_isTargetEligibleForRangedAttacking(
+        const NpcBlackboard& blackboard);
 
-    bool thereAreNoMoreAttackTickets(const NpcBlackboard&) const;
+    static bool thereAreNoMoreAttackTickets(const NpcBlackboard&);
 
 private: // Utils
-    sf::Vector2f getDirectionToTarget(const NpcBlackboard& blackboard) const;
+    static sf::Vector2f getDirectionToTarget(const NpcBlackboard& blackboard);
 
-    void
+    static void
     moveInDirection(NpcBlackboard& blackboard, const sf::Vector2f& direction);
 
-    void computePathAndUpdateWaypoint(
+    static void computePathAndUpdateWaypoint(
         const sf::Vector2f& targetPosition,
         dgm::WorldNavMesh& navigationMesh,
         NpcBlackboard& blackboard);
 
-    std::optional<entt::entity> chooseTarget(
-        EntityKind eligibleEntityKind, const sf::Vector2f& thisEntityPosition);
+    static std::optional<entt::entity> chooseTarget(
+        EntityKind eligibleEntityKind,
+        const sf::Vector2f& thisEntityPosition,
+        const entt::registry& actors);
 
     static fsm::Fsm<NpcBlackboard> buildFsmForScuttlebug(AiEngine& self);
 
@@ -144,13 +140,10 @@ private: // Utils
 
 private:
     GameScene& scene;
-    dgm::WorldNavMesh navMesh;
-    dgm::WorldNavMesh altNavMesh;
 #ifdef FSM_LOGGING_ENABLED
     fsm::CsvLogger logger;
 #endif
 
     std::array<fsm::Fsm<NpcBlackboard>, static_cast<size_t>(NpcKind::Max)>
         fsmsByKind;
-    int attackTickets = 4;
 };

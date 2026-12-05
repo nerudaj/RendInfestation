@@ -6,7 +6,8 @@
 void AiEngine::operator()(const event::ObjectDestroyed& e)
 {
     auto&& blackboard = scene.actors.try_get<NpcBlackboard>(e.entity);
-    if (blackboard && blackboard->hasBorrowedAttackTicket) ++attackTickets;
+    if (blackboard && blackboard->hasBorrowedAttackTicket)
+        ++scene.attackTickets;
 }
 
 void AiEngine::update(const dgm::Time&)
@@ -37,23 +38,24 @@ void AiEngine::updateBorrowedAttackTicket(NpcBlackboard& blackboard)
     if (!skin.animation.getStateName().contains("attack"))
     {
         blackboard.hasBorrowedAttackTicket = false;
-        ++attackTickets;
+        ++scene.attackTickets;
     }
 }
 
 void AiEngine::waitTillAttackFinishes(NpcBlackboard& blackboard)
 {
+    const auto& actors = blackboard.scene.actors;
     blackboard.input.setAimDirection(dgm::Math::toUnit(
-        scene.actors.get<Collider>(blackboard.targetEntity).getPosition()
-        - scene.actors.get<Collider>(blackboard.ownerEntity).getPosition()));
+        actors.get<Collider>(blackboard.targetEntity).getPosition()
+        - actors.get<Collider>(blackboard.ownerEntity).getPosition()));
 }
 
 void AiEngine::attack(NpcBlackboard& blackboard)
 {
     if (blackboard.kind != NpcKind::Turret)
     {
-        assert(attackTickets > 0);
-        --attackTickets;
+        assert(blackboard.scene.attackTickets > 0);
+        --blackboard.scene.attackTickets;
         blackboard.hasBorrowedAttackTicket = true;
     }
 
@@ -64,7 +66,8 @@ void AiEngine::moveTowardsWaypoint(NpcBlackboard& blackboard)
 {
     assert(blackboard.waypoint);
     const auto position =
-        scene.actors.get<Collider>(blackboard.ownerEntity).getPosition();
+        blackboard.scene.actors.get<Collider>(blackboard.ownerEntity)
+            .getPosition();
     const auto direction = dgm::Math::toUnit(*blackboard.waypoint - position);
     moveInDirection(blackboard, direction);
 }
@@ -77,52 +80,62 @@ void AiEngine::moveTowardsTarget(NpcBlackboard& blackboard)
 
 void AiEngine::generateWaypointInFrontOfTarget(NpcBlackboard& blackboard)
 {
+    const auto& actors = blackboard.scene.actors;
+
     const auto targetPosition =
-        scene.actors.get<Collider>(blackboard.targetEntity).getPosition();
+        actors.get<Collider>(blackboard.targetEntity).getPosition();
     const auto targetDirection =
-        scene.actors.get<LookDirection>(blackboard.targetEntity).get();
+        actors.get<LookDirection>(blackboard.targetEntity).get();
 
     const auto raycasterResult = dgm::Raycaster::raycast(
-        targetPosition, targetDirection, scene.levelMesh);
+        targetPosition, targetDirection, blackboard.scene.levelMesh);
     const auto directionToHit = raycasterResult.hitLocation - targetPosition;
 
     // NOTE: multiplying by 0.9f so the target location doesn't lie in a solid
     // wall
     computePathAndUpdateWaypoint(
-        targetPosition + directionToHit * 0.9f, navMesh, blackboard);
+        targetPosition + directionToHit * 0.9f,
+        blackboard.scene.navMesh,
+        blackboard);
 }
 
 void AiEngine::generateWaypointBehindOfTarget(NpcBlackboard& blackboard)
 {
+    const auto& actors = blackboard.scene.actors;
+
     const auto targetPosition =
-        scene.actors.get<Collider>(blackboard.targetEntity).getPosition();
+        actors.get<Collider>(blackboard.targetEntity).getPosition();
     const auto targetDirection =
-        scene.actors.get<LookDirection>(blackboard.targetEntity).get();
+        actors.get<LookDirection>(blackboard.targetEntity).get();
 
     // NOTE: Inverted targetDirection
     const auto raycasterResult = dgm::Raycaster::raycast(
-        targetPosition, -targetDirection, scene.levelMesh);
+        targetPosition, -targetDirection, blackboard.scene.levelMesh);
     const auto directionToHit = raycasterResult.hitLocation - targetPosition;
 
     // NOTE: multiplying by 0.9f so the target location doesn't lie in a solid
     // wall
     computePathAndUpdateWaypoint(
-        targetPosition + directionToHit * 0.9f, navMesh, blackboard);
+        targetPosition + directionToHit * 0.9f,
+        blackboard.scene.navMesh,
+        blackboard);
 }
 
 void AiEngine::generateWaypointShortestPath(NpcBlackboard& blackboard)
 {
     computePathAndUpdateWaypoint(
-        scene.actors.get<Collider>(blackboard.targetEntity).getPosition(),
-        navMesh,
+        blackboard.scene.actors.get<Collider>(blackboard.targetEntity)
+            .getPosition(),
+        blackboard.scene.navMesh,
         blackboard);
 }
 
 void AiEngine::generateWaypointForFlyingNpc(NpcBlackboard& blackboard)
 {
     computePathAndUpdateWaypoint(
-        scene.actors.get<Collider>(blackboard.targetEntity).getPosition(),
-        altNavMesh,
+        blackboard.scene.actors.get<Collider>(blackboard.targetEntity)
+            .getPosition(),
+        blackboard.scene.altNavMesh,
         blackboard);
 }
 
@@ -133,14 +146,16 @@ void AiEngine::lookAtTarget(NpcBlackboard& blackboard)
 
 void AiEngine::choosePlayerAsTarget(NpcBlackboard& blackboard)
 {
-    blackboard.targetEntity = scene.playerEntity;
+    blackboard.targetEntity = blackboard.scene.playerEntity;
 }
 
 void AiEngine::chooseTargetForEnemyNpc(NpcBlackboard& blackboard)
 {
     if (auto entity = chooseTarget(
             EntityKind::Player,
-            scene.actors.get<Collider>(blackboard.ownerEntity).getPosition()))
+            blackboard.scene.actors.get<Collider>(blackboard.ownerEntity)
+                .getPosition(),
+            blackboard.scene.actors))
     {
         blackboard.targetEntity = *entity;
     }
@@ -150,7 +165,9 @@ void AiEngine::chooseTargetForFriendlyNpc(NpcBlackboard& blackboard)
 {
     if (auto entity = chooseTarget(
             EntityKind::Npc,
-            scene.actors.get<Collider>(blackboard.ownerEntity).getPosition()))
+            blackboard.scene.actors.get<Collider>(blackboard.ownerEntity)
+                .getPosition(),
+            blackboard.scene.actors))
     {
         blackboard.targetEntity = *entity;
     }
@@ -165,61 +182,68 @@ void AiEngine::invalidateWaypoint(NpcBlackboard& blackboard)
 // PREDICATES
 // ==========
 
-bool AiEngine::isTargetVisible(const NpcBlackboard& blackboard) const
+bool AiEngine::isTargetVisible(const NpcBlackboard& blackboard)
 {
     return dgm::Raycaster::hasDirectVisibility(
-        scene.actors.get<Collider>(blackboard.ownerEntity).getPosition(),
-        scene.actors.get<Collider>(blackboard.targetEntity).getPosition(),
-        scene.levelMesh);
+        blackboard.scene.actors.get<Collider>(blackboard.ownerEntity)
+            .getPosition(),
+        blackboard.scene.actors.get<Collider>(blackboard.targetEntity)
+            .getPosition(),
+        blackboard.scene.levelMesh);
 }
 
-bool AiEngine::isTargetVisibleOnAltMesh(const NpcBlackboard& blackboard) const
+bool AiEngine::isTargetVisibleOnAltMesh(const NpcBlackboard& blackboard)
 {
     return dgm::Raycaster::hasDirectVisibility(
-        scene.actors.get<Collider>(blackboard.ownerEntity).getPosition(),
-        scene.actors.get<Collider>(blackboard.targetEntity).getPosition(),
-        scene.altLevelMesh);
+        blackboard.scene.actors.get<Collider>(blackboard.ownerEntity)
+            .getPosition(),
+        blackboard.scene.actors.get<Collider>(blackboard.targetEntity)
+            .getPosition(),
+        blackboard.scene.altLevelMesh);
 }
 
-bool AiEngine::isTargetInMeleeRange(const NpcBlackboard& blackboard) const
+bool AiEngine::isTargetInMeleeRange(const NpcBlackboard& blackboard)
 {
     return getDirectionToTarget(blackboard).length() <= 20.f;
 }
 
-bool AiEngine::isTargetInShootingRange(const NpcBlackboard& blackboard) const
+bool AiEngine::isTargetInShootingRange(const NpcBlackboard& blackboard)
 {
     return getDirectionToTarget(blackboard).length() <= 160.f;
 }
 
-bool AiEngine::isOwnerIdleOrWalking(const NpcBlackboard& blackboard) const
+bool AiEngine::isOwnerIdleOrWalking(const NpcBlackboard& blackboard)
 {
-    const auto& name =
-        scene.actors.get<Skin>(blackboard.ownerEntity).animation.getStateName();
+    const auto& name = blackboard.scene.actors.get<Skin>(blackboard.ownerEntity)
+                           .animation.getStateName();
     return name == WALK_ANIMATION_STATE || name == IDLE_ANIMATION_STATE;
 }
 
-bool AiEngine::hasNpcReachedWaypoint(const NpcBlackboard& blackboard) const
+bool AiEngine::hasNpcReachedWaypoint(const NpcBlackboard& blackboard)
 {
     if (!blackboard.waypoint) return true;
 
     if (blackboard.waypoint == sf::Vector2f {}) return true;
     const auto position =
-        scene.actors.get<Collider>(blackboard.ownerEntity).getPosition();
+        blackboard.scene.actors.get<Collider>(blackboard.ownerEntity)
+            .getPosition();
     return (position - *blackboard.waypoint).length() <= 1.f;
 }
 
-bool AiEngine::isTargetVisibleForShooting(const NpcBlackboard& blackboard) const
+bool AiEngine::isTargetVisibleForShooting(const NpcBlackboard& blackboard)
 {
     return dgm::Raycaster::hasDirectVisibility(
-        scene.actors.get<Collider>(blackboard.ownerEntity).getPosition(),
-        scene.actors.get<Collider>(blackboard.targetEntity).getPosition(),
-        scene.altLevelMesh);
+        blackboard.scene.actors.get<Collider>(blackboard.ownerEntity)
+            .getPosition(),
+        blackboard.scene.actors.get<Collider>(blackboard.targetEntity)
+            .getPosition(),
+        blackboard.scene.altLevelMesh);
 }
 
-bool AiEngine::isGunReady(const NpcBlackboard& blackboard) const
+bool AiEngine::isGunReady(const NpcBlackboard& blackboard)
 {
-    auto&& weaponInventory =
-        scene.actors.try_get<WeaponInventory>(blackboard.ownerEntity);
+    auto&& weaponInventory = blackboard.scene.actors.try_get<WeaponInventory>(
+        blackboard.ownerEntity);
     if (!weaponInventory) return false;
 
     return weaponInventory->weapons[weaponInventory->activeWeapon].timeTillFire
@@ -227,40 +251,43 @@ bool AiEngine::isGunReady(const NpcBlackboard& blackboard) const
 }
 
 bool AiEngine::isTargetValidAndVisibleAndInShootingRange(
-    const NpcBlackboard& blackboard) const
+    const NpcBlackboard& blackboard)
 {
     return hasValidTarget(blackboard) && isTargetVisibleForShooting(blackboard)
            && isTargetInShootingRange(blackboard);
 }
 
 bool AiEngine::enemyOnly_isTargetEligibleForMeleeAttacking(
-    const NpcBlackboard& blackboard) const
+    const NpcBlackboard& blackboard)
 {
-    return isTargetInMeleeRange(blackboard) && attackTickets > 0;
+    return isTargetInMeleeRange(blackboard)
+           && blackboard.scene.attackTickets > 0;
 }
 
 bool AiEngine::enemyOnly_isTargetEligibleForRangedAttacking(
-    const NpcBlackboard& blackboard) const
+    const NpcBlackboard& blackboard)
 {
     return isTargetValidAndVisibleAndInShootingRange(blackboard)
-           && scene.skinCounts[SkinType::Fireball] <= 2 && attackTickets > 0;
+           && blackboard.scene.skinCounts[SkinType::Fireball] <= 2
+           && blackboard.scene.attackTickets > 0;
 }
 
-bool AiEngine::thereAreNoMoreAttackTickets(const NpcBlackboard&) const
+bool AiEngine::thereAreNoMoreAttackTickets(const NpcBlackboard& blackboard)
 {
-    return attackTickets == 0;
+    return blackboard.scene.attackTickets == 0;
 }
 
 // =====
 // UTILS
 // =====
-sf::Vector2f
-AiEngine::getDirectionToTarget(const NpcBlackboard& blackboard) const
+sf::Vector2f AiEngine::getDirectionToTarget(const NpcBlackboard& blackboard)
 {
     const auto position =
-        scene.actors.get<Collider>(blackboard.ownerEntity).getPosition();
+        blackboard.scene.actors.get<Collider>(blackboard.ownerEntity)
+            .getPosition();
     const auto targetPosition =
-        scene.actors.get<Collider>(blackboard.targetEntity).getPosition();
+        blackboard.scene.actors.get<Collider>(blackboard.targetEntity)
+            .getPosition();
     return targetPosition - position;
 }
 
@@ -278,20 +305,22 @@ void AiEngine::computePathAndUpdateWaypoint(
     NpcBlackboard& blackboard)
 {
     const auto position =
-        scene.actors.get<Collider>(blackboard.ownerEntity).getPosition();
+        blackboard.scene.actors.get<Collider>(blackboard.ownerEntity)
+            .getPosition();
     auto path = navigationMesh.computePath(position, targetPosition);
     if (!path.isTraversed()) blackboard.waypoint = path.getCurrentPoint().coord;
 }
 
 std::optional<entt::entity> AiEngine::chooseTarget(
-    EntityKind eligibleEntityKind, const sf::Vector2f& thisEntityPosition)
+    EntityKind eligibleEntityKind,
+    const sf::Vector2f& thisEntityPosition,
+    const entt::registry& actors)
 {
     using EntityPositionPair = std::pair<entt::entity, sf::Vector2f>;
 
     auto&& targets = std::vector<EntityPositionPair>();
 
-    for (auto&& [entity, collider, skin] :
-         scene.actors.view<Collider, Skin>().each())
+    for (auto&& [entity, collider, skin] : actors.view<Collider, Skin>().each())
     {
         if (skin.kind != eligibleEntityKind) continue;
 
@@ -311,11 +340,7 @@ std::optional<entt::entity> AiEngine::chooseTarget(
     return targets.front().first;
 }
 
-#define CONDITION(x) [&](const NpcBlackboard& b) -> bool { return self.x(b); }
-
-#define NOT(x) [&](const NpcBlackboard& b) -> bool { return !self.x(b); }
-
-#define ACTION(x) [&](NpcBlackboard& b) { self.x(b); }
+#define NOT(x) [](const NpcBlackboard& b) -> bool { return !x(b); }
 
 fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForScuttlebug(AiEngine& self)
 {
@@ -324,41 +349,41 @@ fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForScuttlebug(AiEngine& self)
         .withErrorMachine()
             .useGlobalEntryCondition(NOT(hasValidTarget))
                 .withEntryState("Start")
-                    .exec(ACTION(chooseTargetForEnemyNpc))
+                    .exec(chooseTargetForEnemyNpc)
                     .andRestart()
             .done()
         .withMainMachine()
             .withEntryState("Start")
-                .when(CONDITION(enemyOnly_isTargetEligibleForMeleeAttacking))
+                .when(enemyOnly_isTargetEligibleForMeleeAttacking)
                     .goToState("Attack")
-                .orWhen(CONDITION(isTargetVisible))
+                .orWhen(isTargetVisible)
                     .goToState("InvalidateWaypoint")
-                .orWhen(CONDITION(hasNpcReachedWaypoint))
+                .orWhen(hasNpcReachedWaypoint)
                     .goToState("GenerateWaypoint")
-                .otherwiseExec(ACTION(moveTowardsWaypoint))
+                .otherwiseExec(moveTowardsWaypoint)
                 .andLoop()
             .withState("InvalidateWaypoint")
-                .exec(ACTION(invalidateWaypoint))
+                .exec(invalidateWaypoint)
                 .andGoToState("MoveTowardsTarget")
             .withState("MoveTowardsTarget")
-                .when(CONDITION(enemyOnly_isTargetEligibleForMeleeAttacking))
+                .when(enemyOnly_isTargetEligibleForMeleeAttacking)
                     .goToState("Attack")
                 .orWhen(NOT(isTargetVisible))
                     .goToState("Start")
-                .otherwiseExec(ACTION(moveTowardsTarget))
+                .otherwiseExec(moveTowardsTarget)
                 .andLoop()
             .withState("GenerateWaypoint")
-                .exec(ACTION(generateWaypointInFrontOfTarget))
+                .exec(generateWaypointInFrontOfTarget)
                 .andGoToState("Start")
             .withState("Attack")
-                .when(CONDITION(thereAreNoMoreAttackTickets))
+                .when(thereAreNoMoreAttackTickets)
                     .goToState("Start")
-                .otherwiseExec(ACTION(attack))
+                .otherwiseExec(attack)
                 .andGoToState("WaitUntilAttackFinishes")
             .withState("WaitUntilAttackFinishes")
-                .when(CONDITION(isOwnerIdleOrWalking))
+                .when(isOwnerIdleOrWalking)
                     .goToState("Start")
-                .otherwiseExec(ACTION(waitTillAttackFinishes))
+                .otherwiseExec(waitTillAttackFinishes)
                 .andLoop()
         .done()
     .build();
@@ -372,41 +397,41 @@ fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForGreaterScuttlebug(AiEngine& self)
         .withErrorMachine()
             .useGlobalEntryCondition(NOT(hasValidTarget))
                 .withEntryState("Start")
-                    .exec(ACTION(chooseTargetForEnemyNpc))
+                    .exec(chooseTargetForEnemyNpc)
                     .andRestart()
             .done()
         .withMainMachine()
             .withEntryState("Start")
-                .when(CONDITION(enemyOnly_isTargetEligibleForMeleeAttacking))
+                .when(enemyOnly_isTargetEligibleForMeleeAttacking)
                     .goToState("Attack")
-                .orWhen(CONDITION(isTargetVisible))
+                .orWhen(isTargetVisible)
                     .goToState("InvalidateWaypoint")
-                .orWhen(CONDITION(hasNpcReachedWaypoint))
+                .orWhen(hasNpcReachedWaypoint)
                     .goToState("GenerateWaypoint")
-                .otherwiseExec(ACTION(moveTowardsWaypoint))
+                .otherwiseExec(moveTowardsWaypoint)
                 .andLoop()
             .withState("InvalidateWaypoint")
-                .exec(ACTION(invalidateWaypoint))
+                .exec(invalidateWaypoint)
                 .andGoToState("MoveTowardsTarget")
             .withState("MoveTowardsTarget")
-                .when(CONDITION(enemyOnly_isTargetEligibleForMeleeAttacking))
+                .when(enemyOnly_isTargetEligibleForMeleeAttacking)
                     .goToState("Attack")
                 .orWhen(NOT(isTargetVisible))
                     .goToState("Start")
-                .otherwiseExec(ACTION(moveTowardsTarget))
+                .otherwiseExec(moveTowardsTarget)
                 .andLoop()
             .withState("GenerateWaypoint")
-                .exec(ACTION(generateWaypointBehindOfTarget))
+                .exec(generateWaypointBehindOfTarget)
                 .andGoToState("Start")
             .withState("Attack")
-                .when(CONDITION(thereAreNoMoreAttackTickets))
+                .when(thereAreNoMoreAttackTickets)
                     .goToState("Start")
-                .otherwiseExec(ACTION(attack))
+                .otherwiseExec(attack)
                 .andGoToState("WaitUntilAttackFinishes")
             .withState("WaitUntilAttackFinishes")
-                .when(CONDITION(isOwnerIdleOrWalking))
+                .when(isOwnerIdleOrWalking)
                     .goToState("Start")
-                .otherwiseExec(ACTION(waitTillAttackFinishes))
+                .otherwiseExec(waitTillAttackFinishes)
                 .andLoop()
         .done()
     .build();
@@ -420,41 +445,41 @@ fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForBighead(AiEngine& self)
         .withErrorMachine()
             .useGlobalEntryCondition(NOT(hasValidTarget))
                 .withEntryState("Start")
-                    .exec(ACTION(choosePlayerAsTarget))
+                    .exec(choosePlayerAsTarget)
                     .andRestart()
             .done()
         .withMainMachine()
             .withEntryState("Start")
-                .when(CONDITION(enemyOnly_isTargetEligibleForMeleeAttacking))
+                .when(enemyOnly_isTargetEligibleForMeleeAttacking)
                     .goToState("Attack")
-                .orWhen(CONDITION(isTargetVisible))
+                .orWhen(isTargetVisible)
                     .goToState("InvalidateWaypoint")
-                .orWhen(CONDITION(hasNpcReachedWaypoint))
+                .orWhen(hasNpcReachedWaypoint)
                     .goToState("GenerateWaypoint")
-                .otherwiseExec(ACTION(moveTowardsWaypoint))
+                .otherwiseExec(moveTowardsWaypoint)
                 .andLoop()
             .withState("InvalidateWaypoint")
-                .exec(ACTION(invalidateWaypoint))
+                .exec(invalidateWaypoint)
                 .andGoToState("MoveTowardsTarget")
             .withState("MoveTowardsTarget")
-                .when(CONDITION(enemyOnly_isTargetEligibleForMeleeAttacking))
+                .when(enemyOnly_isTargetEligibleForMeleeAttacking)
                     .goToState("Attack")
                 .orWhen(NOT(isTargetVisible))
                     .goToState("Start")
-                .otherwiseExec(ACTION(moveTowardsTarget))
+                .otherwiseExec(moveTowardsTarget)
                 .andLoop()
             .withState("GenerateWaypoint")
-                .exec(ACTION(generateWaypointShortestPath))
+                .exec(generateWaypointShortestPath)
                 .andGoToState("Start")
             .withState("Attack")
-                .when(CONDITION(thereAreNoMoreAttackTickets))
+                .when(thereAreNoMoreAttackTickets)
                     .goToState("Start")
-                .otherwiseExec(ACTION(attack))
+                .otherwiseExec(attack)
                 .andGoToState("WaitUntilAttackFinishes")
             .withState("WaitUntilAttackFinishes")
-                .when(CONDITION(isOwnerIdleOrWalking))
+                .when(isOwnerIdleOrWalking)
                     .goToState("Start")
-                .otherwiseExec(ACTION(waitTillAttackFinishes))
+                .otherwiseExec(waitTillAttackFinishes)
                 .andLoop()
         .done()
     .build();
@@ -468,41 +493,41 @@ fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForBeholder(AiEngine& self)
         .withErrorMachine()
             .useGlobalEntryCondition(NOT(hasValidTarget))
                 .withEntryState("Start")
-                    .exec(ACTION(choosePlayerAsTarget))
+                    .exec(choosePlayerAsTarget)
                     .andRestart()
             .done()
         .withMainMachine()
             .withEntryState("Start")
-                .when(CONDITION(enemyOnly_isTargetEligibleForRangedAttacking))
+                .when(enemyOnly_isTargetEligibleForRangedAttacking)
                     .goToState("Attack")
-                .orWhen(CONDITION(isTargetVisibleOnAltMesh))
+                .orWhen(isTargetVisibleOnAltMesh)
                     .goToState("InvalidateWaypoint")
-                .orWhen(CONDITION(hasNpcReachedWaypoint))
+                .orWhen(hasNpcReachedWaypoint)
                     .goToState("GenerateWaypoint")
-                .otherwiseExec(ACTION(moveTowardsWaypoint))
+                .otherwiseExec(moveTowardsWaypoint)
                 .andLoop()
             .withState("InvalidateWaypoint")
-                .exec(ACTION(invalidateWaypoint))
+                .exec(invalidateWaypoint)
                 .andGoToState("MoveTowardsTarget")
             .withState("MoveTowardsTarget")
-                .when(CONDITION(enemyOnly_isTargetEligibleForRangedAttacking))
+                .when(enemyOnly_isTargetEligibleForRangedAttacking)
                     .goToState("Attack")
                 .orWhen(NOT(isTargetVisible))
                     .goToState("Start")
-                .otherwiseExec(ACTION(moveTowardsTarget))
+                .otherwiseExec(moveTowardsTarget)
                 .andLoop()
             .withState("GenerateWaypoint")
-                .exec(ACTION(generateWaypointForFlyingNpc))
+                .exec(generateWaypointForFlyingNpc)
                 .andGoToState("Start")
             .withState("Attack")
-                .when(CONDITION(thereAreNoMoreAttackTickets))
+                .when(thereAreNoMoreAttackTickets)
                     .goToState("Start")
-                .otherwiseExec(ACTION(attack))
+                .otherwiseExec(attack)
                 .andGoToState("WaitUntilAttackFinishes")
             .withState("WaitUntilAttackFinishes")
-                .when(CONDITION(isOwnerIdleOrWalking))
+                .when(isOwnerIdleOrWalking)
                     .goToState("Start")
-                .otherwiseExec(ACTION(waitTillAttackFinishes))
+                .otherwiseExec(waitTillAttackFinishes)
                 .andLoop()
         .done()
     .build();
@@ -516,43 +541,41 @@ fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForTurretNpc(AiEngine& self)
         .withErrorMachine()
             .useGlobalEntryCondition(NOT(hasValidTarget))
                 .withEntryState("Sink")
-                    .exec(ACTION(chooseTargetForFriendlyNpc))
+                    .exec(chooseTargetForFriendlyNpc)
                     .andRestart()
             .done()
         .withMainMachine()
             .withEntryState("Start")
-                .exec(ACTION(chooseTargetForFriendlyNpc))
+                .exec(chooseTargetForFriendlyNpc)
                 .andGoToState("WaitingForSpawnToFinish")
             .withState("WaitingForSpawnToFinish")
-                .when(CONDITION(isOwnerIdleOrWalking))
+                .when(isOwnerIdleOrWalking)
                     .goToState("Idle")
-                .otherwiseExec(ACTION(doNothing))
+                .otherwiseExec(doNothing)
                 .andLoop()
             .withState("Idle")
                 .when(NOT(isTargetValidAndVisibleAndInShootingRange))
                     .goToState("Start")
-                .otherwiseExec(ACTION(lookAtTarget))
+                .otherwiseExec(lookAtTarget)
                 .andGoToState("WaitForGunReady")
             .withState("WaitForGunReady")
                 .when(NOT(isTargetValidAndVisibleAndInShootingRange))
                     .goToState("Start")
-                .orWhen(CONDITION(isGunReady))
+                .orWhen(isGunReady)
                     .goToState("Attack")
-                .otherwiseExec(ACTION(lookAtTarget))
+                .otherwiseExec(lookAtTarget)
                 .andLoop()
             .withState("Attack")
-            .exec(ACTION(attack))
+            .exec(attack)
             .andGoToState("WaitUntilAttackFinishes")
         .withState("WaitUntilAttackFinishes")
-            .when(CONDITION(isOwnerIdleOrWalking))
+            .when(isOwnerIdleOrWalking)
                 .goToState("Idle")
-            .otherwiseExec(ACTION(lookAtTarget))
+            .otherwiseExec(lookAtTarget)
             .andLoop()
         .done()
     .build();
     // clang-format on
 }
 
-#undef CONDITION
 #undef NOT
-#undef ACTION
