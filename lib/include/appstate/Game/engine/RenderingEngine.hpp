@@ -2,6 +2,7 @@
 
 #include "appstate/Game/TextBoundsCache.hpp"
 #include "appstate/Game/definitions/Blinker.hpp"
+#include "appstate/Game/definitions/CameraZoomHandler.hpp"
 #include "appstate/Game/definitions/Face.hpp"
 #include "appstate/Game/definitions/GameScene.hpp"
 #include "appstate/Game/definitions/GameTextureAtlas.hpp"

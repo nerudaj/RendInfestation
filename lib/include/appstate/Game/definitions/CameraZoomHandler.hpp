@@ -1,6 +1,6 @@
 #pragma once
 
-#include "appstate/Game/survival/SurvivalGameDirector.hpp"
+#include "appstate/Game/definitions/GameScene.hpp"
 #include <DGM/classes/Camera.hpp>
 #include <SFML/System/Time.hpp>
 #include <optional>
@@ -8,11 +8,7 @@
 class [[nodiscard]] CameraZoomHandler final
 {
 public:
-    explicit CameraZoomHandler(
-        std::optional<SurvivalGameDirector>& director) noexcept
-        : director(director)
-    {
-    }
+    explicit CameraZoomHandler(GameScene& scene) : scene(scene) {}
 
 public:
     void update(const sf::Time& time, dgm::Camera& camera);
@@ -43,7 +39,8 @@ private:
         ZoomingIn
     };
 
-    std::optional<SurvivalGameDirector>& director;
+private:
+    GameScene& scene;
     sf::Time durationOfTooManyEnemiesConcurrently = sf::Time::Zero;
     sf::Time durationOfNotEnoughEnemiesConcurrently = sf::Time::Zero;
     State state = State::Default;

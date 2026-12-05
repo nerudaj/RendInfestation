@@ -39,7 +39,7 @@ RenderingEngine::RenderingEngine(
     , modulesClip(atlas.atlas.getClip(atlas.modulesLocation))
     , cameraPosition(
           scene.actors.get<Collider>(scene.playerEntity).getPosition())
-    , zoomHandler(scene.survivalGameDirector)
+    , zoomHandler(scene)
 {
     resmgr.getMutable<sf::Font>(FONT_NAME).setSmooth(false);
     setCameraPosition(
@@ -339,9 +339,9 @@ void RenderingEngine::renderHudStrings(dgm::Window& window)
     window.draw(text);
 #endif
 
-    if (scene.survivalGameDirector)
+    if (scene.survivalContext)
     {
-        auto& context = scene.survivalGameDirector->getContext();
+        auto& context = scene.survivalContext.value();
 
         if (context.state == SurvivalModeState::WaitingForNextWave)
         {
@@ -400,8 +400,8 @@ void RenderingEngine::renderHudStrings(dgm::Window& window)
 
 void RenderingEngine::renderHudNavigationArrows(dgm::Window& window)
 {
-    if (!scene.survivalGameDirector) return;
-    auto&& context = scene.survivalGameDirector->getContext();
+    if (!scene.survivalContext) return;
+    auto&& context = scene.survivalContext.value();
 
     // If we are at the start of the wave, skip
     if (context.state != SurvivalModeState::WaitingForEnemiesToDie) return;

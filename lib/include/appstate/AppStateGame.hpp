@@ -5,14 +5,7 @@
 #include "appstate/Game/definitions/GameMode.hpp"
 #include "appstate/Game/definitions/GameScene.hpp"
 #include "appstate/Game/definitions/GameTextureAtlas.hpp"
-#include "appstate/Game/engine/AiEngine.hpp"
-#include "appstate/Game/engine/AnimationEngine.hpp"
-#include "appstate/Game/engine/EmptyHealthHandlerEngine.hpp"
-#include "appstate/Game/engine/GameRulesEngine.hpp"
-#include "appstate/Game/engine/LifetimeEngine.hpp"
-#include "appstate/Game/engine/ParticleEngine.hpp"
-#include "appstate/Game/engine/PhysicsEngine.hpp"
-#include "appstate/Game/engine/RenderingEngine.hpp"
+#include "appstate/Game/engine/Engines.hpp"
 #include "appstate/Game/survival/SurvivalBoonUnlockEvaluator.hpp"
 #include "appstate/Game/utility/AudioUtility.hpp"
 #include "ecs/SystemExecutor.hpp"
@@ -22,6 +15,8 @@
 #include <DGM/dgm.hpp>
 #include <SFML/Audio.hpp>
 #include <vector>
+
+static_assert(ecs::SystemType<RenderingEngine>);
 
 class [[nodiscard]] AppStateGame : public dgm::AppState
 {
@@ -38,8 +33,11 @@ public:
         , scene(scene)
         , audioUtility(scene, dic.soundPlayer)
         , systemExecutor(
+              SurvivalGameDirectorEngine(
+                  scene, gameEvents, gameProps.boons.hardMode),
               GameRulesEngine(
                   gameEvents, scene, atlas, audioUtility, dic.strings),
+              TriggerUpdateEngine(scene, gameEvents),
               AnimationEngine(scene, gameEvents, atlas),
               PhysicsEngine(scene, gameEvents),
               ParticleEngine(scene),
@@ -86,7 +84,9 @@ private:
     EventQueue<GameEvent> gameEvents;
     AudioUtility audioUtility;
     ecs::SystemExecutor<
+        SurvivalGameDirectorEngine,
         GameRulesEngine,
+        TriggerUpdateEngine,
         AnimationEngine,
         PhysicsEngine,
         ParticleEngine,

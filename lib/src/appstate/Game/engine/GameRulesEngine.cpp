@@ -172,11 +172,9 @@ void GameRulesEngine::operator()(const event::ObjectDestroyed& e)
     if (skin && skin->kind == EntityKind::Npc)
     {
         assert(skin->skinType != SkinType::Turret);
-        if (scene.survivalGameDirector)
-            scene.status.score +=
-                scene.survivalGameDirector->markKilledEnemy(*skin);
-        ++scene.status.enemiesKilled;
+        eventQueue.pushEvent<event::EnemyNpcKilled>(skin->skinType);
 
+        ++scene.status.enemiesKilled;
         ActorBuilder::createParticleSystem(
             scene.actors,
             scene.actors.get<Collider>(e.entity).getPosition(),
@@ -268,8 +266,8 @@ void GameRulesEngine::operator()(const event::WaveEnded&)
     *health = Health(std::clamp(
         health->value + 10, 0, scene.playerInventory.playerMaxHealth));
 
-    assert(scene.survivalGameDirector);
-    scene.status.waveBeaten = scene.survivalGameDirector->getContext().wave;
+    assert(scene.survivalContext);
+    scene.status.waveBeaten = scene.survivalContext->wave;
 }
 
 void GameRulesEngine::operator()(const event::PlayerKilled&)
@@ -305,9 +303,6 @@ void GameRulesEngine::operator()(const event::PlayerKilledForGood&)
 
 void GameRulesEngine::update(const dgm::Time& time)
 {
-    if (scene.survivalGameDirector)
-        scene.survivalGameDirector->update(time.getElapsed(), eventQueue);
-
     updateEntitiesWithInput(time);
 
     for (auto&& [entity, interval] : scene.actors.view<Interval>().each())
@@ -328,8 +323,6 @@ void GameRulesEngine::update(const dgm::Time& time)
             eventQueue.pushEvent<event::ObjectDestroyed>(entity);
         }
     }
-
-    updateTriggers(time);
 
     updateMessages(time);
 }
@@ -395,30 +388,6 @@ void GameRulesEngine::updateEntitiesWithInput(const dgm::Time& time)
             w.timeTillFire -= time.getElapsed();
             if (w.timeTillFire < sf::Time::Zero)
                 w.timeTillFire = sf::Time::Zero;
-        }
-    }
-}
-
-void GameRulesEngine::updateTriggers(const dgm::Time& time)
-{
-    scene.interactionTrigger.reset();
-
-    for (auto&& [entity, inventory] :
-         scene.actors.view<DelayedOnLeaveTriggerInventory>().each())
-    {
-        inventory.delay -= time.getElapsed();
-
-        if (inventory.delay <= sf::Time::Zero)
-        {
-            auto& targetSkin = scene.actors.get<Skin>(inventory.targetEntity);
-            if (targetSkin.animation.getStateName()
-                == DOOR_OPEN_ANIMATION_STATE)
-            {
-                targetSkin.animation.setState(
-                    DOOR_CLOSING_ANIMATION_STATE, "looping"_false);
-                eventQueue.pushEvent<event::DoorStartsClosing>(
-                    inventory.targetEntity);
-            }
         }
     }
 }
@@ -556,10 +525,10 @@ bool GameRulesEngine::shallGainEmergencyRevive() const noexcept
 {
     if (scene.playerInventory.emergencyReviveActive)
         return false;
-    else if (!scene.survivalGameDirector)
+    else if (!scene.survivalContext)
         return false;
 
-    const auto wave = scene.survivalGameDirector->getContext().wave;
+    const auto wave = scene.survivalContext->wave;
 
     // nobody is ever going to reach wave 40 :)
     return wave == 5 || wave == 20 || wave == 40 || wave == 80;
