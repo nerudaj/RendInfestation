@@ -167,12 +167,12 @@ GameScene GameSceneBuilder::createScene(
         .playerSpawns = std::move(artifact.playerSpawns),
         .enemySpawns = std::move(artifact.enemySpawns),
         .lights = std::move(artifact.lights),
-        .survivalGameDirector =
-            gameModeProperties.mode == GameMode::Survival
-                ? std::make_optional<SurvivalGameDirector>(
-                      gameModeProperties.boons.wave4start ? 4 : 1,
-                      gameModeProperties.boons.hardMode)
-                : std::nullopt,
+        .survivalContext =
+            SurvivalSpawnerContext {
+                // starting in WaitingForNextWave, which will increment the wave
+                // number
+                .wave = (gameModeProperties.boons.wave4start ? 4 : 1) - 1,
+            },
         .playerInventory =
             PlayerInventory {
                 .loadout = std::move(artifact.loadout),

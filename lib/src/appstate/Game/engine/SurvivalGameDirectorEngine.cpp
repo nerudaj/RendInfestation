@@ -1,19 +1,25 @@
-#include "appstate/Game/survival/SurvivalGameDirector.hpp"
+#include "appstate/Game/engine/SurvivalGameDirectorEngine.hpp"
+#include <cassert>
 
-SurvivalGameDirector::SurvivalGameDirector(
-    int startingWave, const bool hardMode)
-    : context(createInitialContext()), hardMode(hardMode)
+SurvivalGameDirectorEngine::SurvivalGameDirectorEngine(
+    GameScene& scene, EventQueue<GameEvent>& eventQueue, const bool hardMode)
+    : scene(scene), eventQueue(eventQueue), hardMode(hardMode)
 {
-    // starting in WaitingForNextWave, which will increment the wave number
-    context.wave = startingWave - 1;
 }
 
-void SurvivalGameDirector::update(
-    const sf::Time& time, EventQueue<GameEvent>& eventQueue)
+void SurvivalGameDirectorEngine::operator()(const event::EnemyNpcKilled& e)
 {
+    scene.status.score += markKilledEnemy(e.skin);
+}
+
+void SurvivalGameDirectorEngine::update(const dgm::Time& time)
+{
+    assert(scene.survivalContext);
+    auto& context = scene.survivalContext.value();
+
     if (context.state == SurvivalModeState::WaitingForNextWave)
     {
-        context.timeTillNextWave -= time;
+        context.timeTillNextWave -= time.getElapsed();
         if (context.timeTillNextWave <= sf::Time::Zero)
         {
             ++context.wave;
@@ -22,7 +28,7 @@ void SurvivalGameDirector::update(
     }
     else if (context.state == SurvivalModeState::SpawningEnemies)
     {
-        context.timeTillNextSpawn -= time;
+        context.timeTillNextSpawn -= time.getElapsed();
         if (context.timeTillNextSpawn <= sf::Time::Zero)
         {
             context.timeTillNextSpawn = getEnemySpawnDelay(context.wave);
@@ -48,39 +54,40 @@ void SurvivalGameDirector::update(
     }
 }
 
-int SurvivalGameDirector::markKilledEnemy(const Skin& skin)
+int SurvivalGameDirectorEngine::markKilledEnemy(const SkinType& skin)
 {
-    ++context.enemiesKilledInCurrentWave;
-    return getScoreForEnemy(skin);
+    assert(scene.survivalContext);
+
+    ++(scene.survivalContext->enemiesKilledInCurrentWave);
+    return getScoreForEnemy(skin, scene.survivalContext->wave);
 }
 
-int SurvivalGameDirector::getScoreForEnemy(const Skin& skin) const
+int SurvivalGameDirectorEngine::getScoreForEnemy(
+    const SkinType& skinType, const int wave) const
 {
-    auto&& [score, hardModeMultiplier] = [](const Skin& skin) -> std::pair<int, float>
+    auto&& [score, hardModeMultiplier] =
+        [](const SkinType& skin) -> std::pair<int, float>
     {
-        if (skin.skinType == SkinType::Scuttlebug)
-            return {1, 1.1f};
-        else if (skin.skinType == SkinType::ScuttlebugBlue)
-            return {2, 1.2f};
-        else if (skin.skinType == SkinType::Bighead)
-            return {4, 1.4f};
-        else if (skin.skinType == SkinType::Beholder)
-            return {8, 1.6f};
-        return {0, 0.f};
-    }(skin);
+        if (skin == SkinType::Scuttlebug)
+            return { 1, 1.1f };
+        else if (skin == SkinType::ScuttlebugBlue)
+            return { 2, 1.2f };
+        else if (skin == SkinType::Bighead)
+            return { 4, 1.4f };
+        else if (skin == SkinType::Beholder)
+            return { 8, 1.6f };
+        return { 0, 0.f };
+    }(skinType);
 
-    if (hardMode)
-        return static_cast<int>(score * context.wave * hardModeMultiplier);
-    return score * context.wave;
+    if (hardMode) return static_cast<int>(score * wave * hardModeMultiplier);
+    return score * wave;
 }
 
-SurvivalSpawnerContext SurvivalGameDirector::createInitialContext()
+SkinType SurvivalGameDirectorEngine::getEnemyToSpawn() const
 {
-    return SurvivalSpawnerContext {};
-}
+    assert(scene.survivalContext);
+    const auto& context = scene.survivalContext.value();
 
-SkinType SurvivalGameDirector::getEnemyToSpawn() const
-{
     return [](int currentWave, int enemiesSpawnedInThisWave) -> SkinType
     {
         if (currentWave == 1)
@@ -109,7 +116,7 @@ SkinType SurvivalGameDirector::getEnemyToSpawn() const
     }(context.wave, context.enemiesSpawnedInCurrentWave);
 }
 
-int SurvivalGameDirector::getEnemyCountForWave(int wave)
+int SurvivalGameDirectorEngine::getEnemyCountForWave(const int wave) const
 {
     if (hardMode)
     {
@@ -127,7 +134,7 @@ int SurvivalGameDirector::getEnemyCountForWave(int wave)
     return wave * 20;
 }
 
-sf::Time SurvivalGameDirector::getEnemySpawnDelay(int wave)
+sf::Time SurvivalGameDirectorEngine::getEnemySpawnDelay(const int wave) const
 {
     if (hardMode)
     {
@@ -142,8 +149,11 @@ sf::Time SurvivalGameDirector::getEnemySpawnDelay(int wave)
     return SPAWNER_SPAWN_DELAY / 3.f;
 }
 
-void SurvivalGameDirector::setupWave()
+void SurvivalGameDirectorEngine::setupWave()
 {
+    assert(scene.survivalContext);
+    auto& context = scene.survivalContext.value();
+
     context.enemiesSpawnedInCurrentWave = 0;
     context.enemiesKilledInCurrentWave = 0;
     context.enemiesInCurrentWave = getEnemyCountForWave(context.wave);

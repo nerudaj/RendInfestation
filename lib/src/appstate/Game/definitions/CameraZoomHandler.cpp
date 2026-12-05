@@ -9,8 +9,8 @@ void CameraZoomHandler::update(const sf::Time& time, dgm::Camera& camera)
 
 void CameraZoomHandler::updateTimers(const sf::Time& time)
 {
-    if (!director) return;
-    auto& context = director->getContext();
+    assert(scene.survivalContext);
+    const auto& context = scene.survivalContext.value();
 
     const auto currentEnemyCount = computeCurrentEnemyCount(context);
     if (currentEnemyCount >= TOO_MANY_ENEMIES_THRESHOLD)

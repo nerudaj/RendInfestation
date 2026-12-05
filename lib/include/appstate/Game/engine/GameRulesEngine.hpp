@@ -5,7 +5,6 @@
 #include "appstate/Game/definitions/GameScene.hpp"
 #include "appstate/Game/definitions/GameTextureAtlas.hpp"
 #include "appstate/Game/enums/WeaponModule.hpp"
-#include "appstate/Game/survival/SurvivalGameDirector.hpp"
 #include "appstate/Game/utility/AudioUtility.hpp"
 #include "audio/SoundPlayer.hpp"
 #include "input/Input.hpp"
@@ -29,13 +28,6 @@
  *
  * Also - put all entites under "entites" folder and namespace instead of
  * definitions.
- *
- * An extra thought - can I intermix ECS with event queue? If every single
- * system participates in event handling then it could arbitrarily prolong
- * runtime without added benefit. Shall event handlers be always logically
- * separated from systems, even if they are implemented by the same classes (and
- * should they be implemented by the same classes if those classes don't have
- * internal state?)
  */
 class [[nodiscard]] GameRulesEngine final
 {
@@ -94,8 +86,6 @@ public:
     void update(const dgm::Time& time);
 
     void updateEntitiesWithInput(const dgm::Time& time);
-
-    void updateTriggers(const dgm::Time& time);
 
     void postMessage(StringId messageId, bool updateLedger = true);
 

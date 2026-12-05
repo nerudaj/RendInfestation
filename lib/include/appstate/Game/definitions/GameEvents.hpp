@@ -107,6 +107,11 @@ namespace event
     struct [[nodiscard]] PlayerKilledForGood final
     {
     };
+
+    struct [[nodiscard]] EnemyNpcKilled final
+    {
+        SkinType skin;
+    };
 } // namespace event
 
 using GameEvent = std::variant<
@@ -129,4 +134,5 @@ using GameEvent = std::variant<
     event::WaveEnded,
     event::SurvivalSpawnerTimerHit,
     event::PlayerKilled,
-    event::PlayerKilledForGood>;
+    event::PlayerKilledForGood,
+    event::EnemyNpcKilled>;

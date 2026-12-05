@@ -1,7 +1,6 @@
 #pragma once
 
 #include "appstate/Game/Types.hpp"
-#include "appstate/Game/definitions/CameraZoomHandler.hpp"
 #include "appstate/Game/definitions/Components.hpp"
 #include "appstate/Game/definitions/Constants.hpp"
 #include "appstate/Game/definitions/LightSource.hpp"
@@ -9,7 +8,6 @@
 #include "appstate/Game/definitions/SurvivalSpawnerContext.hpp"
 #include "appstate/Game/definitions/WeaponLoadout.hpp"
 #include "appstate/Game/enums/WeaponModule.hpp"
-#include "appstate/Game/survival/SurvivalGameDirector.hpp"
 #include <DGM/dgm.hpp>
 #include <array>
 #include <entt/entt.hpp>
@@ -58,7 +56,7 @@ struct [[nodiscard]] GameScene final
     std::vector<sf::Vector2f> playerSpawns;
     std::vector<sf::Vector2f> enemySpawns;
     const std::vector<LightSource> lights;
-    std::optional<SurvivalGameDirector> survivalGameDirector = std::nullopt;
+    std::optional<SurvivalSpawnerContext> survivalContext = std::nullopt;
     HudMessage hudMessage;
     std::optional<InteractionTriggerInventory> interactionTrigger =
         std::nullopt;
