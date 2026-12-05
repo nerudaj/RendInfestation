@@ -43,7 +43,11 @@ void AppStateLoading::update()
     if (!gameScene)
     {
         gameScene.emplace(GameSceneBuilder::createScene(
-            *textureAtlas, dic.resmgr, dic.input, gameProps));
+            *textureAtlas,
+            dic.resmgr,
+            dic.input,
+            gameProps,
+            sf::Vector2f(dic.settings.video.resolution.get())));
         return;
     }
 

@@ -2,7 +2,6 @@
 
 #include "appstate/Game/TextBoundsCache.hpp"
 #include "appstate/Game/definitions/Blinker.hpp"
-#include "appstate/Game/definitions/CameraZoomHandler.hpp"
 #include "appstate/Game/definitions/Face.hpp"
 #include "appstate/Game/definitions/GameScene.hpp"
 #include "appstate/Game/definitions/GameTextureAtlas.hpp"
@@ -31,15 +30,9 @@ public:
 public:
     void update(const dgm::Time& time);
 
-    void updateCameraPosition(const dgm::Time& time);
-
     void draw(dgm::Window& window);
 
 private:
-    static dgm::Camera createFullscreenCamera(
-        const sf::Vector2f& currentResolution,
-        const sf::Vector2f& desiredResolution);
-
     void renderWorld(dgm::Window& window);
 
     void addLevelFacesToPipeline();
@@ -85,15 +78,13 @@ private:
 
     bool isObjectVisible(const dgm::Circle& o) const
     {
-        return dgm::Collision::basic(viewportCollider, o);
+        return dgm::Collision::basic(scene.viewportCollider, o);
     }
 
     bool isObjectVisible(const dgm::Rect& o) const
     {
-        return dgm::Collision::basic(viewportCollider, o);
+        return dgm::Collision::basic(scene.viewportCollider, o);
     }
-
-    void setCameraPosition(const sf::Vector2f& position);
 
 private:
     GameScene& scene;
@@ -102,10 +93,8 @@ private:
     const TouchController& touchController;
     const StringProvider<StringId>& strings;
     const dgm::ResourceManager& resmgr;
-    dgm::Camera worldCamera;
     dgm::Camera hudCamera;
     dgm::Camera touchInputCamera;
-    dgm::Rect viewportCollider;
 
     FpsCounter fpsCounter;
     sf::Text text;
@@ -117,10 +106,6 @@ private:
     const dgm::Clip& hudClip;
     const dgm::Clip& iconsClip;
     const dgm::Clip& modulesClip;
-    float timeElapsed = 0.f;
-    mutable size_t entityCount = 0;
-    sf::Vector2f cameraPosition = { 0.f, 0.f };
     TextBoundsCache textBounds;
-    CameraZoomHandler zoomHandler;
     Blinker blinker;
 };

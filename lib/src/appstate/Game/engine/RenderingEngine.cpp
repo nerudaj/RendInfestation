@@ -3,7 +3,6 @@
 #include "appstate/Game/enums/Hud.hpp"
 #include "gui/Icon.hpp"
 #include "misc/Finally.hpp"
-#include "rendering/CameraFactory.hpp"
 #include <cmath>
 
 RenderingEngine::RenderingEngine(
@@ -19,16 +18,12 @@ RenderingEngine::RenderingEngine(
     , touchController(touchController)
     , strings(strings)
     , resmgr(resmgr)
-    , worldCamera(CameraFactory::createFullscreenCamera(
-          sf::Vector2f(settings.video.resolution.get()),
-          INTERNAL_GAME_RESOLUTION))
     , hudCamera(
           sf::FloatRect { { 0.f, 0.f }, { 1.f, 1.f } },
           INTERNAL_GAME_RESOLUTION)
     , touchInputCamera(
           sf::FloatRect { { 0.f, 0.f }, { 1.f, 1.f } },
           sf::Vector2f(settings.video.resolution.get()))
-    , viewportCollider({ 0.f, 0.f }, { 1.f, 1.f })
     , text(resmgr.get<sf::Font>(FONT_NAME))
     , hudSprite(atlas.atlas.getTexture())
     , pipeline(atlas.atlas.getTexture())
@@ -37,24 +32,16 @@ RenderingEngine::RenderingEngine(
     , hudClip(atlas.atlas.getClip(atlas.hudLocation))
     , iconsClip(atlas.atlas.getClip(atlas.iconsLocation))
     , modulesClip(atlas.atlas.getClip(atlas.modulesLocation))
-    , cameraPosition(
-          scene.actors.get<Collider>(scene.playerEntity).getPosition())
-    , zoomHandler(scene)
 {
     resmgr.getMutable<sf::Font>(FONT_NAME).setSmooth(false);
-    setCameraPosition(
-        scene.actors.get<Collider>(scene.playerEntity).getPosition());
 }
 
 void RenderingEngine::update(const dgm::Time& time)
 {
-    worldCamera.update(time);
     fpsCounter.update(time.getDeltaTime());
-    timeElapsed += time.getDeltaTime();
     blinker.update(time.getElapsed());
 
-    updateCameraPosition(time);
-
+    // Make sure player legs are always "facing" the same way as player does
     if (scene.playerEntityLower != entt::null)
     {
         scene.actors.get<Collider>(scene.playerEntityLower)
@@ -65,30 +52,10 @@ void RenderingEngine::update(const dgm::Time& time)
     }
 }
 
-void RenderingEngine::updateCameraPosition(const dgm::Time& time)
-{
-    const auto offset =
-        dgm::Math::toUnit(
-            scene.actors.get<LookDirection>(scene.playerEntity).get())
-        * (settings.input.cameraFollowsCrosshair ? 50.f : 0.f);
-    const auto newCameraPosition =
-        scene.actors.get<Collider>(scene.playerEntity).getPosition() + offset;
-
-    const auto directionToNew = newCameraPosition - cameraPosition;
-
-    cameraPosition +=
-        dgm::Math::toUnit(directionToNew)
-        * std::clamp(directionToNew.length(), 0.f, 512.f * time.getDeltaTime());
-
-    setCameraPosition(cameraPosition);
-
-    zoomHandler.update(time.getElapsed(), worldCamera);
-}
-
 void RenderingEngine::draw(dgm::Window& window)
 {
     // Render the game world
-    window.setViewFromCamera(worldCamera);
+    window.setViewFromCamera(scene.worldCamera);
     renderWorld(window);
 
     // Render everything hud-related
@@ -219,9 +186,10 @@ void RenderingEngine::renderLights(dgm::Window& window)
 {
     sf::RectangleShape blackRect;
     blackRect.setFillColor(sf::Color { 0, 0, 0, 128 });
-    blackRect.setSize(INTERNAL_GAME_RESOLUTION * zoomHandler.getCurrentZoom());
+    blackRect.setSize(INTERNAL_GAME_RESOLUTION * scene.currentZoomLevel);
     blackRect.setPosition(
-        worldCamera.getCurrentView().getCenter() - blackRect.getSize() / 2.f);
+        scene.worldCamera.getCurrentView().getCenter()
+        - blackRect.getSize() / 2.f);
     window.getSfmlWindowContext().draw(blackRect, sf::BlendAlpha);
 
     lightPipeline.clear();
@@ -561,13 +529,4 @@ std::vector<Face> RenderingEngine::getActorFaces() const
     std::ranges::sort(faces, std::less<Face> {});
 
     return faces;
-}
-
-void RenderingEngine::setCameraPosition(const sf::Vector2f& position)
-{
-    viewportCollider.setSize(
-        (INTERNAL_GAME_RESOLUTION + sf::Vector2f({ 128.f, 128.f }))
-        * zoomHandler.getCurrentZoom());
-    worldCamera.setPosition(position);
-    viewportCollider.setPosition(position - viewportCollider.getSize() / 2.f);
 }

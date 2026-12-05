@@ -64,6 +64,11 @@ struct [[nodiscard]] GameScene final
         std::nullopt;
     PlayerInventory playerInventory;
 
+    // Camera
+    dgm::Camera worldCamera;
+    float currentZoomLevel = 1.f;
+    dgm::Rect viewportCollider = dgm::Rect({ 0.f, 0.f }, { 1.f, 1.f });
+
     // recomputed each frame, used for progressive cooldowns
     std::map<SkinType, unsigned> skinCounts = {};
     size_t actorWithInputCount = 0;

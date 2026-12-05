@@ -17,7 +17,8 @@ public:
         const GameTextureAtlas& atlas,
         const dgm::ResourceManager& resmgr,
         Input& input,
-        const GameModeProperties& gameModeProperties);
+        const GameModeProperties& gameModeProperties,
+        const sf::Vector2f& windowResolution);
 
 private:
     struct [[nodiscard]] Level final

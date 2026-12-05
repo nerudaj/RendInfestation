@@ -2,6 +2,7 @@
 
 #include "AiEngine.hpp"
 #include "AnimationEngine.hpp"
+#include "CameraEngine.hpp"
 #include "EmptyHealthHandlerEngine.hpp"
 #include "EntityInputEngine.hpp"
 #include "GameRulesEngine.hpp"

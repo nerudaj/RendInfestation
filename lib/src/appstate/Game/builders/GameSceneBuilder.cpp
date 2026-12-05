@@ -3,6 +3,7 @@
 #include "appstate/Game/builders/WeaponBuilder.hpp"
 #include "appstate/Game/definitions/WeaponComboCompositions.hpp"
 #include "misc/Compatibility.hpp"
+#include "rendering/CameraFactory.hpp"
 #include <random>
 
 struct [[nodiscard]] ObjectProperties final
@@ -78,7 +79,8 @@ GameScene GameSceneBuilder::createScene(
     const GameTextureAtlas& atlas,
     const dgm::ResourceManager& resmgr,
     Input& input,
-    const GameModeProperties& gameModeProperties)
+    const GameModeProperties& gameModeProperties,
+    const sf::Vector2f& windowResolution)
 {
     const auto level = fetchLevel(resmgr, gameModeProperties);
 
@@ -184,6 +186,8 @@ GameScene GameSceneBuilder::createScene(
                 .unlockedModules = std::move(artifact.unlockedModules),
                 .emergencyReviveActive = gameModeProperties.boons.revive,
             },
+        .worldCamera = CameraFactory::createFullscreenCamera(
+            windowResolution, INTERNAL_GAME_RESOLUTION),
     };
 }
 

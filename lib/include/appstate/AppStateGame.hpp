@@ -34,6 +34,7 @@ public:
         , audioUtility(scene, dic.soundPlayer)
         , systemExecutor(
               AiEngine(scene),
+              CameraEngine(scene, dic.settings.input),
               SurvivalGameDirectorEngine(
                   scene, gameEvents, atlas, gameProps.boons.hardMode),
               EntityInputEngine(scene, gameEvents),
@@ -86,6 +87,7 @@ private:
     AudioUtility audioUtility;
     ecs::SystemExecutor<
         AiEngine,
+        CameraEngine,
         SurvivalGameDirectorEngine,
         EntityInputEngine,
         GameRulesEngine,
