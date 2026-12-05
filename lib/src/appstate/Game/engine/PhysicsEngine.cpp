@@ -1,6 +1,6 @@
 #include "appstate/Game/engine/PhysicsEngine.hpp"
 
-void PhysicsEngine::update(const dgm::Time& time)
+void PhysicsEngine::fixedUpdate(const dgm::Time& time)
 {
     spatialIndex.clear();
     for (auto&& [entity, collider] : scene.actors.view<Collider>().each())

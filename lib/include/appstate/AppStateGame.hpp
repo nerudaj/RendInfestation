@@ -58,6 +58,7 @@ public:
         srand(static_cast<unsigned>(time(nullptr)));
         gameEvents.pushEvent<event::WaveEnded>();
         dic.jukebox.changePlaylist(PLAYLIST.gameSongs);
+        systemExecutor.setFixedUpdateRate(120);
         systemExecutor.get<AiEngine>().setAttackTicketCount(
             gameProps.boons.hardMode ? HARD_ATTACK_TICKET_COUNT
                                      : EASY_ATTACK_TICKET_COUNT);

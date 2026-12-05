@@ -15,7 +15,7 @@ public:
     }
 
 public:
-    void update(const dgm::Time& time);
+    void fixedUpdate(const dgm::Time& time);
 
     template<class T>
         requires std::same_as<T, dgm::Circle> || std::same_as<T, dgm::Rect>
