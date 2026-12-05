@@ -15,9 +15,6 @@ public:
     }
 
 public:
-    void operator()(const auto&) {}
-
-public:
     void update(const dgm::Time& time);
 
     template<class T>
