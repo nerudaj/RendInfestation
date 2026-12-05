@@ -1,6 +1,7 @@
 #include "input/VirtualCursor.hpp"
 
-void VirtualCursor::update(const dgm::Time& time, const float cursorSpeed)
+VirtualCursorUpdateResult
+VirtualCursor::update(const dgm::Time& time, const float cursorSpeed)
 {
     const auto cursorDelta = input.getCursorDelta();
     const auto mousePos = sf::Vector2f(sf::Mouse::getPosition(window));
@@ -9,13 +10,14 @@ void VirtualCursor::update(const dgm::Time& time, const float cursorSpeed)
         position = clampPositionByWindow(
             position + cursorDelta * cursorSpeed * time.getDeltaTime(),
             window.getSize());
+        return VirtualCursorUpdateResult::MouseMoveEmulationNeeded;
     }
     else if (mousePos != sf::Vector2f {})
     {
         position = mousePos;
     }
 
-    sf::Mouse::setPosition(sf::Vector2i(position), window);
+    return VirtualCursorUpdateResult::Ok;
 }
 
 void VirtualCursor::draw()

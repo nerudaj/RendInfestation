@@ -4,6 +4,12 @@
 #include "input/Input.hpp"
 #include <DGM/dgm.hpp>
 
+enum class [[nodiscard]] VirtualCursorUpdateResult : bool
+{
+    Ok,
+    MouseMoveEmulationNeeded,
+};
+
 /**
  *  \brief Class that represents menu cursor that can be
  *  moved on screen by means of gamepad and other sources.
@@ -20,7 +26,8 @@ public:
     }
 
 public:
-    void update(const dgm::Time& time, const float cursorSpeed);
+    VirtualCursorUpdateResult
+    update(const dgm::Time& time, const float cursorSpeed);
 
     [[nodiscard]] const sf::Vector2f& getPosition() const noexcept
     {
