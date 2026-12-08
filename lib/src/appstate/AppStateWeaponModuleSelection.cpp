@@ -2,6 +2,13 @@
 #include "appstate/CommonHandler.hpp"
 #include "gui/GuiBuilderHelper.hpp"
 
+namespace Ids
+{
+    constexpr const char* Modal = "Modal";
+    constexpr const char* ModalBgr = "ModalBackground";
+    constexpr const char* ApplyBtn = "ApplyButton";
+}; // namespace Ids
+
 AppStateWeaponModuleSelection::AppStateWeaponModuleSelection(
     dgm::App& app,
     DependencyContainer& dic,
@@ -27,10 +34,10 @@ AppStateWeaponModuleSelection::AppStateWeaponModuleSelection(
 
 AppStateWeaponModuleSelection::~AppStateWeaponModuleSelection()
 {
-    auto&& modal = dic.gui.get<tgui::ChildWindow>("Modal");
+    auto&& modal = dic.gui.get<tgui::ChildWindow>(Ids::Modal);
     modal->close();
     dic.gui.remove(modal);
-    dic.gui.remove(dic.gui.get<tgui::Panel>("ModalBackground"));
+    dic.gui.remove(dic.gui.get<tgui::Panel>(Ids::ModalBgr));
 }
 
 void AppStateWeaponModuleSelection::input()
@@ -72,14 +79,14 @@ void AppStateWeaponModuleSelection::buildLayout()
                            StringId::Install,
                            [&] { onApply(); },
                            WidgetOptions {
-                               .id = "ApplyButton",
+                               .id = Ids::ApplyBtn,
                            })
                        .build();
 
     auto&& background = GuiBuilderHelper::createSemitransparentBlackPanel();
-    dic.gui.add(background, "ModalBackground");
+    dic.gui.add(background, Ids::ModalBgr);
     background->onClick([] {});
-    dic.gui.add(modal, "Modal");
+    dic.gui.add(modal, Ids::Modal);
 }
 
 tgui::Container::Ptr AppStateWeaponModuleSelection::buildModuleSelectionLayout()
@@ -224,6 +231,6 @@ void AppStateWeaponModuleSelection::onModuleSelected(
     moduleDetailComponent.refreshDetail(selectedModule);
 
     auto&& enabled = !isInUseModule(newSelectedModule);
-    auto&& button = dic.gui.get<tgui::Button>("ApplyButton");
+    auto&& button = dic.gui.get<tgui::Button>(Ids::ApplyBtn);
     WidgetBuilder::setButtonEnabled(button, enabled);
 }

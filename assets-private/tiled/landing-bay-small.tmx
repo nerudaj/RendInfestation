@@ -72,7 +72,12 @@
   <object id="18" gid="83" x="453.627" y="516.116" width="64" height="64"/>
   <object id="19" gid="84" x="171.163" y="135.469" width="64" height="64"/>
   <object id="20" gid="85" x="519.333" y="514.606" width="64" height="64"/>
-  <object id="23" gid="95" x="579.75" y="85.25" width="64" height="64"/>
+  <object id="23" gid="95" x="579.75" y="85.25" width="64" height="64">
+   <properties>
+    <property name="interactType" value="vendor"/>
+    <property name="interactable" type="bool" value="true"/>
+   </properties>
+  </object>
  </objectgroup>
  <layer id="3" name="decorations" width="20" height="20">
   <data encoding="csv">

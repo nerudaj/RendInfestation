@@ -53,11 +53,11 @@
             "expandedObjectLayers": [
                 2
             ],
-            "scale": 16,
+            "scale": 1,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": 320.03125,
-                "y": 320.03125
+                "x": 319.5,
+                "y": 319.5
             }
         },
         "landing-bay.tmx": {

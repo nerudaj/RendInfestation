@@ -3,6 +3,7 @@
 #include "appstate/AppStatePause.hpp"
 #include "appstate/AppStateSurvivalGameOver.hpp"
 #include "appstate/AppStateTransitions.hpp"
+#include "appstate/AppStateVendingMachine.hpp"
 #include "appstate/AppStateWeaponModification.hpp"
 #include "appstate/Messaging.hpp"
 
@@ -54,6 +55,8 @@ void AppStateGame::update()
                     { app.pushState<AppStateWeaponModification>(dic, scene); },
                     [&](event::NoteOpened& e)
                     { app.pushState<AppStateNoteReader>(dic, e.noteId); },
+                    [&](event::VendingMachineOpened&)
+                    { app.pushState<AppStateVendingMachine>(dic, scene); },
                     [&](event::WaveEnded&)
                     {
                         app.pushState<AppStateChooseBonus>(

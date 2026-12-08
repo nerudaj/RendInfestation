@@ -39,20 +39,7 @@ void EntityInputEngine::update(const dgm::Time& time)
         }
         else if (controller->isInteractPressed() && scene.interactionTrigger)
         {
-            if (scene.interactionTrigger->type
-                == InteractionTriggerType::Workbench)
-            {
-                eventQueue.pushEvent<event::WorkbenchOpened>();
-            }
-            else if (
-                scene.interactionTrigger->type == InteractionTriggerType::Note)
-            {
-                assert(scene.interactionTrigger->value);
-                eventQueue.pushEvent<event::NoteOpened>(
-                    *(scene.interactionTrigger->value));
-            }
-            else
-                assert(false); // unimplemented trigger
+            eventQueue.pushEvent<event::PlayerInteractedWithTrigger>();
         }
 
         // Reload all weapons at once

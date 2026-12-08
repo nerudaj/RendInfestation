@@ -15,6 +15,11 @@ public:
     }
 
 public:
+    void operator()(const event::PlayerInteractedWithTrigger& e);
+
+    void operator()(const auto&) {}
+
+public:
     void update(const dgm::Time& time);
 
 private:

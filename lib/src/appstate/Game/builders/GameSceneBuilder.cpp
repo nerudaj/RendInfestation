@@ -31,6 +31,8 @@ static ObjectProperties convertObjectProperties(
                 result.interactType = InteractionTriggerType::Workbench;
             else if (typeName == "note")
                 result.interactType = InteractionTriggerType::Note;
+            else if (typeName == "vendor")
+                result.interactType = InteractionTriggerType::VendingMachine;
             else
             {
                 throw std::runtime_error(

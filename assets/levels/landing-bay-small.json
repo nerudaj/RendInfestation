@@ -338,6 +338,17 @@
                  "height":64,
                  "id":23,
                  "name":"",
+                 "properties":[
+                        {
+                         "name":"interactType",
+                         "type":"string",
+                         "value":"vendor"
+                        }, 
+                        {
+                         "name":"interactable",
+                         "type":"bool",
+                         "value":true
+                        }],
                  "rotation":0,
                  "type":"",
                  "visible":true,

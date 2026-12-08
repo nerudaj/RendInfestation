@@ -1,5 +1,30 @@
 #include "appstate/Game/engine/TriggerUpdateEngine.hpp"
 
+void TriggerUpdateEngine::operator()(
+    const event::PlayerInteractedWithTrigger& e)
+{
+    assert(scene.interactionTrigger);
+
+    if (scene.interactionTrigger->type == InteractionTriggerType::Workbench)
+    {
+        eventQueue.pushEvent<event::WorkbenchOpened>();
+    }
+    else if (scene.interactionTrigger->type == InteractionTriggerType::Note)
+    {
+        assert(scene.interactionTrigger->value);
+        eventQueue.pushEvent<event::NoteOpened>(
+            *(scene.interactionTrigger->value));
+    }
+    else if (
+        scene.interactionTrigger->type
+        == InteractionTriggerType::VendingMachine)
+    {
+        eventQueue.pushEvent<event::VendingMachineOpened>();
+    }
+    else
+        assert(false); // unimplemented trigger
+}
+
 void TriggerUpdateEngine::update(const dgm::Time& time)
 {
     scene.interactionTrigger.reset();

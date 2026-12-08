@@ -16,7 +16,7 @@ AppStateWeaponModification::AppStateWeaponModification(
     dgm::App& app, DependencyContainer& dic, GameScene& scene)
     : dgm::AppState(
           app,
-          {
+          dgm::AppStateConfig {
               .shouldDrawUnderlyingState = true,
           })
     , dic(dic)

@@ -120,6 +120,14 @@ namespace event
     struct [[nodiscard]] EmergencyReviveAcquired final
     {
     };
+
+    struct [[nodiscard]] PlayerInteractedWithTrigger final
+    {
+    };
+
+    struct [[nodiscard]] VendingMachineOpened final
+    {
+    };
 } // namespace event
 
 using GameEvent = std::variant<
@@ -145,4 +153,6 @@ using GameEvent = std::variant<
     event::PlayerKilledForGood,
     event::PlayerRevived,
     event::EnemyNpcKilled,
-    event::EmergencyReviveAcquired>;
+    event::EmergencyReviveAcquired,
+    event::PlayerInteractedWithTrigger,
+    event::VendingMachineOpened>;

@@ -45,6 +45,12 @@ constexpr auto ALLOWED_MODULES = std::array {
     WeaponModule::Freeze,
 };
 
+constexpr auto VENDOR_MODULES = std::array {
+    WeaponModule::ExtraHealth,      WeaponModule::ExtraGun,
+    WeaponModule::Revive,           WeaponModule::ShatteringRicochet,
+    WeaponModule::AutomaticShotgun, WeaponModule::PulseRounds,
+};
+
 constexpr auto GOLD_MODULES = std::array {
     WeaponModule::ShatteringRicochet,
     WeaponModule::AutomaticShotgun,
