@@ -28,6 +28,7 @@ enum class [[nodiscard]] WeaponModule
     Vampire,
     ExtraHealth,
     ExtraGun,
+    Revive,
     ShatteringRicochet,
     PulseRounds,
     AutomaticShotgun,
@@ -88,6 +89,8 @@ static inline StringId getModuleName(WeaponModule module)
         return StringId::WeaponModule_ExtraHealth;
     case WeaponModule::ExtraGun:
         return StringId::WeaponModule_ExtraGun;
+    case WeaponModule::Revive:
+        return StringId::WeaponModule_Revive;
     case WeaponModule::ShatteringRicochet:
         return StringId::WeaponModule_ShatteringRicochet;
     case WeaponModule::PulseRounds:
@@ -138,6 +141,8 @@ static inline StringId getModuleDescription(WeaponModule module)
         return StringId::WeaponModuleDesc_ExtraHealth;
     case WeaponModule::ExtraGun:
         return StringId::WeaponModuleDesc_ExtraGun;
+    case WeaponModule::Revive:
+        return StringId::WeaponModuleDesc_Revive;
     case WeaponModule::ShatteringRicochet:
         return StringId::WeaponModuleDesc_ShatteringRicochet;
     case WeaponModule::PulseRounds:

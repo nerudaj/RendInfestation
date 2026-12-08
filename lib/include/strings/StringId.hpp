@@ -130,6 +130,7 @@ enum class [[nodiscard]] StringId
     WeaponModule_Freeze,
     WeaponModule_ExtraHealth,
     WeaponModule_ExtraGun,
+    WeaponModule_Revive,
     WeaponModule_ShatteringRicochet,
     WeaponModule_PulseRounds,
     WeaponModule_AutomaticShotgun,
@@ -137,6 +138,12 @@ enum class [[nodiscard]] StringId
     Install,
     ConfigureLoadout,
     RemoveMod,
+
+    // Vending machine
+    AlreadyOwned,
+    InsufficientFunds,
+    Close,
+    Buy,
 
     // WeaponModificationDesc
     WeaponModuleDesc_None,
@@ -156,6 +163,7 @@ enum class [[nodiscard]] StringId
     WeaponModuleDesc_Freeze,
     WeaponModuleDesc_ExtraHealth,
     WeaponModuleDesc_ExtraGun,
+    WeaponModuleDesc_Revive,
     WeaponModuleDesc_ShatteringRicochet,
     WeaponModuleDesc_PulseRounds,
     WeaponModuleDesc_AutomaticShotgun,

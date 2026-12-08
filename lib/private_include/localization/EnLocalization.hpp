@@ -141,6 +141,7 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
     { WeaponModule_Freeze, "Cryo Rounds" },
     { WeaponModule_ExtraHealth, "Extra Health" },
     { WeaponModule_ExtraGun, "Extra Gun" },
+    { WeaponModule_Revive, "Emergency Revive" },
     { WeaponModule_ShatteringRicochet, "Shattering Ricochet" },
     { WeaponModule_PulseRounds, "Pulse Rounds" },
     { WeaponModule_AutomaticShotgun, "Automatic Shotgun" },
@@ -148,6 +149,12 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
     { Install, "Install" },
     { ConfigureLoadout, "Configure loadout" },
     { RemoveMod, "Clear" },
+
+    // Vending machine
+    { AlreadyOwned, "(already owned)" },
+    { InsufficientFunds, "(insufficient funds)" },
+    { Close, "Close" },
+    { Buy, "Buy" },
 
     // WeaponModDec
     { WeaponModuleDesc_None, "No description" },
@@ -181,6 +188,7 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
     { WeaponModuleDesc_ExtraHealth,
       "Heal to full health. Increases max health." },
     { WeaponModuleDesc_ExtraGun, "Gain an extra weapon slot." },
+    { WeaponModuleDesc_Revive, "Gain an emergency revive." },
     { WeaponModuleDesc_ShatteringRicochet,
       "Projectile shatters into smaller projectiles upon hitting the wall. "
       "These can shatter again upon hitting another wall" },

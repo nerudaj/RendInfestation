@@ -18,7 +18,7 @@ struct [[nodiscard]] Prop final
     ZIndex zIndex = ZIndex(ZINDEX_COMMON);
 };
 
-const std::array<Prop, 16u> PROP_DEFINITIONS = {
+const std::array<Prop, 17u> PROP_DEFINITIONS = {
     Prop {
         .animationStateName = "labtube-full",
         .getCollider =
@@ -262,5 +262,16 @@ const std::array<Prop, 16u> PROP_DEFINITIONS = {
         .spriteOffset = { 25.f, 19.f },
         .isSolid = false,
         .zIndex = ZIndex(ZINDEX_LITTLE),
+    },
+    Prop {
+        .animationStateName = "vending-machine",
+        .getCollider =
+            [](const sf::Vector2f& origin)
+        {
+            return Collider {
+                dgm::Rect({ origin.x, origin.y - 24.f }, { 24.f, 32.f }),
+            };
+        },
+        .spriteOffset = { 20.f, -16.f },
     },
 };
