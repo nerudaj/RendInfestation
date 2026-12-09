@@ -37,9 +37,6 @@ public:
     void update(const dgm::Time& time);
 
 private:
-    /// <returns>Score for killing the enemy</returns>
-    int markKilledEnemy(const SkinType& skin);
-
     int getScoreForEnemy(const SkinType& skin, const int wave) const;
 
     SkinType getEnemyToSpawn() const;

@@ -100,4 +100,5 @@ private:
     GameScene& scene;
     const GameTextureAtlas& atlas;
     AudioUtility& audio;
+    std::set<entt::entity> perFrameKilledEnemyTracker = {};
 };

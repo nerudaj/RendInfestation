@@ -169,13 +169,27 @@ void GameRulesEngine::operator()(const event::ActorIsFalling& e)
 
 void GameRulesEngine::operator()(const event::ObjectDestroyed& e)
 {
+    /* WHY THE TRACKER?
+     * Since I moved PhysicsEngine to FixedUpdate, it can trigger multiple
+     * times per single frame. If enemy is falling, it will emit one
+     * event::ActorIsFalling per update.
+     *
+     * If the actor dies due to fall damage while there are other
+     * event::ActorIsFalling in flight, the event::ObjectDestroyed gets emitted
+     * multiple times.
+     *
+     * This gate filters out these excess events (amd possibly other excess
+     * events, for example for projectiles).
+     */
+    if (perFrameKilledEnemyTracker.contains(e.entity)) return;
+    perFrameKilledEnemyTracker.insert(e.entity);
+
     auto [skin, health] = scene.actors.try_get<Skin, Health>(e.entity);
     if (skin && skin->kind == EntityKind::Npc)
     {
         assert(skin->skinType != SkinType::Turret);
         eventQueue.pushEvent<event::EnemyNpcKilled>(skin->skinType);
 
-        ++scene.status.enemiesKilled;
         ActorBuilder::createParticleSystem(
             scene.actors,
             scene.actors.get<Collider>(e.entity).getPosition(),
@@ -298,6 +312,8 @@ void GameRulesEngine::operator()(const event::PlayerKilledForGood&)
 
 void GameRulesEngine::update(const dgm::Time& time)
 {
+    perFrameKilledEnemyTracker.clear();
+
     // NOTE: TimedScript probably should've just been an Interval
     // with custom destruction logic
     for (auto&& [entity, interval] : scene.actors.view<Interval>().each())

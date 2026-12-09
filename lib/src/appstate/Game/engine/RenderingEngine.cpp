@@ -374,8 +374,8 @@ void RenderingEngine::renderHudNavigationArrows(dgm::Window& window)
     // If we are at the start of the wave, skip
     if (context.state != SurvivalModeState::WaitingForEnemiesToDie) return;
 
-    const auto enemyCount = context.enemiesSpawnedInCurrentWave
-                            - context.enemiesKilledInCurrentWave;
+    const auto enemyCount = scene.actors.view<EnemyTag>().size();
+
     if (enemyCount > SHOW_DIRECTIONS_TO_ENEMIES_THRESHOLD) return;
     const auto playerPosition =
         scene.actors.get<Collider>(scene.playerEntity).getPosition();

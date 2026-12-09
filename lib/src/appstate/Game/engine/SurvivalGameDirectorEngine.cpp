@@ -14,7 +14,12 @@ SurvivalGameDirectorEngine::SurvivalGameDirectorEngine(
 
 void SurvivalGameDirectorEngine::operator()(const event::EnemyNpcKilled& e)
 {
-    scene.status.score += markKilledEnemy(e.skin);
+
+    ++scene.status.enemiesKilled;
+
+    assert(scene.survivalContext);
+    ++(scene.survivalContext->enemiesKilledInCurrentWave);
+    scene.status.score += getScoreForEnemy(e.skin, scene.survivalContext->wave);
 }
 
 void SurvivalGameDirectorEngine::operator()(
@@ -33,8 +38,12 @@ void SurvivalGameDirectorEngine::update(const dgm::Time& time)
     assert(scene.survivalContext);
     auto& context = scene.survivalContext.value();
 
+    assert(context.enemiesInCurrentWave >= context.enemiesSpawnedInCurrentWave);
+
     if (context.state == SurvivalModeState::WaitingForNextWave)
     {
+        const auto enemyCount = scene.actors.view<EnemyTag>().size();
+        assert(enemyCount == 0);
         context.timeTillNextWave -= time.getElapsed();
         if (context.timeTillNextWave <= sf::Time::Zero)
         {
@@ -68,14 +77,6 @@ void SurvivalGameDirectorEngine::update(const dgm::Time& time)
             eventQueue.pushEvent<event::WaveEnded>();
         }
     }
-}
-
-int SurvivalGameDirectorEngine::markKilledEnemy(const SkinType& skin)
-{
-    assert(scene.survivalContext);
-
-    ++(scene.survivalContext->enemiesKilledInCurrentWave);
-    return getScoreForEnemy(skin, scene.survivalContext->wave);
 }
 
 int SurvivalGameDirectorEngine::getScoreForEnemy(
