@@ -341,6 +341,12 @@ void RenderingEngine::renderHudStrings(dgm::Window& window)
                                11.f });
             window.draw(text);
         }
+
+        text.setString(uni::format("{} $", scene.status.score));
+        text.setPosition({ INTERNAL_GAME_RESOLUTION.x
+                               - textBounds.getGlobalBounds(text).x - 2.f,
+                           30.f });
+        window.draw(text);
     }
 
     if (scene.hudMessage.displayTime > sf::Time::Zero)
