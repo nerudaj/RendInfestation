@@ -447,8 +447,31 @@
                  "type":"",
                  "visible":true,
                  "width":64,
-                 "x":499.454545454545,
-                 "y":119.909090909091
+                 "x":499.455,
+                 "y":119.909
+                }, 
+                {
+                 "gid":95,
+                 "height":64,
+                 "id":39,
+                 "name":"",
+                 "properties":[
+                        {
+                         "name":"interactType",
+                         "type":"string",
+                         "value":"vendor"
+                        }, 
+                        {
+                         "name":"interactable",
+                         "type":"bool",
+                         "value":true
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":36.25,
+                 "y":91.5
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -489,7 +512,7 @@
          "y":0
         }],
  "nextlayerid":4,
- "nextobjectid":39,
+ "nextobjectid":40,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
