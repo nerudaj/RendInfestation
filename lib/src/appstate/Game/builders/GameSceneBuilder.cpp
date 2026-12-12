@@ -150,6 +150,9 @@ GameScene GameSceneBuilder::createScene(
         level.dataSize,
         level.voxelSize);
 
+    auto&& prices = computeInitialVendorPrices(
+        artifact.unlockedModules, gameModeProperties.boons);
+
     return GameScene {
         .actors = std::move(actors),
         .playerEntity = artifact.playerEntity,
@@ -178,7 +181,8 @@ GameScene GameSceneBuilder::createScene(
         .lights = std::move(artifact.lights),
         .survivalContext =
             SurvivalSpawnerContext {
-                // starting in WaitingForNextWave, which will increment the wave
+                // starting in WaitingForNextWave, which will increment the
+                // wave
                 // number
                 .wave = (gameModeProperties.boons.wave4start ? 4 : 1) - 1,
             },
@@ -188,6 +192,7 @@ GameScene GameSceneBuilder::createScene(
                 .unlockedModules = std::move(artifact.unlockedModules),
                 .emergencyReviveActive = gameModeProperties.boons.revive,
             },
+        .vendorPrices = std::move(prices),
         .worldCamera = CameraFactory::createFullscreenCamera(
             windowResolution, INTERNAL_GAME_RESOLUTION),
     };
@@ -362,4 +367,66 @@ void GameSceneBuilder::updateLoadoutWithStartingWeapon(
         artifact.loadout.weapons.front().modules.end(),
         [](const WeaponModule module)
         { return module == WeaponModule::None; }));
+}
+
+std::map<WeaponModule, VendorPrice>
+GameSceneBuilder::computeInitialVendorPrices(
+    const std::set<WeaponModule>& unlockedModules, const GameBoons& boons)
+{
+    using enum WeaponModule;
+
+    return {
+        {
+            Heal,
+            VendorPrice {
+                .currentPrice = 100,
+                .demandMultiplier = 2,
+            },
+        },
+        {
+            MaxHealthUpgrade,
+            VendorPrice {
+                .currentPrice = 200,
+                .demandMultiplier = 2,
+            },
+        },
+        {
+            ExtraGun,
+            VendorPrice {
+                .currentPrice = boons.extraWeapon ? 0 : 1500,
+                .demandMultiplier = 0,
+            },
+        },
+        {
+            Revive,
+            VendorPrice {
+                .currentPrice = 1000,
+                .demandMultiplier = 10,
+            },
+        },
+        {
+            ShatteringRicochet,
+            VendorPrice {
+                .currentPrice =
+                    unlockedModules.contains(ShatteringRicochet) ? 0 : 5000,
+                .demandMultiplier = 0,
+            },
+        },
+        {
+            PulseRounds,
+            VendorPrice {
+                .currentPrice =
+                    unlockedModules.contains(PulseRounds) ? 0 : 5000,
+                .demandMultiplier = 0,
+            },
+        },
+        {
+            AutomaticShotgun,
+            VendorPrice {
+                .currentPrice =
+                    unlockedModules.contains(AutomaticShotgun) ? 0 : 5000,
+                .demandMultiplier = 0,
+            },
+        },
+    };
 }

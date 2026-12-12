@@ -307,8 +307,17 @@ void AiEngine::computePathAndUpdateWaypoint(
     const auto position =
         blackboard.scene.actors.get<Collider>(blackboard.ownerEntity)
             .getPosition();
-    auto path = navigationMesh.computePath(position, targetPosition);
-    if (!path.isTraversed()) blackboard.waypoint = path.getCurrentPoint().coord;
+
+    try
+    {
+        auto path = navigationMesh.computePath(position, targetPosition);
+        if (!path.isTraversed())
+            blackboard.waypoint = path.getCurrentPoint().coord;
+    }
+    catch (...)
+    {
+        /* it happened to me that the target was outside of the play area */
+    }
 }
 
 std::optional<entt::entity> AiEngine::chooseTarget(

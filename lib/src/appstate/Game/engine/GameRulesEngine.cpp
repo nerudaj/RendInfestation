@@ -188,7 +188,7 @@ void GameRulesEngine::operator()(const event::ObjectDestroyed& e)
     if (skin && skin->kind == EntityKind::Npc)
     {
         assert(skin->skinType != SkinType::Turret);
-        eventQueue.pushEvent<event::EnemyNpcKilled>(skin->skinType);
+        eventQueue.pushEvent<event::EnemyNpcKilled>(e.entity, skin->skinType);
 
         ActorBuilder::createParticleSystem(
             scene.actors,
@@ -263,18 +263,6 @@ void GameRulesEngine::operator()(const event::ActorDamaged& e)
 
 void GameRulesEngine::operator()(const event::WaveEnded&)
 {
-    if (shallGainEmergencyRevive())
-    {
-        scene.playerInventory.emergencyReviveActive = true;
-        eventQueue.pushEvent<event::EmergencyReviveAcquired>();
-    }
-
-    auto&& health = scene.actors.try_get<Health>(scene.playerEntity);
-    if (!health) return;
-
-    *health = Health(std::clamp(
-        health->value + 10, 0, scene.playerInventory.playerMaxHealth));
-
     assert(scene.survivalContext);
     scene.status.waveBeaten = scene.survivalContext->wave;
 }
@@ -291,7 +279,7 @@ void GameRulesEngine::operator()(const event::PlayerKilled&)
     auto&& [collider, health] =
         scene.actors.get<Collider, Health>(scene.playerEntity);
     collider.setPosition(SpawnUtility::getIdealPlayerRespawnLocation(scene));
-    health = Health(scene.playerInventory.playerMaxHealth);
+    health = Health(scene.playerInventory.maxHealth);
     scene.playerInventory.emergencyReviveActive = false;
 
     EntityUtility::applyStatusEffect(
@@ -416,17 +404,4 @@ void GameRulesEngine::handleTriggerToActorCollision(
     {
         scene.interactionTrigger = *inventory2;
     }
-}
-
-bool GameRulesEngine::shallGainEmergencyRevive() const noexcept
-{
-    if (scene.playerInventory.emergencyReviveActive)
-        return false;
-    else if (!scene.survivalContext)
-        return false;
-
-    const auto wave = scene.survivalContext->wave;
-
-    // nobody is ever going to reach wave 40 :)
-    return wave == 5 || wave == 20 || wave == 40 || wave == 80;
 }

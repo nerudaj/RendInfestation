@@ -22,12 +22,20 @@ struct [[nodiscard]] HudMessage final
     sf::Time displayTime = sf::Time::Zero;
 };
 
+struct [[nodiscard]] VendorPrice
+{
+    int currentPrice = 0;
+    int demandMultiplier = 0; ///< Each time something is bought, the current
+                              ///< price is multiplied with this
+};
+
 using Ledger = std::set<StringId>;
 
 struct [[nodiscard]] GameStatus final
 {
     bool finished = false;
     int score = 0;
+    int moneySpent = 0;
     int enemiesKilled = 0;
     int shotsFired = 0;
     int waveBeaten = 0;
@@ -39,7 +47,7 @@ struct [[nodiscard]] PlayerInventory final
 {
     WeaponLoadout loadout;
     std::set<WeaponModule> unlockedModules = {};
-    int playerMaxHealth = BASE_PLAYER_HEALTH;
+    int maxHealth = BASE_PLAYER_HEALTH;
     bool emergencyReviveActive = false;
 };
 
@@ -63,6 +71,7 @@ struct [[nodiscard]] GameScene final
     std::optional<InteractionTriggerInventory> interactionTrigger =
         std::nullopt;
     PlayerInventory playerInventory;
+    std::map<WeaponModule, VendorPrice> vendorPrices;
 
     // Camera
     dgm::Camera worldCamera;

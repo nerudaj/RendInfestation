@@ -54,4 +54,7 @@ private:
 
     static void updateLoadoutWithStartingWeapon(
         LevelCreationArtifact& artifact, const WeaponCombo startingWeapon);
+
+    static std::map<WeaponModule, VendorPrice> computeInitialVendorPrices(
+        const std::set<WeaponModule>& unlockedModules, const GameBoons& boons);
 };

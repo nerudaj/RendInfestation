@@ -245,8 +245,8 @@ void RenderingEngine::renderHudBackgroundAndHealth(
     const int health = std::clamp(
         healthComponent ? healthComponent->value : 0,
         0,
-        scene.playerInventory.playerMaxHealth);
-    const auto twelfth = (12 * health) / scene.playerInventory.playerMaxHealth;
+        scene.playerInventory.maxHealth);
+    const auto twelfth = (12 * health) / scene.playerInventory.maxHealth;
     hudSprite.setTextureRect(
         hudClip.getFrame(std::to_underlying(Hud::Health1) + twelfth - 1));
     window.draw(hudSprite);

@@ -1,5 +1,6 @@
 #include "appstate/AppStateWeaponModuleSelection.hpp"
 #include "appstate/CommonHandler.hpp"
+#include "appstate/Game/utility/QueryUtility.hpp"
 #include "gui/GuiBuilderHelper.hpp"
 
 namespace Ids
@@ -27,7 +28,7 @@ AppStateWeaponModuleSelection::AppStateWeaponModuleSelection(
     , moduleDetailComponent(
           dic,
           [&](const WeaponModule module)
-          { return getWeaponModuleTexture(module); })
+          { return QueryUtility::getWeaponModuleTexture(module, dic); })
 {
     buildLayout();
 }
@@ -126,7 +127,7 @@ tgui::Container::Ptr AppStateWeaponModuleSelection::buildModuleListEntryLayout(
             .className = "UntexturedWidget",
         });
 
-    const bool isInUse = isInUseModule(module);
+    const bool isInUse = QueryUtility::isInUseModule(module, scene);
     if (isInUse) row->getRenderer()->setOpacity(0.5f);
 
     if (module == selectedModule)
@@ -160,7 +161,7 @@ tgui::Container::Ptr AppStateWeaponModuleSelection::buildModuleListEntryLayout(
             auto&& panel = tgui::Panel::create({ "90%", "90%" });
             TguiHelper::centerInParent(panel);
             panel->getRenderer()->setTextureBackground(
-                getWeaponModuleTexture(module));
+                QueryUtility::getWeaponModuleTexture(module, dic));
             iconGroup->add(panel);
 
             return iconGroup;
@@ -230,7 +231,7 @@ void AppStateWeaponModuleSelection::onModuleSelected(
     selectedModule = newSelectedModule;
     moduleDetailComponent.refreshDetail(selectedModule);
 
-    auto&& enabled = !isInUseModule(newSelectedModule);
+    auto&& enabled = !QueryUtility::isInUseModule(newSelectedModule, scene);
     auto&& button = dic.gui.get<tgui::Button>(Ids::ApplyBtn);
     WidgetBuilder::setButtonEnabled(button, enabled);
 }

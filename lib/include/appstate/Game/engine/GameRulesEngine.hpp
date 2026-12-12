@@ -93,8 +93,6 @@ private:
     void handleTriggerToActorCollision(
         entt::entity triggerIdx, entt::entity actorIdx);
 
-    bool shallGainEmergencyRevive() const noexcept;
-
 private:
     EventQueue<GameEvent>& eventQueue;
     GameScene& scene;

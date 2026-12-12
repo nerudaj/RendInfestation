@@ -15,7 +15,7 @@ public:
     }
 
 public:
-    void operator()(const event::PlayerInteractedWithTrigger& e);
+    void operator()(const event::PlayerInteractedWithTrigger&);
 
     void operator()(const auto&) {}
 

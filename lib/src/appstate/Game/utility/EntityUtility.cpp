@@ -50,7 +50,8 @@ void EntityUtility::shatterProjectile(
     auto collider = actors.get<Collider>(projectile);
     collider.options.disabled = true; // gets reenabled via TimedScript
     auto&& newEntities = std::vector<entt::entity>();
-    body.forward = body.forward.rotatedBy(sf::degrees(45));
+    body.forward = body.forward.rotatedBy(
+        sf::degrees(rand() % 30 + 15)); // 15-44 degrees of initial rotation
 
     for (auto&& _ : std::views::iota(0u, 4u))
     {

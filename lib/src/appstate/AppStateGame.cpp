@@ -58,10 +58,7 @@ void AppStateGame::update()
                     [&](event::VendingMachineOpened&)
                     { app.pushState<AppStateVendingMachine>(dic, scene); },
                     [&](event::WaveEnded&)
-                    {
-                        app.pushState<AppStateChooseBonus>(
-                            dic, scene, gameProps.boons.allowGoldModules);
-                    },
+                    { app.pushState<AppStateChooseBonus>(dic, scene); },
                     [&](auto&&) {} });
     janitor.cleanScene(scene);
 

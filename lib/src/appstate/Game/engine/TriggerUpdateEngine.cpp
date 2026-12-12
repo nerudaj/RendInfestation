@@ -1,9 +1,9 @@
 #include "appstate/Game/engine/TriggerUpdateEngine.hpp"
 
-void TriggerUpdateEngine::operator()(
-    const event::PlayerInteractedWithTrigger& e)
+void TriggerUpdateEngine::operator()(const event::PlayerInteractedWithTrigger&)
 {
     assert(scene.interactionTrigger);
+    if (!scene.interactionTrigger) return;
 
     if (scene.interactionTrigger->type == InteractionTriggerType::Workbench)
     {

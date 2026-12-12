@@ -57,7 +57,7 @@ void AppStateSurvivalGameOver::buildLayout()
             .withPlainTitle(
                 StringId::GameOver,
                 HeadingLevel::H1,
-                tgui::HorizontalAlignment::Left)
+                tgui::HorizontalAlignment::Center)
             .withContent(buildGameSummaryLayout())
             .withBottomLeftButton(StringId::MainMenu, [&] { onBackToMenu(); })
             .withBottomRightButton(StringId::Restart, [&] { onRestart(); })
@@ -93,7 +93,19 @@ tgui::Container::Ptr AppStateSurvivalGameOver::buildGameSummaryLayout()
                 WidgetBuilder::createTextLabel(
                     scoreString, dic.sizer, "justify"_true),
                 WidgetBuilder::createTextLabel(
-                    std::to_string(status.score), dic.sizer, "justify"_true),
+                    uni::format("{} $", status.score),
+                    dic.sizer,
+                    "justify"_true),
+            })
+            .addRow({
+                WidgetBuilder::createTextLabel(
+                    dic.strings.getString(StringId::MoneySpent),
+                    dic.sizer,
+                    "justify"_true),
+                WidgetBuilder::createTextLabel(
+                    uni::format("{} $", status.moneySpent),
+                    dic.sizer,
+                    "justify"_true),
             })
             .addRow({
                 WidgetBuilder::createTextLabel(
@@ -144,7 +156,7 @@ tgui::Container::Ptr AppStateSurvivalGameOver::buildGameSummaryLayout()
                     dic.sizer,
                     "justify"_true),
                 WidgetBuilder::createTextLabel(
-                    std::to_string(dic.saveManager.getBestScore(mapIdx)),
+                    uni::format("{} $", dic.saveManager.getBestScore(mapIdx)),
                     dic.sizer,
                     "justify"_true),
             })

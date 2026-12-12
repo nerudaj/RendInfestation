@@ -9,6 +9,8 @@
 
 void AppStateChooseBonus::input()
 {
+    if (generatedModules.empty()) app.popState();
+
     if (dic.input.isPauseButtonPressed())
     {
         app.pushState<AppStatePause>(dic, scene);
@@ -50,18 +52,19 @@ void AppStateChooseBonus::restoreFocusImpl(const std::string& msg)
     buildLayout();
 }
 
-tgui::Layout2d AppStateChooseBonus::getCoreLayoutSize()
+tgui::Layout2d AppStateChooseBonus::getCoreLayoutSize(const int numOfBoxes)
 {
 #ifdef ANDROID
-    return { "60%", "50%" };
+    return { uni::format("30% * {}", numOfBoxes).c_str(), "50%" };
 #else
-    return { "60%", "50%" };
+    return { uni::format("30% * {}", numOfBoxes).c_str(), "50%" };
 #endif
 }
 
 void AppStateChooseBonus::buildLayout()
 {
-    auto content = tgui::Group::create(getCoreLayoutSize());
+    auto content =
+        tgui::Group::create(getCoreLayoutSize(generatedModules.size()));
     TguiHelper::centerInParent(content);
 
     auto headingPanel = tgui::Panel::create({ "100%", "10%" });
@@ -77,18 +80,21 @@ void AppStateChooseBonus::buildLayout()
     content->add(hbox);
 
     auto&& leftBox = SelectablePanelComponent::buildLayout(dic);
-    leftBox->add(createPickerBox(generatedModules.first));
-    leftBox->onClick([&, module = generatedModules.first]
+    leftBox->add(createPickerBox(generatedModules.front()));
+    leftBox->onClick([&, module = generatedModules.front()]
                      { onSubmit(module); });
     hbox->add(leftBox);
 
-    hbox->addSpace(0.02f);
+    if (generatedModules.size() > 1)
+    {
+        hbox->addSpace(0.02f);
 
-    auto rightBox = SelectablePanelComponent::buildLayout(dic);
-    rightBox->add(createPickerBox(generatedModules.second));
-    rightBox->onClick([&, module = generatedModules.second]
-                      { onSubmit(module); });
-    hbox->add(rightBox);
+        auto rightBox = SelectablePanelComponent::buildLayout(dic);
+        rightBox->add(createPickerBox(generatedModules[1]));
+        rightBox->onClick([&, module = generatedModules[1]]
+                          { onSubmit(module); });
+        hbox->add(rightBox);
+    }
 
     dic.gui.rebuildWith(content);
 }
@@ -120,8 +126,7 @@ tgui::Container::Ptr AppStateChooseBonus::createPickerBox(WeaponModule module)
     return content;
 }
 
-std::pair<WeaponModule, WeaponModule>
-AppStateChooseBonus::generatePickerSelection(const bool allowGoldModules)
+std::vector<WeaponModule> AppStateChooseBonus::generatePickerSelection()
 {
     std::set<WeaponModule> draftPool;
 
@@ -164,12 +169,6 @@ AppStateChooseBonus::generatePickerSelection(const bool allowGoldModules)
         draftPool.insert(WeaponModule::Turret);
     }
 
-    if (unlockedModules.size() >= 3
-        && scene.playerInventory.loadout.weapons.size() == 1)
-    {
-        draftPool.insert(WeaponModule::ExtraGun);
-    }
-
     if (unlockedModules.contains(WeaponModule::Spikes)
         || unlockedModules.contains(WeaponModule::Dummy)
         || unlockedModules.contains(WeaponModule::Turret))
@@ -186,32 +185,9 @@ AppStateChooseBonus::generatePickerSelection(const bool allowGoldModules)
         }
     }
 
-    // If draft pool is small enough, we can try the gold modules
-    if (draftPool.size() <= 3 && allowGoldModules)
-    {
-        for (auto&& goldModule : GOLD_MODULES)
-        {
-            if (!unlockedModules.contains(goldModule))
-            {
-                draftPool.insert(goldModule);
-            }
-        }
-    }
-
     auto sortablePool = draftPool | uni::ranges::to<std::vector>();
     std::mt19937 gen { static_cast<unsigned>(rand()) };
     uni::ranges::shuffle(sortablePool, gen);
-
-    while (sortablePool.size() < 2)
-    {
-        sortablePool.push_back(WeaponModule::ExtraHealth);
-    }
-
-    if (scene.actors.get<Health>(scene.playerEntity).value
-        < scene.playerInventory.playerMaxHealth / 2)
-    {
-        sortablePool[1] = WeaponModule::ExtraHealth;
-    }
 
     assert(sortablePool.size() >= 2);
     return { sortablePool[0], sortablePool[1] };
@@ -219,29 +195,16 @@ AppStateChooseBonus::generatePickerSelection(const bool allowGoldModules)
 
 void AppStateChooseBonus::onSubmit(WeaponModule module)
 {
-    if (module == WeaponModule::ExtraGun)
+    scene.playerInventory.unlockedModules.insert(module);
+    if (scene.playerInventory.unlockedModules.size() <= 3)
     {
-        scene.playerInventory.loadout.weapons.push_back(WeaponConfig {});
-    }
-    else if (module == WeaponModule::ExtraHealth)
-    {
-        scene.playerInventory.playerMaxHealth += 10;
-        scene.actors.get<Health>(scene.playerEntity) =
-            Health(scene.playerInventory.playerMaxHealth);
-    }
-    else
-    {
-        scene.playerInventory.unlockedModules.insert(module);
-        if (scene.playerInventory.unlockedModules.size() <= 3)
+        for (auto& modInWeapon :
+             scene.playerInventory.loadout.weapons.front().modules)
         {
-            for (auto& modInWeapon :
-                 scene.playerInventory.loadout.weapons.front().modules)
+            if (modInWeapon == WeaponModule::None)
             {
-                if (modInWeapon == WeaponModule::None)
-                {
-                    modInWeapon = module;
-                    break;
-                }
+                modInWeapon = module;
+                break;
             }
         }
     }

@@ -23,7 +23,7 @@ constexpr int BASE_ANIMATION_FPS = 8;
 constexpr float MIN_ENEMY_SPAWN_DISTANCE = 256.f;
 constexpr const int BASE_TURRET_HEALTH = BASE_PROJECTILE_DAMAGE * 10;
 constexpr const int BASE_PLAYER_HEALTH = 100;
-constexpr const float FREEZE_CHANCE = 0.25f;
+constexpr const float FREEZE_CHANCE = 0.8f;
 
 // Semighosting
 constexpr int SEMIGHOST_PLAYER = 1;

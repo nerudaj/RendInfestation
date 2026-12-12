@@ -139,9 +139,10 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
     { WeaponModule_Turret, "Turret" },
     { WeaponModule_Zap, "Zapper" },
     { WeaponModule_Freeze, "Cryo Rounds" },
-    { WeaponModule_ExtraHealth, "Extra Health" },
+    { WeaponModule_Heal, "Full Heal" },
     { WeaponModule_ExtraGun, "Extra Gun" },
     { WeaponModule_Revive, "Emergency Revive" },
+    { WeaponModule_MaxHealthUpgrade, "Max Health Upgrade" },
     { WeaponModule_ShatteringRicochet, "Shattering Ricochet" },
     { WeaponModule_PulseRounds, "Pulse Rounds" },
     { WeaponModule_AutomaticShotgun, "Automatic Shotgun" },
@@ -151,8 +152,11 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
     { RemoveMod, "Clear" },
 
     // Vending machine
-    { AlreadyOwned, "(already owned)" },
-    { InsufficientFunds, "(insufficient funds)" },
+    { VendingTitle, "Scorpio Corp. Supply Machine" },
+    { AtFull, "(at full)" },
+    { AlreadyOwned, "(owned)" },
+    { SoldOut, "(sold-out)" },
+    { InsufficientFunds, "(funds low)" },
     { Close, "Close" },
     { Buy, "Buy" },
 
@@ -185,10 +189,11 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
     { WeaponModuleDesc_Freeze,
       "Has a chance to inflict frostburns. Afflicted enemies move slower and "
       "take more damage." },
-    { WeaponModuleDesc_ExtraHealth,
-      "Heal to full health. Increases max health." },
-    { WeaponModuleDesc_ExtraGun, "Gain an extra weapon slot." },
+    { WeaponModuleDesc_Heal, "Heal to full health." },
+    { WeaponModuleDesc_ExtraGun, "Unlock extra weapon slot." },
     { WeaponModuleDesc_Revive, "Gain an emergency revive." },
+    { WeaponModuleDesc_MaxHealthUpgrade,
+      "Increase max health by 10%. Restore 10% of health." },
     { WeaponModuleDesc_ShatteringRicochet,
       "Projectile shatters into smaller projectiles upon hitting the wall. "
       "These can shatter again upon hitting another wall" },
@@ -213,9 +218,10 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
     { NewWeaponModuleUnlocked, "New weapon module unlocked!" },
 
     // Game over
-    { GameOver, "Game Over" },
-    { GameScore, "Your score" },
-    { GameDuration, "Game duration" },
+    { GameOver, "K.I.A." },
+    { GameScore, "Next-of-kin compensation" },
+    { MoneySpent, "Selflessly spent" },
+    { GameDuration, "Survived for" },
     { EnemiesRouted, "Enemies routed" },
     { ShotsFired, "Shots fired" },
     { WavesBeaten, "Waves beaten" },

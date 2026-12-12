@@ -15,8 +15,6 @@ struct [[nodiscard]] GameBoons final
     bool extraWeapon = false;
     bool revive = false;
     bool hardMode = false;
-    bool allowGoldModules =
-        true; // NOTE: this was originally an unlockable boon
     WeaponCombo startingWeapon = WeaponCombo::None;
 };
 

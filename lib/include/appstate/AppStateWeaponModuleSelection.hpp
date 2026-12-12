@@ -33,27 +33,9 @@ private:
 
     tgui::Container::Ptr buildModuleListEntryLayout(const WeaponModule module);
 
-    const tgui::Texture& getWeaponModuleTexture(const WeaponModule module) const
-    {
-        return dic.resmgr.get<tgui::Texture>(
-            uni::format("ModuleIcon-{}", std::to_underlying(module)));
-    }
-
     std::string getModuleListEntryId(const WeaponModule module) const
     {
         return std::format("ModuleListEntry-{}", std::to_underlying(module));
-    }
-
-    bool isInUseModule(const WeaponModule module) const
-    {
-        for (auto&& loadout : scene.playerInventory.loadout.weapons)
-        {
-            if (std::ranges::find(loadout.modules, module)
-                != loadout.modules.end())
-                return true;
-        }
-
-        return false;
     }
 
     void onCancel();

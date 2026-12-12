@@ -114,6 +114,7 @@ namespace event
 
     struct [[nodiscard]] EnemyNpcKilled final
     {
+        entt::entity entity;
         SkinType skin;
     };
 
