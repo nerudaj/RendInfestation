@@ -333,6 +333,8 @@ void AppStateVendingMachine::onBuy()
     scene.status.score -= vendorPrice.currentPrice;
     vendorPrice.currentPrice *= vendorPrice.demandMultiplier;
 
+    dic.soundPlayer.playPovSound(SoundId::UiCashRegister);
+
     gain(selectedModule);
     rebuildLayout();
 }
