@@ -19,12 +19,19 @@ AppStateSurvivalGameOver::AppStateSurvivalGameOver(
         dic.saveManager.updateBestScore(mapIdx, status.score);
     }
 
+    // Beating wave 10 on lab permanently unlocks gold modules in shops
+    if (mapIdx == 2 && status.waveBeaten >= 10
+        && dic.saveManager.tryUnlockGoldModulesInShop() == UnlockStatus::Ok)
+    {
+        this->status.ledger.insert(StringId::ShopsHaveNewStuff);
+    }
+
     // Write all unlocks etc
     dic.saveProgress();
 
-    if (!status.ledger.empty())
+    if (!this->status.ledger.empty())
     {
-        app.pushState<AppStateUnlocksSummary>(dic, status.ledger);
+        app.pushState<AppStateUnlocksSummary>(dic, this->status.ledger);
     }
 }
 

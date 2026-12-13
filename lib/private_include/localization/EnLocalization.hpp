@@ -216,6 +216,7 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
       "Extra weapon modules unlocked\nfor the next game!" },
     { HardModeUnlocked, "Hard mode unlocked!" },
     { NewWeaponModuleUnlocked, "New weapon module unlocked!" },
+    { ShopsHaveNewStuff, "Shop has new stuff!" },
 
     // Game over
     { GameOver, "K.I.A." },

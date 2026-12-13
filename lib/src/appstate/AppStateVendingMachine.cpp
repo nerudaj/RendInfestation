@@ -115,6 +115,8 @@ tgui::Container::Ptr AppStateVendingMachine::buildVendorSelectionLayout()
 
     for (auto&& module : VENDOR_MODULES)
     {
+        if (!scene.vendorPrices.contains(module)) continue;
+
         vbox->add(
             buildVendorListEntryLayout(module, getLockReason(module)),
             getModuleListEntryId(module));

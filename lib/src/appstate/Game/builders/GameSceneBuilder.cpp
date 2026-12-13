@@ -82,7 +82,8 @@ GameScene GameSceneBuilder::createScene(
     const dgm::ResourceManager& resmgr,
     Input& input,
     const GameModeProperties& gameModeProperties,
-    const sf::Vector2f& windowResolution)
+    const sf::Vector2f& windowResolution,
+    const bool goldModulesAvailable)
 {
     const auto level = fetchLevel(resmgr, gameModeProperties);
 
@@ -151,7 +152,9 @@ GameScene GameSceneBuilder::createScene(
         level.voxelSize);
 
     auto&& prices = computeInitialVendorPrices(
-        artifact.unlockedModules, gameModeProperties.boons);
+        artifact.unlockedModules,
+        gameModeProperties.boons,
+        goldModulesAvailable);
 
     return GameScene {
         .actors = std::move(actors),
@@ -371,11 +374,13 @@ void GameSceneBuilder::updateLoadoutWithStartingWeapon(
 
 std::map<WeaponModule, VendorPrice>
 GameSceneBuilder::computeInitialVendorPrices(
-    const std::set<WeaponModule>& unlockedModules, const GameBoons& boons)
+    const std::set<WeaponModule>& unlockedModules,
+    const GameBoons& boons,
+    const bool goldModulesAvailable)
 {
     using enum WeaponModule;
 
-    return {
+    auto&& result = std::map<WeaponModule, VendorPrice> {
         {
             Heal,
             VendorPrice {
@@ -404,29 +409,27 @@ GameSceneBuilder::computeInitialVendorPrices(
                 .demandMultiplier = 10,
             },
         },
-        {
-            ShatteringRicochet,
-            VendorPrice {
-                .currentPrice =
-                    unlockedModules.contains(ShatteringRicochet) ? 0 : 5000,
-                .demandMultiplier = 0,
-            },
-        },
-        {
-            PulseRounds,
-            VendorPrice {
-                .currentPrice =
-                    unlockedModules.contains(PulseRounds) ? 0 : 5000,
-                .demandMultiplier = 0,
-            },
-        },
-        {
-            AutomaticShotgun,
-            VendorPrice {
-                .currentPrice =
-                    unlockedModules.contains(AutomaticShotgun) ? 0 : 5000,
-                .demandMultiplier = 0,
-            },
-        },
     };
+
+    if (goldModulesAvailable)
+    {
+        result[ShatteringRicochet] = VendorPrice {
+            .currentPrice =
+                unlockedModules.contains(ShatteringRicochet) ? 0 : 5000,
+            .demandMultiplier = 0,
+        };
+
+        result[PulseRounds] = VendorPrice {
+            .currentPrice = unlockedModules.contains(PulseRounds) ? 0 : 5000,
+            .demandMultiplier = 0,
+        };
+
+        result[AutomaticShotgun] = VendorPrice {
+            .currentPrice =
+                unlockedModules.contains(AutomaticShotgun) ? 0 : 5000,
+            .demandMultiplier = 0,
+        };
+    }
+
+    return result;
 }

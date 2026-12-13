@@ -47,7 +47,8 @@ void AppStateLoading::update()
             dic.resmgr,
             dic.input,
             gameProps,
-            sf::Vector2f(dic.settings.video.resolution.get())));
+            sf::Vector2f(dic.settings.video.resolution.get()),
+            dic.saveManager.areGoldModulesAvailableInShop()));
         return;
     }
 

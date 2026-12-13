@@ -185,6 +185,7 @@ enum class [[nodiscard]] StringId
     GoldModulesUnlocked,
     HardModeUnlocked,
     NewWeaponModuleUnlocked,
+    ShopsHaveNewStuff,
 
     // Game over
     GameOver,

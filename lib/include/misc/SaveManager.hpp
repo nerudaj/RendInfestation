@@ -70,21 +70,26 @@ public:
         return mapIdx < unlockedSurvivalMapCount;
     }
 
-    UnlockStatus tryUnlockWave4Start() noexcept
+    [[nodiscard]] constexpr bool areGoldModulesAvailableInShop() const noexcept
+    {
+        return goldModulesAvailableInShop;
+    }
+
+    constexpr UnlockStatus tryUnlockWave4Start() noexcept
     {
         return std::exchange(wave4startUnlocked, true)
                    ? UnlockStatus::AlreadyUnlocked
                    : UnlockStatus::Ok;
     }
 
-    UnlockStatus tryUnlockExtraWeapon() noexcept
+    constexpr UnlockStatus tryUnlockExtraWeapon() noexcept
     {
         return std::exchange(extraWeaponUnlocked, true)
                    ? UnlockStatus::AlreadyUnlocked
                    : UnlockStatus::Ok;
     }
 
-    UnlockStatus tryUnlockRevive() noexcept
+    constexpr UnlockStatus tryUnlockRevive() noexcept
     {
         return std::exchange(reviveUnlocked, true)
                    ? UnlockStatus::AlreadyUnlocked
@@ -105,7 +110,7 @@ public:
         seenUnlockedWeaponCombos.insert(combo);
     }
 
-    UnlockStatus tryUnlockHardMode() noexcept
+    constexpr UnlockStatus tryUnlockHardMode() noexcept
     {
         return std::exchange(hardModeUnlocked, true)
                    ? UnlockStatus::AlreadyUnlocked
@@ -114,13 +119,21 @@ public:
 
     UnlockStatus tryUnlockSurvivalMap(size_t idx);
 
+    constexpr UnlockStatus tryUnlockGoldModulesInShop() noexcept
+    {
+        return std::exchange(goldModulesAvailableInShop, true)
+                   ? UnlockStatus::AlreadyUnlocked
+                   : UnlockStatus::Ok;
+    }
+
 private:
-    const static inline int version = 7;
+    const static inline int version = 8;
     std::vector<int> bestScores = {};
     bool wave4startUnlocked = false;
     bool extraWeaponUnlocked = false;
     bool reviveUnlocked = false;
     bool hardModeUnlocked = false;
+    bool goldModulesAvailableInShop = false;
     std::set<WeaponCombo> unlockedWeaponCombos = { WeaponCombo::None };
     std::set<WeaponCombo> seenUnlockedWeaponCombos = { WeaponCombo::None };
     size_t unlockedSurvivalMapCount = 1;
