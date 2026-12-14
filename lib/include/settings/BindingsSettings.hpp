@@ -37,7 +37,7 @@ struct [[nodiscard]] BindingsSettings final
           Binding {
               sf::Keyboard::Key::Right,
 #ifdef ANDROID // Backbone One-friendly binding
-              std::pair { sf::Joystick::Axis::Z, dgm::AxisHalf::Negative },
+              std::pair { sf::Joystick::Axis::Z, dgm::AxisHalf::Positive },
 #else // Steam Deck-friendly binding
               std::pair { sf::Joystick::Axis::U, dgm::AxisHalf::Positive },
 #endif
