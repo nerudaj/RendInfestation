@@ -85,7 +85,7 @@ void AppStateChooseBonus::buildLayout()
                      { onSubmit(module); });
     hbox->add(leftBox);
 
-    if (generatedModules.size() > 1)
+    if (generatedModules.size() == 2)
     {
         hbox->addSpace(0.02f);
 
@@ -189,8 +189,9 @@ std::vector<WeaponModule> AppStateChooseBonus::generatePickerSelection()
     std::mt19937 gen { static_cast<unsigned>(rand()) };
     uni::ranges::shuffle(sortablePool, gen);
 
-    assert(sortablePool.size() >= 2);
-    return { sortablePool[0], sortablePool[1] };
+    if (sortablePool.size() > 2)
+        sortablePool.resize(2);
+    return sortablePool;
 }
 
 void AppStateChooseBonus::onSubmit(WeaponModule module)
