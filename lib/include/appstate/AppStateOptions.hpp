@@ -14,6 +14,8 @@ public:
         DependencyContainer& dic,
         const bool invokedFromGame) noexcept;
 
+    ~AppStateOptions() { dic.saveSettings(); }
+
 public:
     void input() override;
     void update() override;

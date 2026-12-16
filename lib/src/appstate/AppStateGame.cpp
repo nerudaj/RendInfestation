@@ -101,20 +101,15 @@ void AppStateGame::restoreFocusImpl(const std::string& msg)
     // Prevent escaping from workbench/note reader to pause
     dic.input.forceRelease(InputKind::PauseButton);
 
-    // "If this fails, you've probably decided to add back campaign without "
-    // "refactoring hard-coded survival bits"
-    assert(scene.survivalContext);
-    const int wave = scene.survivalContext->wave;
-
     boonUnlockEvaluator.evaluateUnlocks(
-        wave,
+        scene.status.waveBeaten,
         gameProps.mapIdx,
         scene.playerInventory,
         [&](StringId msg)
         { systemExecutor.get<MessageEngine>().postMessage(msg); });
 
     // I don't care anymore about placement of this code
-    if (wave > 14)
+    if (scene.status.waveBeaten > 14)
     {
         systemExecutor.get<AiEngine>().setAttackTicketCount(
             HARD_ATTACK_TICKET_COUNT);

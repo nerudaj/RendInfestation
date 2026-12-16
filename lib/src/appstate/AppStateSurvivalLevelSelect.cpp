@@ -185,7 +185,7 @@ tgui::Label::Ptr AppStateSurvivalLevelSelect::getStartingWeaponLabel() const
             ? std::format(
                   "{} ({})",
                   dic.strings.getString(StringId::StartingWeapon),
-                  dic.strings.getString(StringId::NewAvailable))
+                  dic.strings.getString(StringId::New))
             : std::string(dic.strings.getString(StringId::StartingWeapon));
 
     return WidgetBuilder::createTextLabel(text, dic.sizer, "justify"_true);
