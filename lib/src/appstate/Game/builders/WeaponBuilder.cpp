@@ -91,6 +91,8 @@ WeaponBuilder::createWeaponModuleTransformer(WeaponModule module)
     case Spikes:
         return [](WeaponProperties props)
         {
+            static_assert(PassthruAmmo < Spikes);
+
             props.projectileSpeed /= 2.f;
             props.kickback += 50.f;
             props.projectileSkin =
@@ -118,6 +120,9 @@ WeaponBuilder::createWeaponModuleTransformer(WeaponModule module)
     case ExplosiveAmmo:
         return [](WeaponProperties props)
         {
+            static_assert(PassthruAmmo < ExplosiveAmmo);
+            static_assert(Spikes < ExplosiveAmmo);
+
             const bool isPassthru =
                 props.projectileTraits & ProjectileTraits::Passthru;
             const bool isSpikes =
@@ -168,8 +173,19 @@ WeaponBuilder::createWeaponModuleTransformer(WeaponModule module)
     case ShatteringRicochet:
         return [](WeaponProperties props)
         {
+            static_assert(Ricochet < ShatteringRicochet);
             props.projectileTraits =
                 props.projectileTraits | ProjectileTraits::ShrapnellingBounce;
+            if (props.projectileTraits & ProjectileTraits::Bouncy)
+            {
+                props.projectileTraits =
+                    props.projectileTraits | ProjectileTraits::ChargeOnBounce;
+            }
+            else
+            {
+                props.projectileTraits =
+                    props.projectileTraits | ProjectileTraits::Bouncy;
+            }
             return props;
         };
 

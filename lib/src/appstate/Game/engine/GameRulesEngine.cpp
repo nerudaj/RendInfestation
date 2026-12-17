@@ -36,6 +36,12 @@ void GameRulesEngine::operator()(const event::ActorBounced& e)
 
     if (!inventory || !(inventory->traits & ProjectileTraits::Bouncy)) return;
 
+    if (inventory->traits & ProjectileTraits::ChargeOnBounce)
+    {
+        scene.actors.get<PhysicsBody>(e.entity).forward *= 1.1f;
+        inventory->damage *= 2;
+    }
+
     audio.playAttenuated(
         SoundId::ProjectileBounce,
         scene.actors.get<Collider>(e.entity),
