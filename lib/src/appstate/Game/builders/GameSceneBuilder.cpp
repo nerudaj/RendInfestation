@@ -74,7 +74,7 @@ const int PLAYER_SPAWN_TILE_ID = 44;
 static inline bool shouldDecorTileBeTransparent(int tile)
 {
     return tile - 1 == DOOR_TILE_ID || tile - 1 == PLAYER_SPAWN_TILE_ID
-           || tile == 0;
+           || tile == 0 || tile - 1 == ENEMY_SPAWN_TILE_ID;
 }
 
 GameScene GameSceneBuilder::createScene(
@@ -256,11 +256,13 @@ GameSceneBuilder::LevelCreationArtifact GameSceneBuilder::evaluateTileLayers(
                 const auto position =
                     sf::Vector2u { x, y }.componentWiseMul(level.voxelSize)
                     + sf::Vector2u { 16, 69 };
+#ifdef RENDER_LIGHTS
                 result.lights.push_back(LightSource {
                     .position = sf::Vector2f { position },
                     .spriteId = 0,
                     .color = COLOR_MUTED_YELLOW,
                 });
+#endif
             }
 
             if (decorValue == ENEMY_SPAWN_TILE_ID)

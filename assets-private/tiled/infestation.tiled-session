@@ -20,11 +20,11 @@
             "expandedObjectLayers": [
                 2
             ],
-            "scale": 0.75,
-            "selectedLayer": 1,
+            "scale": 5.5,
+            "selectedLayer": 0,
             "viewCenter": {
-                "x": 324.66666666666663,
-                "y": 348
+                "x": 127,
+                "y": 206.1818181818182
             }
         },
         "demo-01.tmx": {
@@ -42,11 +42,11 @@
             "expandedObjectLayers": [
                 2
             ],
-            "scale": 5.5,
+            "scale": 1,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 414.27272727272725,
-                "y": 317.8181818181818
+                "x": 279.5,
+                "y": 271
             }
         },
         "landing-bay-small.tmx": {
@@ -54,10 +54,10 @@
                 2
             ],
             "scale": 1,
-            "selectedLayer": 1,
+            "selectedLayer": 0,
             "viewCenter": {
-                "x": 226.5,
-                "y": 139
+                "x": 250.5,
+                "y": 255
             }
         },
         "landing-bay.tmx": {
@@ -83,19 +83,19 @@
             "scale": 0.33,
             "selectedLayer": 2,
             "viewCenter": {
-                "x": 1113.6363636363635,
-                "y": 972.7272727272727
+                "x": 1071.2121212121212,
+                "y": 959.0909090909092
             }
         },
         "survival-02.tmx": {
             "expandedObjectLayers": [
                 3
             ],
-            "scale": 0.33,
-            "selectedLayer": 1,
+            "scale": 1,
+            "selectedLayer": 0,
             "viewCenter": {
-                "x": 283.33333333333326,
-                "y": 436.3636363636364
+                "x": 356.5,
+                "y": 292
             }
         },
         "survival-03-tmx.tmx": {

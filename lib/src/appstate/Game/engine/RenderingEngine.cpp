@@ -103,7 +103,9 @@ void RenderingEngine::renderWorld(dgm::Window& window)
 
     pipeline.renderTo(window);
 
+#ifdef RENDER_LIGHTS
     renderLights(window);
+#endif
 
     // Render interact prompt
     if (scene.interactionTrigger)
