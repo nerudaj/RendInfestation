@@ -283,17 +283,33 @@ void AppStateOptions::onInputTabSelected(tgui::Container::Ptr content)
                                        .high = 1000.f,
                                        .step = 10.f }))
             .addOption(
+                StringId::CameraFollowsCrosshair,
+                WidgetBuilder::createCheckbox(
+                    dic.settings.input.cameraFollowsCrosshair,
+                    [&](const bool val)
+                    { dic.settings.input.cameraFollowsCrosshair = val; }))
+            .addSeparator()
+            .addOption(
                 StringId::ShowTouchControls,
                 WidgetBuilder::createCheckbox(
                     dic.settings.input.showTouchControls,
                     [&](const bool val)
                     { dic.settings.input.showTouchControls = val; }))
             .addOption(
-                StringId::CameraFollowsCrosshair,
-                WidgetBuilder::createCheckbox(
-                    dic.settings.input.cameraFollowsCrosshair,
-                    [&](const bool val)
-                    { dic.settings.input.cameraFollowsCrosshair = val; }))
+                StringId::TouchJoystickOffset,
+                WidgetBuilder::createSlider(
+                    dic.settings.input.touchJoystickOffset,
+                    [&](float newValue)
+                    { dic.settings.input.touchJoystickOffset = newValue; },
+                    dic.gui,
+                    dic.sizer,
+                    SliderProperties {
+                        .valueFormatter = [](float val)
+                        { return uni::format("{:.1f}", val); },
+                        .low = 1.f,
+                        .high = 2.f,
+                        .step = 0.1f,
+                    }))
             .addSeparator()
             .addOption(
                 StringId::EraseProgress,

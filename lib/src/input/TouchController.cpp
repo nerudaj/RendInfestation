@@ -14,10 +14,11 @@ void TouchInput::reset()
         touchPosition = touchArea.getPosition();
 }
 
-std::array<TouchInput, 5u>
-TouchModel::computeLayout(const sf::Vector2u& windowSize, const Sizer& sizer)
+std::array<TouchInput, 5u> TouchModel::computeLayout(
+    const sf::Vector2u& windowSize,
+    const float joystickOffset,
+    const Sizer& sizer)
 {
-    const float joystickOffset = 1.5f;
     const float buttonRadius = sizer.getBaseContainerHeight() / 2.f;
     const float joystickRadius = windowSize.x * 0.1f;
     const auto windowsSizeF = sf::Vector2f(windowSize);
@@ -54,7 +55,7 @@ TouchModel::computeLayout(const sf::Vector2u& windowSize, const Sizer& sizer)
 }
 
 TouchModel::TouchModel(const sf::Vector2u& windowSize, const Sizer& sizer)
-    : sizer(sizer), objects(computeLayout(windowSize, sizer))
+    : sizer(sizer), objects(computeLayout(windowSize, 1.f, sizer))
 {
 }
 

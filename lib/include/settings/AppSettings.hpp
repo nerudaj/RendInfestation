@@ -18,7 +18,7 @@ struct [[nodiscard]] AppSettingsStorageModel final
 {
     AudioSettingsStorageModel audio;
     VideoSettingsStorageModel video;
-    InputSettings input;
+    InputSettingsStorageModel input;
     BindingsSettings bindings;
 
     AppSettingsStorageModel() = default;
@@ -33,7 +33,13 @@ struct [[nodiscard]] AppSettingsStorageModel final
               .renderColliders = settings.video.renderColliders,
               .fpsLimit = settings.video.fpsLimit,
           })
-        , input(settings.input)
+        , input({
+              .cursorSpeed = settings.input.cursorSpeed,
+              .gamepadDeadzone = settings.input.gamepadDeadzone,
+              .cameraFollowsCrosshair = settings.input.cameraFollowsCrosshair,
+              .showTouchControls = settings.input.showTouchControls,
+              .touchJoystickOffset = settings.input.touchJoystickOffset,
+          })
         , bindings(settings.bindings)
     {
     }

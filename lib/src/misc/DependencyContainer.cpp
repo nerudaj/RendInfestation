@@ -43,7 +43,8 @@ DependencyContainer::DependencyContainer(
                       [&](const sf::Vector2u& newResolution)
                       {
                           touchController.recomputeLayoutAfterWindowResize(
-                              newResolution);
+                              newResolution,
+                              settings.input.touchJoystickOffset);
                       }),
                   .fullscreen = settingsSM.video.fullscreen,
                   .uiScale = Observable<float>(
@@ -57,7 +58,21 @@ DependencyContainer::DependencyContainer(
                               newLimit);
                       }),
               },
-          .input = settingsSM.input,
+          .input =
+              InputSettings {
+                  .cursorSpeed = settingsSM.input.cursorSpeed,
+                  .gamepadDeadzone = settingsSM.input.gamepadDeadzone,
+                  .cameraFollowsCrosshair =
+                      settingsSM.input.cameraFollowsCrosshair,
+                  .showTouchControls = settingsSM.input.showTouchControls,
+                  .touchJoystickOffset = Observable<float>(
+                      settingsSM.input.touchJoystickOffset,
+                      [&](float newValue)
+                      {
+                          touchController.recomputeLayoutAfterWindowResize(
+                              window.getSize(), newValue);
+                      }),
+              },
           .bindings = settingsSM.bindings,
       })
     , saveSettings(

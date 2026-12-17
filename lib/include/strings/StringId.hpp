@@ -69,6 +69,7 @@ enum class [[nodiscard]] StringId
     GamepadDeadzone,
     CursorSpeed,
     ShowTouchControls,
+    TouchJoystickOffset,
     CameraFollowsCrosshair,
     Erase,
     EraseProgress,

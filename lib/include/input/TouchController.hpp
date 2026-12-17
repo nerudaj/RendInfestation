@@ -65,14 +65,17 @@ public:
     TouchModel(const sf::Vector2u& windowSize, const Sizer& sizer);
 
 public:
-    void recomputeLayoutAfterWindowResize(const sf::Vector2u& windowSize)
+    void recomputeLayoutAfterWindowResize(
+        const sf::Vector2u& windowSize, const float joyOffset)
     {
-        objects = computeLayout(windowSize, sizer);
+        objects = computeLayout(windowSize, joyOffset, sizer);
     }
 
 private:
-    static std::array<TouchInput, 5u>
-    computeLayout(const sf::Vector2u& windowSize, const Sizer& sizer);
+    static std::array<TouchInput, 5u> computeLayout(
+        const sf::Vector2u& windowSize,
+        const float joystickOffset,
+        const Sizer& sizer);
 
 public:
     const Sizer& sizer;
@@ -99,9 +102,15 @@ public:
     }
 
 public:
-    void recomputeLayoutAfterWindowResize(const sf::Vector2u& windowSize)
+    void recomputeLayoutAfterWindowResize(
+        const sf::Vector2u& windowSize, const float joyOffset)
     {
-        model.recomputeLayoutAfterWindowResize(windowSize);
+        model.recomputeLayoutAfterWindowResize(windowSize, joyOffset);
+    }
+
+    void setRelativeJoystickModeEnabled(bool enabled)
+    {
+        isRelativeJoystickModeEnabled = enabled;
     }
 
     void processEvent(const std::optional<sf::Event>& e);
