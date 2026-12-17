@@ -39,6 +39,7 @@ struct [[nodiscard]] AppSettingsStorageModel final
               .cameraFollowsCrosshair = settings.input.cameraFollowsCrosshair,
               .showTouchControls = settings.input.showTouchControls,
               .touchJoystickOffset = settings.input.touchJoystickOffset,
+              .relativeTouchJoystick = settings.input.relativeTouchJoystick,
           })
         , bindings(settings.bindings)
     {

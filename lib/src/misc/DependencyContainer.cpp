@@ -72,6 +72,13 @@ DependencyContainer::DependencyContainer(
                           touchController.recomputeLayoutAfterWindowResize(
                               window.getSize(), newValue);
                       }),
+                  .relativeTouchJoystick = Observable<bool>(
+                      settingsSM.input.relativeTouchJoystick,
+                      [&](bool newValue)
+                      {
+                          touchController.setRelativeJoystickModeEnabled(
+                              newValue);
+                      }),
               },
           .bindings = settingsSM.bindings,
       })

@@ -41,8 +41,9 @@ public:
         return dgm::Collision::basic(touchArea, sf::Vector2i(touchPosition));
     }
 
-    [[nodiscard]] sf::Vector2f readJoystick() const
+    [[nodiscard]] sf::Vector2f readJoystick(bool relativeMode) const
     {
+        if (relativeMode) return dgm::Math::toUnit(touchPosition - touchOrigin);
         return dgm::Math::toUnit(touchPosition - touchArea.getPosition());
     }
 
@@ -50,6 +51,7 @@ public:
 
 public:
     dgm::Circle touchArea;
+    sf::Vector2f touchOrigin;
     sf::Vector2f touchPosition;
     TouchObjectKind kind;
 };
@@ -139,4 +141,5 @@ private:
 
 private:
     TouchModel model;
+    bool isRelativeJoystickModeEnabled = false;
 };

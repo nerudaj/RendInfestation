@@ -70,6 +70,7 @@ enum class [[nodiscard]] StringId
     CursorSpeed,
     ShowTouchControls,
     TouchJoystickOffset,
+    RelativeTouchJoystick,
     CameraFollowsCrosshair,
     Erase,
     EraseProgress,

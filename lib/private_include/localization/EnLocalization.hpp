@@ -74,6 +74,7 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
     { CursorSpeed, "Cursor speed" },
     { ShowTouchControls, "Show touch controls" },
     { TouchJoystickOffset, "Touch joystick offset from screen edge" },
+    { RelativeTouchJoystick, "Relative touch joystick mode" },
     { CameraFollowsCrosshair, "Camera follows crosshair" },
     { Erase, "Erase" },
     { EraseProgress, "Erase all progress" },

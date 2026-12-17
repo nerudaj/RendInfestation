@@ -15,6 +15,7 @@ struct [[nodiscard]] InputSettingsStorageModel final
     bool showTouchControls = false;
 #endif
     float touchJoystickOffset = 1.5f;
+    bool relativeTouchJoystick = true;
 };
 
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
@@ -24,6 +25,7 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
     cameraFollowsCrosshair,
     showTouchControls,
     touchJoystickOffset,
+    relativeTouchJoystick);
 
 struct [[nodiscard]] InputSettings final
 {
@@ -32,4 +34,5 @@ struct [[nodiscard]] InputSettings final
     bool cameraFollowsCrosshair;
     bool showTouchControls;
     Observable<float> touchJoystickOffset;
+    Observable<bool> relativeTouchJoystick;
 };

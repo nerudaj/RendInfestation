@@ -310,6 +310,12 @@ void AppStateOptions::onInputTabSelected(tgui::Container::Ptr content)
                         .high = 2.f,
                         .step = 0.1f,
                     }))
+            .addOption(
+                StringId::RelativeTouchJoystick,
+                WidgetBuilder::createCheckbox(
+                    dic.settings.input.relativeTouchJoystick,
+                    [&](bool newValue)
+                    { dic.settings.input.relativeTouchJoystick = newValue; }))
             .addSeparator()
             .addOption(
                 StringId::EraseProgress,

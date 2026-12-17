@@ -11,7 +11,10 @@ void TouchInput::reset()
                               touchArea.getRadius(),
                           };
     else
+    {
         touchPosition = touchArea.getPosition();
+        touchOrigin = touchPosition;
+    }
 }
 
 std::array<TouchInput, 5u> TouchModel::computeLayout(
@@ -71,12 +74,12 @@ void TouchController::processEvent(const std::optional<sf::Event>& e)
 
 [[nodiscard]] sf::Vector2f TouchController::getForward() const
 {
-    return model.leftJoystick.readJoystick();
+    return model.leftJoystick.readJoystick(isRelativeJoystickModeEnabled);
 }
 
 sf::Vector2f TouchController::getAimDirection() const
 {
-    return model.rightJoystick.readJoystick();
+    return model.rightJoystick.readJoystick(isRelativeJoystickModeEnabled);
 }
 
 [[nodiscard]] bool TouchController::isBackPressed() const
@@ -106,6 +109,7 @@ void TouchController::processEvent(const sf::Event::TouchBegan& e)
     {
         if (dgm::Collision::basic(object.touchArea, e.position))
         {
+            object.touchOrigin = sf::Vector2f(e.position);
             object.touchPosition = sf::Vector2f(e.position);
             model.fingerToTouchObject[e.finger] = idx;
         }
