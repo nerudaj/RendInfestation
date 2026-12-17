@@ -17,20 +17,22 @@ void TouchInput::reset()
 std::array<TouchInput, 5u>
 TouchModel::computeLayout(const sf::Vector2u& windowSize, const Sizer& sizer)
 {
+    const float joystickOffset = 1.5f;
     const float buttonRadius = sizer.getBaseContainerHeight() / 2.f;
     const float joystickRadius = windowSize.x * 0.1f;
     const auto windowsSizeF = sf::Vector2f(windowSize);
 
     const auto rightJoystickOrigin =
-        sf::Vector2f { windowSize.x - joystickRadius,
-                       windowSize.y - joystickRadius };
+        sf::Vector2f { windowSize.x - joystickRadius * joystickOffset,
+                       windowSize.y - joystickRadius * joystickOffset };
     const auto actionButtonBaseDir =
         sf::Vector2f { 0.f, -joystickRadius - buttonRadius };
 
     return std::array {
         TouchInput(
             TouchObjectKind::Joystick,
-            { joystickRadius, windowSize.y - joystickRadius },
+            { joystickRadius * joystickOffset,
+              windowSize.y - joystickRadius * joystickOffset },
             joystickRadius),
         TouchInput(
             TouchObjectKind::Joystick, rightJoystickOrigin, joystickRadius),
