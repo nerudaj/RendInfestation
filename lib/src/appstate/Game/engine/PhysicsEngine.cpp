@@ -69,7 +69,13 @@ void PhysicsEngine::updateForConcreteCollider(
         auto&& meshData = scene.altLevelMesh.getRawConstData();
         const auto tileIdx =
             tilePos.y * scene.altLevelMesh.getDataSize().x + tilePos.x;
-        assert(tileIdx < meshData.size());
+
+        // Destroy out-of-bounds obejcts in case physics glitch out
+        if (tileIdx >= meshData.size())
+        {
+            eventQueue.pushEvent<event::ObjectDestroyed>(entity);
+            return;
+        }
 
         const auto tile = meshData[tileIdx];
         if (tile < 0 && body.canFall)
