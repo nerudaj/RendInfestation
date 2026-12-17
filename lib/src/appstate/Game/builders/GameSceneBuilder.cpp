@@ -331,35 +331,11 @@ void GameSceneBuilder::updateLoadoutWithStartingWeapon(
         artifact.unlockedModules =
             allModules | std::views::take(3) | uni::ranges::to<std::set>();
     }
-    else if (startingWeapon == WeaponCombo::Sweeper)
-    {
-        artifact.unlockedModules = COMBO_SWEEPER | uni::ranges::to<std::set>();
-    }
-    else if (startingWeapon == WeaponCombo::Landmine)
-    {
-        artifact.unlockedModules = COMBO_LANDMINE | uni::ranges::to<std::set>();
-    }
-    else if (startingWeapon == WeaponCombo::Fragshot)
-    {
-        artifact.unlockedModules = COMBO_FRAGSHOT | uni::ranges::to<std::set>();
-    }
-    else if (startingWeapon == WeaponCombo::Painless)
-    {
-        artifact.unlockedModules = COMBO_PAINLESS | uni::ranges::to<std::set>();
-    }
-    else if (startingWeapon == WeaponCombo::WorstEver)
+    else
     {
         artifact.unlockedModules =
-            COMBO_WORST_EVER | uni::ranges::to<std::set>();
-    }
-    else if (startingWeapon == WeaponCombo::Tower)
-    {
-        artifact.unlockedModules = COMBO_TOWER | uni::ranges::to<std::set>();
-    }
-    else if (startingWeapon == WeaponCombo::Obliterator)
-    {
-        artifact.unlockedModules =
-            COMBO_OBLITERATOR | uni::ranges::to<std::set>();
+            WeaponComboUtility::getComboComposition(startingWeapon)
+            | uni::ranges::to<std::set>();
     }
 
     assert(artifact.unlockedModules.size() == 3u);

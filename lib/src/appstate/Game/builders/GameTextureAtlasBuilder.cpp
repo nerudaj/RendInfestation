@@ -173,6 +173,14 @@ GameTextureAtlas GameTextureAtlasBuilder::createTextureAtlas(
                 resmgr.get<dgm::AnimationStates>(
                     "projectile_turret_spawner.png.anim"))
             .value());
+    skins.emplace(
+        SkinType::Forcefield,
+        atlas
+            .addSpritesheet(
+                resmgr.get<sf::Texture>("projectile_forcefield.png"),
+                resmgr.get<dgm::AnimationStates>(
+                    "projectile_forcefield.png.anim"))
+            .value());
 
     auto crosshairs = atlas
                           .addTileset(

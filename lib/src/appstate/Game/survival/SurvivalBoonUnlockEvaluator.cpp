@@ -73,52 +73,22 @@ void SurvivalBoonUnlockEvaluator::evaluateUnlocks(
             });
     };
 
-    using enum WeaponModule;
-    if (hasCombo(COMBO_SWEEPER)
-        && saves.tryUnlockWeaponCombo(WeaponCombo::Sweeper) == UnlockStatus::Ok)
+    for (auto&& combo : {
+             WeaponCombo::Sweeper,
+             WeaponCombo::Landmine,
+             WeaponCombo::Fragshot,
+             WeaponCombo::Painless,
+             WeaponCombo::WorstEver,
+             WeaponCombo::Tower,
+             WeaponCombo::Forcefield,
+             WeaponCombo::Obliterator,
+         })
     {
-        postMessage(StringId::NewWeaponComboUnlocked);
-    }
-
-    if (hasCombo(COMBO_LANDMINE)
-        && saves.tryUnlockWeaponCombo(WeaponCombo::Landmine)
-               == UnlockStatus::Ok)
-    {
-        postMessage(StringId::NewWeaponComboUnlocked);
-    }
-
-    if (hasCombo(COMBO_FRAGSHOT)
-        && saves.tryUnlockWeaponCombo(WeaponCombo::Fragshot)
-               == UnlockStatus::Ok)
-    {
-        postMessage(StringId::NewWeaponComboUnlocked);
-    }
-
-    if (hasCombo(COMBO_PAINLESS)
-        && saves.tryUnlockWeaponCombo(WeaponCombo::Painless)
-               == UnlockStatus::Ok)
-    {
-        postMessage(StringId::NewWeaponComboUnlocked);
-    }
-
-    if (hasCombo(COMBO_WORST_EVER)
-        && saves.tryUnlockWeaponCombo(WeaponCombo::WorstEver)
-               == UnlockStatus::Ok)
-    {
-        postMessage(StringId::NewWeaponComboUnlocked);
-    }
-
-    if (hasCombo(COMBO_TOWER)
-        && saves.tryUnlockWeaponCombo(WeaponCombo::Tower) == UnlockStatus::Ok)
-    {
-        postMessage(StringId::NewWeaponComboUnlocked);
-    }
-
-    if (hasCombo(COMBO_OBLITERATOR)
-        && saves.tryUnlockWeaponCombo(WeaponCombo::Obliterator)
-               == UnlockStatus::Ok)
-    {
-        postMessage(StringId::NewWeaponComboUnlocked);
+        if (hasCombo(WeaponComboUtility::getComboComposition(combo))
+            && saves.tryUnlockWeaponCombo(combo) == UnlockStatus::Ok)
+        {
+            postMessage(StringId::NewWeaponComboUnlocked);
+        }
     }
 
     if (playerInventory.emergencyReviveActive

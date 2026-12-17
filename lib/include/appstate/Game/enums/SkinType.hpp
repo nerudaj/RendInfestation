@@ -22,6 +22,7 @@ enum class [[nodiscard]] SkinType : unsigned char
     Rocket,
     Freeze,
     TurretSpawner,
+    Forcefield,
 
     // Props
     Prop,

@@ -93,7 +93,10 @@ WeaponBuilder::createWeaponModuleTransformer(WeaponModule module)
         {
             props.projectileSpeed /= 2.f;
             props.kickback += 50.f;
-            props.projectileSkin = SkinType::Spikes;
+            props.projectileSkin =
+                props.projectileTraits & ProjectileTraits::Passthru
+                    ? SkinType::Forcefield
+                    : SkinType::Spikes;
             props.projectileTraits =
                 props.projectileTraits | ProjectileTraits::Shrapnels;
             props.spread *= 4;
@@ -117,7 +120,8 @@ WeaponBuilder::createWeaponModuleTransformer(WeaponModule module)
         {
             const bool isPassthru =
                 props.projectileTraits & ProjectileTraits::Passthru;
-            const bool isSpikes = props.projectileSkin == SkinType::Spikes;
+            const bool isSpikes =
+                props.projectileTraits & ProjectileTraits::Shrapnels;
 
             props.projectileTraits =
                 props.projectileTraits | ProjectileTraits::Explosive;
