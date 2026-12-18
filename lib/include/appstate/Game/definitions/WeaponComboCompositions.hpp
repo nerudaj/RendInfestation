@@ -89,5 +89,7 @@ public:
         default:
             assert(false);
         }
+
+        return {};
     }
 };

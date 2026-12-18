@@ -52,7 +52,7 @@ void AppStateChooseBonus::restoreFocusImpl(const std::string& msg)
     buildLayout();
 }
 
-tgui::Layout2d AppStateChooseBonus::getCoreLayoutSize(const int numOfBoxes)
+tgui::Layout2d AppStateChooseBonus::getCoreLayoutSize(const size_t numOfBoxes)
 {
 #ifdef ANDROID
     return { uni::format("30% * {}", numOfBoxes).c_str(), "50%" };

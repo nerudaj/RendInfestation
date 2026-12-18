@@ -32,7 +32,7 @@ protected:
     void restoreFocusImpl(const std::string& msg) override;
 
 private:
-    static tgui::Layout2d getCoreLayoutSize(const int numOfBoxes);
+    static tgui::Layout2d getCoreLayoutSize(const size_t numOfBoxes);
     void buildLayout();
     tgui::Container::Ptr createPickerBox(WeaponModule module);
     std::vector<WeaponModule> generatePickerSelection();
