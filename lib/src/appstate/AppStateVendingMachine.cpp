@@ -119,7 +119,9 @@ tgui::Container::Ptr AppStateVendingMachine::buildVendorSelectionLayout()
 
     for (auto&& module : VENDOR_MODULES)
     {
-        if (!scene.vendorPrices.contains(module)) continue;
+        if (!dic.saveManager.isShopModuleUnlocked(module)) continue;
+
+        assert(scene.vendorPrices.contains(module));
 
         vbox->add(
             buildVendorListEntryLayout(module, getLockReason(module)),

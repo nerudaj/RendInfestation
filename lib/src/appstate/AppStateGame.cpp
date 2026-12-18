@@ -64,6 +64,12 @@ void AppStateGame::update()
 
     if (scene.status.finished && AppState::hasFocus)
     {
+        boonUnlockEvaluator.evaluatePostGameUnlocks(
+            scene.status.waveBeaten,
+            gameProps.mapIdx,
+            [&](StringId msg)
+            { systemExecutor.get<MessageEngine>().postMessage(msg); });
+
         AppStateTransitions::applyFadeOutThenInTransition<
             AppStateSurvivalGameOver>(
             app,

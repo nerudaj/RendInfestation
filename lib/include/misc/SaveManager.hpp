@@ -1,6 +1,7 @@
 #pragma once
 
 #include "appstate/Game/enums/WeaponCombo.hpp"
+#include "appstate/Game/enums/WeaponModule.hpp"
 #include "misc/Compatibility.hpp"
 #include <nlohmann/json.hpp>
 
@@ -70,9 +71,10 @@ public:
         return mapIdx < unlockedSurvivalMapCount;
     }
 
-    [[nodiscard]] constexpr bool areGoldModulesAvailableInShop() const noexcept
+    [[nodiscard]] bool
+    isShopModuleUnlocked(const WeaponModule module) const noexcept
     {
-        return goldModulesAvailableInShop;
+        return unlockedShopModules.contains(module);
     }
 
     constexpr UnlockStatus tryUnlockWave4Start() noexcept
@@ -119,21 +121,27 @@ public:
 
     UnlockStatus tryUnlockSurvivalMap(size_t idx);
 
-    constexpr UnlockStatus tryUnlockGoldModulesInShop() noexcept
+    UnlockStatus tryUnlockModuleInShop(const WeaponModule module) noexcept
     {
-        return std::exchange(goldModulesAvailableInShop, true)
-                   ? UnlockStatus::AlreadyUnlocked
-                   : UnlockStatus::Ok;
+        if (unlockedShopModules.contains(module))
+            return UnlockStatus::AlreadyUnlocked;
+        unlockedShopModules.insert(module);
+        return UnlockStatus::Ok;
     }
 
 private:
-    const static inline int version = 8;
+    const static inline int version = 9;
     std::vector<int> bestScores = {};
     bool wave4startUnlocked = false;
     bool extraWeaponUnlocked = false;
     bool reviveUnlocked = false;
     bool hardModeUnlocked = false;
-    bool goldModulesAvailableInShop = false;
+    std::set<WeaponModule> unlockedShopModules = {
+        WeaponModule::Heal,
+        WeaponModule::MaxHealthUpgrade,
+        WeaponModule::ExtraGun,
+        WeaponModule::Revive,
+    };
     std::set<WeaponCombo> unlockedWeaponCombos = { WeaponCombo::None };
     std::set<WeaponCombo> seenUnlockedWeaponCombos = { WeaponCombo::None };
     size_t unlockedSurvivalMapCount = 1;

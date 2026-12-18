@@ -13,7 +13,7 @@ namespace Keys
     constexpr const char* Revive = "revive";
     constexpr const char* HardMode = "hardMode";
     constexpr const char* SurvivalMapCount = "unlockedSurvivalMapCount";
-    constexpr const char* GoldModulesInShop = "goldModulesInShop";
+    constexpr const char* UnlockedShopModules = "unlockedShopModules";
 }; // namespace Keys
 
 void to_json(nlohmann::json& j, const SaveManager& mgr)
@@ -27,7 +27,7 @@ void to_json(nlohmann::json& j, const SaveManager& mgr)
     j[Keys::Revive] = mgr.reviveUnlocked;
     j[Keys::HardMode] = mgr.hardModeUnlocked;
     j[Keys::SurvivalMapCount] = mgr.unlockedSurvivalMapCount;
-    j[Keys::GoldModulesInShop] = mgr.goldModulesAvailableInShop;
+    j[Keys::UnlockedShopModules] = mgr.unlockedShopModules;
 
     if (mgr.unlockedSurvivalMapCount < 1
         || mgr.unlockedSurvivalMapCount > MAP_LIMIT)
@@ -81,9 +81,9 @@ void from_json(const nlohmann::json& j, SaveManager& mgr)
         j.at(Keys::SeenCombos).get_to(mgr.seenUnlockedWeaponCombos);
     }
 
-    if (jsonVersion >= 8)
+    if (jsonVersion >= 9)
     {
-        j.at(Keys::GoldModulesInShop).get_to(mgr.goldModulesAvailableInShop);
+        j.at(Keys::UnlockedShopModules).get_to(mgr.unlockedShopModules);
     }
 }
 

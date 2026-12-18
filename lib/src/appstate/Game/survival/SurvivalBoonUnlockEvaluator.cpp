@@ -97,3 +97,22 @@ void SurvivalBoonUnlockEvaluator::evaluateUnlocks(
         postMessage(StringId::StartingEmergencyReviveUnlocked);
     }
 }
+
+void SurvivalBoonUnlockEvaluator::evaluatePostGameUnlocks(
+    const int beatenWaveNum,
+    const size_t mapIdx,
+    std::function<void(StringId)>&& postMessage)
+{
+    // Unlock shop modules
+    const auto modules = { WeaponModule::PulseRounds,
+                           WeaponModule::ShatteringRicochet,
+                           WeaponModule::AutomaticShotgun };
+    for (auto&& [idx, module] : uni::views::enumerate(modules))
+    {
+        if (mapIdx == idx && beatenWaveNum >= 10
+            && saves.tryUnlockModuleInShop(module) == UnlockStatus::Ok)
+        {
+            postMessage(StringId::ShopsHaveNewStuff);
+        }
+    }
+}

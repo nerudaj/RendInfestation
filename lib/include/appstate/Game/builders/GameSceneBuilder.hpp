@@ -18,8 +18,7 @@ public:
         const dgm::ResourceManager& resmgr,
         Input& input,
         const GameModeProperties& gameModeProperties,
-        const sf::Vector2f& windowResolution,
-        const bool goldModulesAvailable);
+        const sf::Vector2f& windowResolution);
 
 private:
     struct [[nodiscard]] Level final
@@ -57,7 +56,5 @@ private:
         LevelCreationArtifact& artifact, const WeaponCombo startingWeapon);
 
     static std::map<WeaponModule, VendorPrice> computeInitialVendorPrices(
-        const std::set<WeaponModule>& unlockedModules,
-        const GameBoons& boons,
-        const bool goldModulesAvailable);
+        const std::set<WeaponModule>& unlockedModules, const GameBoons& boons);
 };

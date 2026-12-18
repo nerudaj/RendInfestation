@@ -22,6 +22,11 @@ public:
         const PlayerInventory& playerInventory,
         std::function<void(StringId)>&& postMessage);
 
+    void evaluatePostGameUnlocks(
+        const int beatenWaveNum,
+        const size_t mapIdx,
+        std::function<void(StringId)>&& postMessage);
+
 private:
     SaveManager& saves;
 };
