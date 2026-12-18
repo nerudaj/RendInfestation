@@ -63,6 +63,12 @@ tgui::Layout2d AppStateChooseBonus::getCoreLayoutSize(const size_t numOfBoxes)
 
 void AppStateChooseBonus::buildLayout()
 {
+    if (generatedModules.empty())
+    {
+        dic.gui.removeAllWidgets();
+        return;
+    }
+
     auto content =
         tgui::Group::create(getCoreLayoutSize(generatedModules.size()));
     TguiHelper::centerInParent(content);
@@ -189,8 +195,7 @@ std::vector<WeaponModule> AppStateChooseBonus::generatePickerSelection()
     std::mt19937 gen { static_cast<unsigned>(rand()) };
     uni::ranges::shuffle(sortablePool, gen);
 
-    if (sortablePool.size() > 2)
-        sortablePool.resize(2);
+    if (sortablePool.size() > 2) sortablePool.resize(2);
     return sortablePool;
 }
 

@@ -20,7 +20,7 @@ public:
         , scene(scene)
         , generatedModules(generatePickerSelection())
     {
-        if (!generatedModules.empty()) buildLayout();
+        buildLayout();
     }
 
 public:
