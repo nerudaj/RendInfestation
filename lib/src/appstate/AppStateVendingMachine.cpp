@@ -11,6 +11,7 @@ namespace Ids
     constexpr const char* PriceLabel = "PriceLabel";
     constexpr const char* BuyButton = "BuyButton";
     constexpr const char* ModuleIcon = "ModuleIcon";
+    constexpr const char* MoneyDisplay = "MoneyLabel";
 }; // namespace Ids
 
 AppStateVendingMachine::AppStateVendingMachine(
@@ -103,7 +104,10 @@ tgui::Container::Ptr AppStateVendingMachine::buildModalLayout()
 
 tgui::Container::Ptr AppStateVendingMachine::buildVendorSelectionLayout()
 {
+    auto&& group = tgui::Group::create();
+
     auto&& scrollList = WidgetBuilder::createContainer<tgui::ScrollablePanel>(
+        { "100%", uni::format("100% - {}.height", Ids::MoneyDisplay).c_str() },
         dic.sizer,
         {
             .className = "AllCornersPanelScrollable",
@@ -122,7 +126,28 @@ tgui::Container::Ptr AppStateVendingMachine::buildVendorSelectionLayout()
             getModuleListEntryId(module));
     }
 
-    return scrollList;
+    group->add(scrollList);
+
+    auto&& moneyLabelRow = WidgetBuilder::createContainer<tgui::Panel>(
+        { "100%", dic.sizer.getBaseContainerHeight() + 20.f },
+        dic.sizer,
+        {
+            .className = "AllCornersPanel",
+        });
+    moneyLabelRow->getRenderer()->setPadding({ 10.f, 10.f });
+    moneyLabelRow->add(WidgetBuilder::createTextLabel(
+        uni::format(
+            "{} {} $",
+            dic.strings.getString(StringId::Budget),
+            scene.status.score),
+        dic.sizer));
+    TguiHelper::alignInParent(
+        moneyLabelRow,
+        tgui::HorizontalAlignment::Left,
+        tgui::VerticalAlignment::Bottom);
+    group->add(moneyLabelRow, Ids::MoneyDisplay);
+
+    return group;
 }
 
 tgui::Container::Ptr AppStateVendingMachine::buildVendorListEntryLayout(

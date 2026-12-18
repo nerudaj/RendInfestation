@@ -151,6 +151,7 @@ enum class [[nodiscard]] StringId
     InsufficientFunds,
     Close,
     Buy,
+    Budget,
 
     // WeaponModificationDesc
     WeaponModuleDesc_None,

@@ -162,6 +162,7 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
     { InsufficientFunds, "" }, // left empty on purpose
     { Close, "Close" },
     { Buy, "Buy" },
+    { Budget, "Available funds:" },
 
     // WeaponModDec
     { WeaponModuleDesc_None, "No description" },

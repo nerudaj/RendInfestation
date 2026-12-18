@@ -118,6 +118,9 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
         WidgetBuilder::createContainer<tgui::ScrollablePanel>(dic.sizer);
     boonSelectPanel->getRenderer()->setPadding({ 20.f, 20.f });
 
+    gameProps.boons.extraWeapon = saveMgr.isExtraWeaponUnlocked();
+    gameProps.boons.revive = saveMgr.isReviveUnlocked();
+
     boonSelectPanel->add(
         dic.guiBuilderFactory.createFormBuilder()
             .addLabel(StringId::GameSetup)
@@ -134,7 +137,7 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
                 saveMgr.isExtraWeaponUnlocked() ? StringId::BoonExtraWeapon
                                                 : StringId::BoonLocked,
                 WidgetBuilder::createCheckbox(
-                    saveMgr.isExtraWeaponUnlocked(),
+                    gameProps.boons.extraWeapon,
                     [&](bool value) { gameProps.boons.extraWeapon = value; },
                     WidgetOptions {
                         .enabled = saveMgr.isExtraWeaponUnlocked(),
@@ -143,7 +146,7 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
                 saveMgr.isReviveUnlocked() ? StringId::BoonEmergencyRevive
                                            : StringId::BoonLocked,
                 WidgetBuilder::createCheckbox(
-                    saveMgr.isReviveUnlocked(),
+                    gameProps.boons.revive,
                     [&](bool value) { gameProps.boons.revive = value; },
                     WidgetOptions {
                         .enabled = saveMgr.isReviveUnlocked(),
