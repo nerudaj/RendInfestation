@@ -39,15 +39,17 @@ tgui::Container::Ptr WeaponModuleDetailComponent::buildLayout(
     TguiHelper::centerInParent(imagePanel);
     imageGroup->add(imagePanel, "WeaponModuleDetailImage");
 
-    auto&& descriptionPanel = tgui::ScrollablePanel::create(
-        { "100%",
-          "100% - WeaponModuleDetailNameGroup.height - "
-          "WeaponModuleDetailImageGroup.height" });
+    auto&& descriptionPanel =
+        WidgetBuilder::createContainer<tgui::ScrollablePanel>(
+            { "100%",
+              "100% - WeaponModuleDetailNameGroup.height - "
+              "WeaponModuleDetailImageGroup.height" },
+            dic.sizer);
     TguiHelper::alignInParent(
         descriptionPanel,
         tgui::HorizontalAlignment::Left,
         tgui::VerticalAlignment::Bottom);
-    descriptionPanel->getRenderer()->setPadding({ 20.f, 20.f });
+    descriptionPanel->getRenderer()->setPadding({ 10.f, 10.f });
 
     auto&& description = WidgetBuilder::createTextLabel("", dic.sizer);
     descriptionPanel->add(description, "WeaponModuleDetailDescription");
