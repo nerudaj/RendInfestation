@@ -155,10 +155,10 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
 
     // Vending machine
     { VendingTitle, "Scorpio Corp. Supply Machine" },
-    { AtFull, "(at full)" },
+    { AtFull, "(full)" },
     { AlreadyOwned, "(owned)" },
     { SoldOut, "(sold-out)" },
-    { InsufficientFunds, "(funds low)" },
+    { InsufficientFunds, "" }, // left empty on purpose
     { Close, "Close" },
     { Buy, "Buy" },
 
