@@ -46,6 +46,12 @@ constexpr const auto COMBO_FORCEFIELD = std::array {
     WeaponModule::Push,
 };
 
+constexpr const auto COMBO_CHAOS = std::array {
+    WeaponModule::Ricochet,
+    WeaponModule::Splitter,
+    WeaponModule::ShatteringRicochet,
+};
+
 constexpr const auto COMBO_OBLITERATOR = std::array {
     WeaponModule::AutomaticShotgun,
     WeaponModule::ShatteringRicochet,
@@ -76,6 +82,8 @@ public:
             return COMBO_TOWER;
         case Forcefield:
             return COMBO_FORCEFIELD;
+        case ChaosGun:
+            return COMBO_CHAOS;
         case Obliterator:
             return COMBO_OBLITERATOR;
         default:

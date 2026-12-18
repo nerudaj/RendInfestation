@@ -15,6 +15,7 @@ enum class [[nodiscard]] WeaponCombo
     Tower,      // Turret + Cadence + Freeze
     Forcefield, // Spikes + Passtru + Push
     // Note: below are combos only unlockable after unlocking gold modules
+    ChaosGun,    // Bounce + Splitter + Shattering Ricochet
     Obliterator, // Automatic Shotgun + Shattering Ricochet + Pulse Rounds
 };
 
@@ -30,6 +31,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(
         { WeaponCombo::WorstEver, "worst" },
         { WeaponCombo::Tower, "tower" },
         { WeaponCombo::Forcefield, "forcefield" },
+        { WeaponCombo::ChaosGun, "chaos" },
         { WeaponCombo::Obliterator, "obliterator" },
     });
 
@@ -57,6 +59,8 @@ static inline StringId getWeaponComboName(const WeaponCombo combo)
         return StringId::StartingWeapon_Tower;
     case Forcefield:
         return StringId::StartingWeapon_Forcefield;
+    case ChaosGun:
+        return StringId::StartingWeapon_ChaosGun;
     case Obliterator:
         return StringId::StartingWeapon_Obliterator;
     default:

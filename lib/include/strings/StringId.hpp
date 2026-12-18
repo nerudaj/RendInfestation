@@ -41,6 +41,7 @@ enum class [[nodiscard]] StringId
     StartingWeapon_WorstEver,
     StartingWeapon_Tower,
     StartingWeapon_Forcefield,
+    StartingWeapon_ChaosGun,
     StartingWeapon_Obliterator,
     SurvivalMap01_Name,
     SurvivalMap01_Locked,
