@@ -81,7 +81,8 @@ void AppStateWeaponModuleSelection::buildLayout()
                            [&] { onApply(); },
                            WidgetOptions {
                                .id = Ids::ApplyBtn,
-                           })
+                           },
+                           /*buttonWidthFactor*/ 5.f)
                        .build();
 
     auto&& background = GuiBuilderHelper::createSemitransparentBlackPanel();
