@@ -134,7 +134,7 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
                 saveMgr.isExtraWeaponUnlocked() ? StringId::BoonExtraWeapon
                                                 : StringId::BoonLocked,
                 WidgetBuilder::createCheckbox(
-                    false,
+                    saveMgr.isExtraWeaponUnlocked(),
                     [&](bool value) { gameProps.boons.extraWeapon = value; },
                     WidgetOptions {
                         .enabled = saveMgr.isExtraWeaponUnlocked(),
@@ -143,7 +143,7 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
                 saveMgr.isReviveUnlocked() ? StringId::BoonEmergencyRevive
                                            : StringId::BoonLocked,
                 WidgetBuilder::createCheckbox(
-                    false,
+                    saveMgr.isReviveUnlocked(),
                     [&](bool value) { gameProps.boons.revive = value; },
                     WidgetOptions {
                         .enabled = saveMgr.isReviveUnlocked(),
