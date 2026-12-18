@@ -132,11 +132,13 @@ void GameRulesEngine::operator()(const event::ProjectileDestroyed& e)
             SoundChannel::Ambient);
     }
 
+    // Shattering twice is okay given two distinct traits
     if (inventory.traits & ProjectileTraits::SplitOnHit)
     {
         EntityUtility::shatterProjectile(scene.actors, e.projectileEntity);
     }
-    else if (inventory.traits & ProjectileTraits::ShrapnellingBounce)
+
+    if (inventory.traits & ProjectileTraits::ShrapnellingBounce)
     {
         EntityUtility::shatterBounceProjectile(
             scene.actors, e.projectileEntity);
