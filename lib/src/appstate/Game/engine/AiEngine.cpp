@@ -113,6 +113,20 @@ void AiEngine::generateWaypointBehindOfTarget(NpcBlackboard& blackboard)
         targetPosition, -targetDirection, blackboard.scene.levelMesh);
     const auto directionToHit = raycasterResult.hitLocation - targetPosition;
 
+    // FIX: Source position might get "poisoned" if target is falling
+    // into a hole, which results in invalid hitLocation computed
+    if (raycasterResult.hitLocation.x < 0 || raycasterResult.hitLocation.y < 0
+        || raycasterResult.hitLocation.x
+               >= blackboard.scene.levelMesh.getDataSize().x
+                      * blackboard.scene.levelMesh.getVoxelSize().x
+        || raycasterResult.hitLocation.y
+               >= blackboard.scene.levelMesh.getDataSize().y
+                      * blackboard.scene.levelMesh.getVoxelSize().y)
+    {
+        assert(false);
+        return;
+    }
+
     // NOTE: multiplying by 0.9f so the target location doesn't lie in a solid
     // wall
     computePathAndUpdateWaypoint(
