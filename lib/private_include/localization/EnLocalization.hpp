@@ -224,7 +224,7 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
 
     // Game over
     { GameOver, "K.I.A." },
-    { GameScore, "Next-of-kin compensation" },
+    { GameScore, "Widow fund" },
     { MoneySpent, "Selflessly spent" },
     { GameDuration, "Survived for" },
     { EnemiesRouted, "Enemies routed" },
