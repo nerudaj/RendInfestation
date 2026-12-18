@@ -314,14 +314,19 @@ const std::map<StringId, StringViewType> EN_LOCALIZATION = {
       "spy. fucking JD? this is nuts" },
     { Note7Title, "Modular Gun Testing Log" },
     { Note7,
-      "So far we conducted testing of the following combinations:\n"
-      " - Kickback, Heavy Rounds, Phaser\n"
-      " - Spikes, Explosive Ammo, Spread x2\n"
-      " - Spikes, Splitter, Spread x4\n"
-      " - Cadence, Spread x2, Ricochet\n"
-      " - Turret, Cadence, Kickback\n\n"
-      "Lastly we tried Spikes, Explosive Ammo and Phaser, but that was the "
-      "worst decision ever." },
+      "As per our testing, the following combinations appear promising:\n"
+      "\n"
+      " * Kickback, Heavy Rounds, Phaser\n"
+      " * Spikes, Spread x2, Explosive Ammo\n"
+      " * Spikes, Cluster Casings, Spread x4\n"
+      " * Cadence Barrel, Spread x2, Ricochet\n"
+      " * Turret, Cadence Barrel, Cryo Rounds\n"
+      " * Spikes, Phaser, Kickback\n"
+      " * Ricochet, Cluster Casings, Shattering Ricochet\n"
+      " * Automatic Shotgun, Shattering Ricochet, Pulse Rounds\n"
+      "\n"
+      "Please, for the love of God, do not try to combine Spikes, Explosive "
+      "Ammo, and Phaser ever again." },
     { Note8Title, "Note from developer" },
     { Note8,
       "Hi, thanks for playing the game this long!\n"
