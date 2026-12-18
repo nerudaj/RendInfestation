@@ -116,6 +116,11 @@ void GameRulesEngine::operator()(const event::ActorFiredWeapon& e)
 
 void GameRulesEngine::operator()(const event::ProjectileDestroyed& e)
 {
+    // Primarily for preventing projectiles shattering multiple
+    // times per frame
+    if (perFrameDestroyedProjectileTracker.contains(e.projectileEntity)) return;
+    perFrameDestroyedProjectileTracker.insert(e.projectileEntity);
+
     auto&& inventory =
         scene.actors.get<ProjectileInventory>(e.projectileEntity);
 
@@ -187,8 +192,8 @@ void GameRulesEngine::operator()(const event::ObjectDestroyed& e)
      * This gate filters out these excess events (amd possibly other excess
      * events, for example for projectiles).
      */
-    if (perFrameKilledEnemyTracker.contains(e.entity)) return;
-    perFrameKilledEnemyTracker.insert(e.entity);
+    if (perFrameDestroyedObjectTracker.contains(e.entity)) return;
+    perFrameDestroyedObjectTracker.insert(e.entity);
 
     auto [skin, health] = scene.actors.try_get<Skin, Health>(e.entity);
     if (skin && skin->kind == EntityKind::Npc)
@@ -306,7 +311,8 @@ void GameRulesEngine::operator()(const event::PlayerKilledForGood&)
 
 void GameRulesEngine::update(const dgm::Time& time)
 {
-    perFrameKilledEnemyTracker.clear();
+    perFrameDestroyedObjectTracker.clear();
+    perFrameDestroyedProjectileTracker.clear();
 
     // NOTE: TimedScript probably should've just been an Interval
     // with custom destruction logic
