@@ -64,6 +64,8 @@ tgui::Container::Ptr AppStateNoteReader::buildContentLayout(StringId stringId)
     auto&& label = WidgetBuilder::createTextLabel(
         dic.strings.getString(stringId), dic.sizer);
     label->setVerticalAlignment(tgui::VerticalAlignment::Top);
+    label->getRenderer()->setFont(
+        dic.resmgr.get<tgui::Font>("CourierPrime-Regular.ttf"));
     content->add(label);
 
     return content;
