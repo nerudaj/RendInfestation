@@ -75,7 +75,7 @@ struct [[nodiscard]] BindingsSettings final
 #ifdef ANDROID // Backbone One-friendly binding
               GamepadButton { 4 },
 #else // Steam Deck-friendly binding
-              GamepadButton { 2 },
+              GamepadButton { 3 },
 #endif
           } },
         { InputKind::Interact,
@@ -84,7 +84,7 @@ struct [[nodiscard]] BindingsSettings final
 #ifdef ANDROID // Backbone One-friendly binding
               GamepadButton { 3 },
 #else // Steam Deck-friendly binding
-              GamepadButton { 3 },
+              GamepadButton { 2 },
 #endif
           } },
     };
