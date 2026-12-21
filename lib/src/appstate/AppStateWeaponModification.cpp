@@ -25,6 +25,11 @@ AppStateWeaponModification::AppStateWeaponModification(
     buildLayout();
 }
 
+AppStateWeaponModification::~AppStateWeaponModification()
+{
+    scene.updatePlayerLoadout();
+}
+
 void AppStateWeaponModification::input()
 {
     CommonHandler::handleInput(app, dic, dic.settings.input);
@@ -61,7 +66,7 @@ void AppStateWeaponModification::buildLayout()
             .withNoTitle()
             .withContent(box)
             .withNoBottomLeftButton()
-            .withBottomRightButton(StringId::Apply, [&] { onResume(); })
+            .withBottomRightButton(StringId::Back, [&] { onBack(); })
             .build());
 }
 
@@ -141,17 +146,10 @@ tgui::Container::Ptr AppStateWeaponModification::buildButtonForSelectingModule(
     return wrapper;
 }
 
-void AppStateWeaponModification::onResume()
-{
-    scene.updatePlayerLoadout();
-    restoreGuiViewport();
-    app.popState(Messaging::serialize<PopIfNotGame>());
-}
-
 void AppStateWeaponModification::onBack()
 {
     restoreGuiViewport();
-    app.popState();
+    app.popState(Messaging::serialize<PopIfNotGame>());
 }
 
 void AppStateWeaponModification::onModSelected()

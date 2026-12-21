@@ -14,6 +14,8 @@ public:
     AppStateWeaponModification(
         dgm::App& app, DependencyContainer& dic, GameScene& scene);
 
+    ~AppStateWeaponModification();
+
 public:
     void input() override;
     void update() override;
@@ -43,7 +45,6 @@ private:
             uni::format("ModuleIcon-{}", std::to_underlying(module)));
     }
 
-    void onResume();
     void onBack();
     void onModSelected();
     void onClearLoadout(size_t loadoutIdx);
