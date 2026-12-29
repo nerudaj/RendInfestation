@@ -382,6 +382,9 @@ void GameRulesEngine::handleDamageMarkerToActorCollision(
     auto inventory = scene.actors.try_get<DamageMarkerInventory>(marker);
     if (!inventory) return;
 
+    auto&& markerPosition = scene.actors.get<Collider>(marker).getPosition();
+    auto&& actorPosition = scene.actors.get<Collider>(actor).getPosition();
+
     auto [skin, health] = scene.actors.try_get<Skin, Health>(actor);
     if (!skin || !health || skin->kind == inventory->originator) return;
 
@@ -395,7 +398,9 @@ void GameRulesEngine::handleDamageMarkerToActorCollision(
     eventQueue.pushEvent<event::ActorDamaged>(
         actor,
         inventory->damage,
-        inventory->impactForceImpulse,
+        inventory->impactForceDirectionOverride.value_or(
+            dgm::Math::toUnit(actorPosition - markerPosition))
+            * inventory->impactForce,
         inventory->statusEffectChances
             | uni::views::filter(
                 [](const std::pair<StatusEffectType, float>& kv)

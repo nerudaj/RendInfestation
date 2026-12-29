@@ -414,12 +414,17 @@ entt::entity ActorBuilder::createDamageMarker(
         statusEffectChances[StatusEffectType::Frost] = FREEZE_CHANCE;
     }
 
+    const bool isExplosive = inventory.traits & ProjectileTraits::Explosive;
+
     actors.emplace<DamageMarkerInventory>(
         entity,
         DamageMarkerInventory {
             .originator = inventory.originator,
             .damage = inventory.damage,
-            .impactForceImpulse = projectileDirection * pushForce,
+            .impactForce = pushForce,
+            .impactForceDirectionOverride =
+                isExplosive ? std::nullopt
+                            : std::make_optional(projectileDirection),
             .statusEffectChances = std::move(statusEffectChances),
         });
     actors.emplace<Lifetime>(entity, sf::Time::Zero);

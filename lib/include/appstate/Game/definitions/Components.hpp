@@ -185,7 +185,8 @@ struct [[nodiscard]] DamageMarkerInventory final
 {
     EntityKind originator = {};
     int damage = {};
-    sf::Vector2f impactForceImpulse = {};
+    float impactForce = 0.f;
+    std::optional<sf::Vector2f> impactForceDirectionOverride = std::nullopt;
     std::map<StatusEffectType, float> statusEffectChances = {};
 };
 
