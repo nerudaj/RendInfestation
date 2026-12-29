@@ -147,6 +147,19 @@ void GameRulesEngine::operator()(const event::ProjectileDestroyed& e)
     eventQueue.pushEvent<event::ObjectDestroyed>(e.projectileEntity);
 }
 
+void GameRulesEngine::operator()(const event::DeathAnimationEnded& e)
+{
+    auto&& skin = scene.actors.try_get<Skin>(e.entity);
+    assert(skin);
+    if (skin && skin->skinType == SkinType::Bighead)
+    {
+        // self destruct
+        eventQueue.pushEvent<event::ActorFiredWeapon>(e.entity);
+    }
+
+    eventQueue.pushEvent<event::ObjectDestroyed>(e.entity);
+}
+
 void GameRulesEngine::operator()(const event::DoorOpened& e)
 {
     auto&& collider = scene.actors.get<Collider>(e.doorEntity);

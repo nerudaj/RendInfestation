@@ -1,4 +1,5 @@
 #include "appstate/Game/engine/AiEngine.hpp"
+#include "appstate/Game/definitions/EnemyConstants.hpp"
 #include "misc/Compatibility.hpp"
 #include <DGM/classes/Raycaster.hpp>
 #include <fsm/Builder.hpp>
@@ -192,6 +193,16 @@ void AiEngine::invalidateWaypoint(NpcBlackboard& blackboard)
     blackboard.waypoint.reset();
 }
 
+void AiEngine::triggerBigheadSelfDestruct(NpcBlackboard& blackboard)
+{
+    auto&& inventory =
+        blackboard.scene.actors.get<WeaponInventory>(blackboard.ownerEntity);
+    inventory.swapWeapon();
+
+    blackboard.scene.actors.get<Skin>(blackboard.ownerEntity)
+        .animation.setState(DEATH_ANIMATION_STATE);
+}
+
 // ==========
 // PREDICATES
 // ==========
@@ -289,6 +300,17 @@ bool AiEngine::enemyOnly_isTargetEligibleForRangedAttacking(
 bool AiEngine::thereAreNoMoreAttackTickets(const NpcBlackboard& blackboard)
 {
     return blackboard.scene.attackTickets == 0;
+}
+
+bool AiEngine::shouldTriggerSelfDestruct(const NpcBlackboard& blackboard)
+{
+    auto&& health =
+        blackboard.scene.actors.try_get<Health>(blackboard.ownerEntity);
+    assert(health);
+    if (!health) return false;
+
+    auto&& skin = blackboard.scene.actors.get<Skin>(blackboard.ownerEntity);
+    return health->value * 3 < ENEMY_CONFIGS.at(skin.skinType).health; // 30%
 }
 
 // =====
@@ -473,7 +495,9 @@ fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForBighead()
             .done()
         .withMainMachine()
             .withEntryState("Start")
-                .when(enemyOnly_isTargetEligibleForMeleeAttacking)
+                .when(shouldTriggerSelfDestruct)
+                    .goToState("StartSelfDestruct")
+                .orWhen(enemyOnly_isTargetEligibleForMeleeAttacking)
                     .goToState("Attack")
                 .orWhen(isTargetVisible)
                     .goToState("InvalidateWaypoint")
@@ -485,7 +509,9 @@ fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForBighead()
                 .exec(invalidateWaypoint)
                 .andGoToState("MoveTowardsTarget")
             .withState("MoveTowardsTarget")
-                .when(enemyOnly_isTargetEligibleForMeleeAttacking)
+                .when(shouldTriggerSelfDestruct)
+                    .goToState("StartSelfDestruct")
+                .orWhen(enemyOnly_isTargetEligibleForMeleeAttacking)
                     .goToState("Attack")
                 .orWhen(NOT(isTargetVisible))
                     .goToState("Start")
@@ -503,6 +529,12 @@ fsm::Fsm<NpcBlackboard> AiEngine::buildFsmForBighead()
                 .when(isOwnerIdleOrWalking)
                     .goToState("Start")
                 .otherwiseExec(waitTillAttackFinishes)
+                .andLoop()
+            .withState("StartSelfDestruct")
+                .exec(triggerBigheadSelfDestruct)
+                .andGoToState("SelfDestructing")
+            .withState("SelfDestructing")
+                .exec(doNothing)
                 .andLoop()
         .done()
     .build();

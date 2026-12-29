@@ -146,7 +146,7 @@ void AnimationEngine::update(const dgm::Time& time)
 
         if (skin.animation.getStateName() == DEATH_ANIMATION_STATE)
         {
-            eventQueue.pushEvent<event::ObjectDestroyed>(actor);
+            eventQueue.pushEvent<event::DeathAnimationEnded>(actor);
         }
         else if (skin.kind == EntityKind::Player)
         {

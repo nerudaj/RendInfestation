@@ -42,7 +42,7 @@ void SurvivalGameDirectorEngine::update(const dgm::Time& time)
 
     if (context.state == SurvivalModeState::WaitingForNextWave)
     {
-#ifdef NDEBUG
+#ifdef _DEBUG
         const auto enemyCount = scene.actors.view<EnemyTag>().size();
         assert(enemyCount == 0);
 #endif

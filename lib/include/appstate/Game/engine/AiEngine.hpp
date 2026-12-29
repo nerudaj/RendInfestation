@@ -76,6 +76,8 @@ private: // Actions
 
     static void invalidateWaypoint(NpcBlackboard& blackboard);
 
+    static void triggerBigheadSelfDestruct(NpcBlackboard& blackboard);
+
     static void doNothing(NpcBlackboard&) {}
 
 private: // Predicates
@@ -111,6 +113,8 @@ private: // Predicates
         const NpcBlackboard& blackboard);
 
     static bool thereAreNoMoreAttackTickets(const NpcBlackboard&);
+
+    static bool shouldTriggerSelfDestruct(const NpcBlackboard& blackboard);
 
 private: // Utils
     static sf::Vector2f getDirectionToTarget(const NpcBlackboard& blackboard);

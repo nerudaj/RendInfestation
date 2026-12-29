@@ -318,6 +318,21 @@ Weapon WeaponBuilder::createEnemyWeapon(int damage, EnemyWeaponKind weaponKind)
                     .originator = EntityKind::Npc,
                 },
         };
+    case SelfDestruct:
+        return Weapon {
+            .soundId = SoundId::BehemothAttack,
+            .cooldownBase = sf::seconds(1.f),
+            .projectileLifetime = sf::Time::Zero,
+            .kickback = 0.f,
+            .projectileSpeed = 0.f,
+            .projectileSkin = SkinType::Fireball,
+            .defaultProjectileInventory =
+                ProjectileInventory {
+                    .damage = damage,
+                    .traits = ProjectileTraits::Explosive,
+                    .originator = EntityKind::Npc,
+                },
+        };
     /*case BounceBall:
         return Weapon {
             .soundId = SoundId::BigheadRangedAttack,

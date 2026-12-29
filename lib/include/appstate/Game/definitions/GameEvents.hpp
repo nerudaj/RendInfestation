@@ -43,6 +43,11 @@ namespace event
         entt::entity projectileEntity;
     };
 
+    struct [[nodiscard]] DeathAnimationEnded final
+    {
+        entt::entity entity;
+    };
+
     struct [[nodiscard]] ObjectDestroyed final
     {
         entt::entity entity;
@@ -138,6 +143,7 @@ using GameEvent = std::variant<
     event::ActorFiredWeapon,
     event::ProjectileDestroyed,
     event::ObjectDestroyed,
+    event::DeathAnimationEnded,
     event::ActorStartedAttack,
     event::ActorFinishedAttack,
     event::DoorOpened,

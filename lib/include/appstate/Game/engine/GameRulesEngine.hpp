@@ -57,6 +57,8 @@ public:
 
     void operator()(const event::ProjectileDestroyed& e);
 
+    void operator()(const event::DeathAnimationEnded& e);
+
     void operator()(const event::DoorOpened& e);
 
     void operator()(const event::DoorStartsClosing& e);
