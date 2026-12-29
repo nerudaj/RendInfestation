@@ -65,7 +65,7 @@ tgui::Container::Ptr AppStateNoteReader::buildContentLayout(StringId stringId)
         dic.strings.getString(stringId), dic.sizer);
     label->setVerticalAlignment(tgui::VerticalAlignment::Top);
     label->getRenderer()->setFont(
-        dic.resmgr.get<tgui::Font>("CourierPrime-Regular.ttf"));
+        dic.resmgr.get<tgui::Font>("Retro Gaming.ttf"));
     content->add(label);
 
     return content;
