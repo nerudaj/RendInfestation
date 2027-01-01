@@ -1,0 +1,3 @@
+Error message: Could not load resource: Path '../assets/fonts' is not a directory!
+
+Stacktrace: Trace is not available with your compiler

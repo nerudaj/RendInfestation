@@ -1,3 +1,4 @@
+include ( "${CMAKE_CURRENT_LIST_DIR}/CPM_0.43.2.cmake" )
 include ( "${CMAKE_CURRENT_LIST_DIR}/add-catch.cmake" )
 
 set ( DGM_ENGINE_CORE_LIB_VERSION "rend-infestation" )

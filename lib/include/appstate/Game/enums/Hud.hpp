@@ -3,6 +3,7 @@
 enum class [[nodiscard]] Hud
 {
     Background,
+    Background2, // with second weapon
     Health1,
     Health2,
     Health3,

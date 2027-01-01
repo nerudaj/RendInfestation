@@ -1,10 +1,10 @@
 #pragma once
 
-#include "appstate/Game/TextBoundsCache.hpp"
 #include "appstate/Game/definitions/Blinker.hpp"
 #include "appstate/Game/definitions/Face.hpp"
 #include "appstate/Game/definitions/GameScene.hpp"
 #include "appstate/Game/definitions/GameTextureAtlas.hpp"
+#include "appstate/Game/utility/HudRenderingUtility.hpp"
 #include "input/TouchController.hpp"
 #include "misc/FpsCounter.hpp"
 #include "misc/ShadeableRenderingPipeline2D.hpp"
@@ -43,24 +43,6 @@ private:
 
     void renderLights(dgm::Window& window);
 
-    void renderHud(dgm::Window& window);
-
-    void renderHudNavigationArrows(dgm::Window& window);
-
-    void
-    renderHudReviveIcon(const sf::Vector2f& hudOrigin, dgm::Window& window);
-
-    void renderHudBackgroundAndHealth(
-        const sf::Vector2f& hudOrigin, dgm::Window& window);
-
-    void renderHudReloadTimeAndModules(
-        const sf::Vector2f& hudOrigin, dgm::Window& window);
-
-    void renderHudStrings(dgm::Window& window);
-
-    void
-    renderTouchControls(dgm::Window& window, const bool renderAllTouchControls);
-
     sf::Angle getEntityRotation(entt::entity entity, EntityKind kind) const;
 
 private:
@@ -88,24 +70,21 @@ private:
 
 private:
     GameScene& scene;
-    const GameTextureAtlas& atlas;
+    const GameTextureAtlas& atlas; // still needed?
     const AppSettings& settings;
     const TouchController& touchController;
-    const StringProvider<StringId>& strings;
+    const StringProvider<StringId>& strings; // remove?
     const dgm::ResourceManager& resmgr;
     dgm::Camera hudCamera;
     dgm::Camera touchInputCamera;
 
     FpsCounter fpsCounter;
-    sf::Text text;
-    sf::Sprite hudSprite;
+    sf::Text text; // remove?
+    HudRenderingUtility hudRenderer;
 
     ShadeableRenderingPipeline2D pipeline;
     ShadeableRenderingPipeline2D lightPipeline;
     const dgm::Clip& tilesClip;
-    const dgm::Clip& hudClip;
     const dgm::Clip& iconsClip;
-    const dgm::Clip& modulesClip;
-    TextBoundsCache textBounds;
     Blinker blinker;
 };

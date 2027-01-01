@@ -1,7 +1,7 @@
 cmake_minimum_required ( VERSION 4.4 )
 
-include ( "cmake/vars.cmake" )
-include ( "cmake/cpp-init.cmake" )
+include ( "${CMAKE_CURRENT_LIST_DIR}/cmake/vars.cmake" )
+include ( "${CMAKE_CURRENT_LIST_DIR}/cmake/cpp-init.cmake" )
 
 get_version_from_git (
     PROJECT_VERSION_VARIABLE GIT_PROJECT_VERSION
@@ -9,8 +9,6 @@ get_version_from_git (
 )
 
 project ( ${THE_PROJECT_NAME} VERSION ${GIT_PROJECT_VERSION} )
-
-include ( "cmake/CPM_0.43.2.cmake" )
 
 option ( BUILD_ANDROID "Build for Android platform" OFF )
 option ( ENABLE_LINTER "Enable clang-tidy" OFF )
@@ -90,7 +88,7 @@ else ()
 
     set ( CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/Compiled" )
 
-    include ( "cmake/dependencies.cmake" )
+    include ( "${CMAKE_CURRENT_LIST_DIR}/cmake/dependencies.cmake" )
 
     add_subdirectory ( "lib" )
     add_subdirectory ( "bin-windows" )

@@ -1,6 +1,6 @@
 macro ( AddCatch CATCH2_VERSION )
     set ( CATCH2_FOLDER "${CMAKE_CURRENT_BINARY_DIR}/_deps/catch2" )
-    make_directory( "${CATCH2_FOLDER}/include" )
+    file( MAKE_DIRECTORY "${CATCH2_FOLDER}/include" )
 
     file ( DOWNLOAD
         https://github.com/catchorg/Catch2/releases/download/${CATCH2_VERSION}/catch_amalgamated.hpp
