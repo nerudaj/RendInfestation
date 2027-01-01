@@ -20,44 +20,19 @@ void AppStatePause::draw()
 
 void AppStatePause::buildLayout()
 {
-    auto& builderFactory = dic.guiBuilderFactory;
-
-    auto createDesktopLayout =
-        [&](priv::LayoutBuilderWithBackgroundAndTitle<StringId>& builder)
-    {
-        return builder
+    dic.gui.rebuildWith(
+        dic.guiBuilderFactory
+        .   createDefaultLayoutBuilder()
+            .withBackgroundImage(dic.resmgr.get<tgui::Texture>("darken.png"))
+            .withTitle(StringId::PauseTitle, HeadingLevel::H1)
             .withContent(
-                builderFactory.createButtonListBuilder()
+                dic.guiBuilderFactory.createButtonListBuilder()
                     .addButton(StringId::Resume, [&] { onResume(); })
                     .addButton(StringId::Options, [&] { onOptions(); })
                     .addButton(StringId::BackToMenu, [&] { onBackToMenu(); })
                     .addButton(StringId::ExitButton, [&] { onExit(); })
                     .build())
-            .withNoCornerButtons();
-    };
-
-    auto createAndroidLayout =
-        [&](priv::LayoutBuilderWithBackgroundAndTitle<StringId>& builder)
-    {
-        return builder.withContent(tgui::Group::create())
-            .withTopLeftButton(dic.getIcon(Icon::Exit), [&] { onBackToMenu(); })
-            .withTopRightButton(
-                dic.getIcon(Icon::Settings), [&] { onOptions(); })
-            .withBottomLeftButton(dic.getIcon(Icon::Play2), [&] { onResume(); })
-            .withNoBottomRightButton();
-    };
-
-    auto&& builderWithTitle =
-        builderFactory.createDefaultLayoutBuilder()
-            .withBackgroundImage(dic.resmgr.get<tgui::Texture>("darken.png"))
-            .withTitle(StringId::PauseTitle, HeadingLevel::H1);
-
-    dic.gui.rebuildWith(
-#ifdef ANDROID
-        createAndroidLayout(builderWithTitle)
-#else
-        createDesktopLayout(builderWithTitle)
-#endif
+            .withNoCornerButtons()
             .build());
 }
 
