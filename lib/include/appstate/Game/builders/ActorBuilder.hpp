@@ -9,6 +9,15 @@
 #include "appstate/Game/enums/SkinType.hpp"
 #include "input/Input.hpp"
 
+/*
+ * NOTE for future me.
+ *
+ * This class should've been called ActorFactory instead of ActorBuilder.
+ * Same applies to all other "builders" under Game. These are not following the
+ * Builder pattern, they are mere factory functions wrapped in a namespace.
+ *
+ * I am not refactoring it late in development for the sake of refactorign.
+ */
 class [[nodiscard]] ActorBuilder final
 {
 public:
@@ -27,6 +36,7 @@ public:
     static entt::entity createNpc(
         entt::registry& actors,
         const sf::Vector2f& spawnPosition,
+        GameScene& scene,
         const SkinType skin,
         const GameTextureAtlas& atlas);
 
@@ -36,7 +46,11 @@ public:
         size_t propId,
         const GameTextureAtlas& atlas);
 
-    static void destroyProp(entt::registry& actors, entt::entity entity);
+    static entt::entity createInteractionTrigger(
+        entt::registry& actors,
+        entt::entity anchorEntity,
+        InteractionTriggerType triggerType,
+        std::optional<int> value);
 
     static entt::entity createProjectile(
         entt::registry& actors,
@@ -49,10 +63,8 @@ public:
         entt::registry& actors,
         const sf::Vector2f& origin,
         const GameTextureAtlas& atlas,
+        GameScene& scene,
         const ProjectileInventory& inventory);
-
-    static void
-    shatterProjectile(entt::registry& actors, entt::entity projectile);
 
     static entt::entity createDamageMarker(
         entt::registry& actors,
@@ -60,13 +72,6 @@ public:
         const sf::Vector2f& origin,
         const float radius,
         const ProjectileInventory& inventory);
-
-    static entt::entity createEffect(
-        entt::registry& actors,
-        const sf::Vector2f& origin,
-        const EffectType type,
-        const GameTextureAtlas& atlas,
-        const float scale);
 
     static entt::entity createDoor(
         entt::registry& actors,

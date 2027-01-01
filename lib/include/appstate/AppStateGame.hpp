@@ -5,18 +5,18 @@
 #include "appstate/Game/definitions/GameMode.hpp"
 #include "appstate/Game/definitions/GameScene.hpp"
 #include "appstate/Game/definitions/GameTextureAtlas.hpp"
-#include "appstate/Game/engine/AiEngine.hpp"
-#include "appstate/Game/engine/AnimationEngine.hpp"
-#include "appstate/Game/engine/GameRulesEngine.hpp"
-#include "appstate/Game/engine/ParticleEngine.hpp"
-#include "appstate/Game/engine/PhysicsEngine.hpp"
-#include "appstate/Game/engine/RenderingEngine.hpp"
+#include "appstate/Game/engine/Engines.hpp"
+#include "appstate/Game/survival/SurvivalBoonUnlockEvaluator.hpp"
+#include "appstate/Game/utility/AudioUtility.hpp"
+#include "ecs/SystemExecutor.hpp"
 #include "misc/DependencyContainer.hpp"
 #include "misc/EventQueue.hpp"
 #include "settings/AppSettings.hpp"
 #include <DGM/dgm.hpp>
 #include <SFML/Audio.hpp>
 #include <vector>
+
+static_assert(ecs::SystemType<RenderingEngine>);
 
 class [[nodiscard]] AppStateGame : public dgm::AppState
 {
@@ -25,34 +25,43 @@ public:
         dgm::App& app,
         DependencyContainer& dic,
         const GameTextureAtlas& atlas,
-        GameScene& scene)
+        GameScene& scene,
+        const GameModeProperties& gameProps)
         : dgm::AppState(app)
         , dic(dic)
         , atlas(atlas)
         , scene(scene)
-        , aiEngine(scene)
-        , gameRulesEngine(
-              gameEvents,
-              scene,
-              atlas,
-              dic.input,
-              dic.soundPlayer,
-              dic.strings,
-              dic.saveManager)
-        , animationEngine(scene, gameEvents, atlas)
-        , physicsEngine(scene, gameEvents)
-        , particleEngine(scene)
-        , renderingEngine(
-              dic.resmgr,
-              scene,
-              atlas,
-              dic.settings,
-              dic.touchController,
-              dic.strings)
+        , audioUtility(scene, dic.soundPlayer)
+        , systemExecutor(
+              AiEngine(scene),
+              CameraEngine(scene, dic.settings.input),
+              SurvivalGameDirectorEngine(
+                  scene, gameEvents, atlas, gameProps.boons.hardMode),
+              EntityInputEngine(scene, gameEvents),
+              GameRulesEngine(gameEvents, scene, atlas, audioUtility),
+              TriggerUpdateEngine(scene, gameEvents),
+              AnimationEngine(scene, gameEvents, atlas),
+              PhysicsEngine(scene, gameEvents),
+              ParticleEngine(scene),
+              LifetimeEngine(scene, gameEvents, atlas),
+              EmptyHealthHandlerEngine(scene, gameEvents, audioUtility),
+              MessageEngine(scene, dic.strings),
+              RenderingEngine(
+                  dic.resmgr,
+                  scene,
+                  atlas,
+                  dic.settings,
+                  dic.touchController,
+                  dic.strings))
+        , boonUnlockEvaluator(dic.saveManager)
+        , gameProps(gameProps)
     {
-        srand(static_cast<unsigned>(time(nullptr)));
         gameEvents.pushEvent<event::WaveEnded>();
         dic.jukebox.changePlaylist(PLAYLIST.gameSongs);
+        systemExecutor.setFixedUpdateRate(120);
+        systemExecutor.get<AiEngine>().setAttackTicketCount(
+            gameProps.boons.hardMode ? HARD_ATTACK_TICKET_COUNT
+                                     : EASY_ATTACK_TICKET_COUNT);
     }
 
     ~AppStateGame()
@@ -75,12 +84,23 @@ private:
     const GameTextureAtlas& atlas;
     GameScene& scene;
     EventQueue<GameEvent> gameEvents;
-    AiEngine aiEngine;
-    GameRulesEngine gameRulesEngine;
-    AnimationEngine animationEngine;
-    PhysicsEngine physicsEngine;
-    ParticleEngine particleEngine;
-    RenderingEngine renderingEngine;
+    AudioUtility audioUtility;
+    ecs::SystemExecutor<
+        AiEngine,
+        CameraEngine,
+        SurvivalGameDirectorEngine,
+        EntityInputEngine,
+        GameRulesEngine,
+        TriggerUpdateEngine,
+        AnimationEngine,
+        PhysicsEngine,
+        ParticleEngine,
+        LifetimeEngine,
+        EmptyHealthHandlerEngine,
+        MessageEngine,
+        RenderingEngine>
+        systemExecutor;
     Janitor janitor;
-    int previousWeaponCount = 0;
+    SurvivalBoonUnlockEvaluator boonUnlockEvaluator;
+    const GameModeProperties gameProps;
 };

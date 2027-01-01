@@ -41,8 +41,9 @@ public:
         return dgm::Collision::basic(touchArea, sf::Vector2i(touchPosition));
     }
 
-    [[nodiscard]] sf::Vector2f readJoystick() const
+    [[nodiscard]] sf::Vector2f readJoystick(bool relativeMode) const
     {
+        if (relativeMode) return dgm::Math::toUnit(touchPosition - touchOrigin);
         return dgm::Math::toUnit(touchPosition - touchArea.getPosition());
     }
 
@@ -50,6 +51,7 @@ public:
 
 public:
     dgm::Circle touchArea;
+    sf::Vector2f touchOrigin;
     sf::Vector2f touchPosition;
     TouchObjectKind kind;
 };
@@ -65,14 +67,17 @@ public:
     TouchModel(const sf::Vector2u& windowSize, const Sizer& sizer);
 
 public:
-    void recomputeLayoutAfterWindowResize(const sf::Vector2u& windowSize)
+    void recomputeLayoutAfterWindowResize(
+        const sf::Vector2u& windowSize, const float joyOffset)
     {
-        objects = computeLayout(windowSize, sizer);
+        objects = computeLayout(windowSize, joyOffset, sizer);
     }
 
 private:
-    static std::array<TouchInput, 5u>
-    computeLayout(const sf::Vector2u& windowSize, const Sizer& sizer);
+    static std::array<TouchInput, 5u> computeLayout(
+        const sf::Vector2u& windowSize,
+        const float joystickOffset,
+        const Sizer& sizer);
 
 public:
     const Sizer& sizer;
@@ -99,9 +104,15 @@ public:
     }
 
 public:
-    void recomputeLayoutAfterWindowResize(const sf::Vector2u& windowSize)
+    void recomputeLayoutAfterWindowResize(
+        const sf::Vector2u& windowSize, const float joyOffset)
     {
-        model.recomputeLayoutAfterWindowResize(windowSize);
+        model.recomputeLayoutAfterWindowResize(windowSize, joyOffset);
+    }
+
+    void setRelativeJoystickModeEnabled(bool enabled)
+    {
+        isRelativeJoystickModeEnabled = enabled;
     }
 
     void processEvent(const std::optional<sf::Event>& e);
@@ -130,4 +141,5 @@ private:
 
 private:
     TouchModel model;
+    bool isRelativeJoystickModeEnabled = false;
 };

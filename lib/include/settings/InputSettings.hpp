@@ -2,18 +2,37 @@
 
 #include "types/SemanticTypes.hpp"
 #include <nlohmann/json.hpp>
+#include <types/Observable.hpp>
 
-struct [[nodiscard]] InputSettings final
+struct [[nodiscard]] InputSettingsStorageModel final
 {
-    float cursorSpeed = 500_px_per_second;
+    float cursorSpeed = 750_px_per_second;
     float gamepadDeadzone = 10.f;
-    bool showTouchControls = true;
     bool cameraFollowsCrosshair = false;
+#ifdef ANDROID
+    bool showTouchControls = true;
+#else
+    bool showTouchControls = false;
+#endif
+    float touchJoystickOffset = 1.5f;
+    bool relativeTouchJoystick = true;
 };
 
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
-    InputSettings,
+    InputSettingsStorageModel,
     cursorSpeed,
     gamepadDeadzone,
+    cameraFollowsCrosshair,
     showTouchControls,
-    cameraFollowsCrosshair);
+    touchJoystickOffset,
+    relativeTouchJoystick);
+
+struct [[nodiscard]] InputSettings final
+{
+    float cursorSpeed;
+    float gamepadDeadzone;
+    bool cameraFollowsCrosshair;
+    bool showTouchControls;
+    Observable<float> touchJoystickOffset;
+    Observable<bool> relativeTouchJoystick;
+};

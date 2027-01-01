@@ -4,6 +4,7 @@
 #include "misc/DependencyContainer.hpp"
 #include "settings/AppSettings.hpp"
 #include <DGM/dgm.hpp>
+#include <utility>
 
 class [[nodiscard]] AppStateChooseBonus final : public dgm::AppState
 {
@@ -17,6 +18,7 @@ public:
               })
         , dic(dic)
         , scene(scene)
+        , generatedModules(generatePickerSelection())
     {
         buildLayout();
     }
@@ -30,14 +32,14 @@ protected:
     void restoreFocusImpl(const std::string& msg) override;
 
 private:
-    static tgui::Layout2d getCoreLayoutSize();
+    static tgui::Layout2d getCoreLayoutSize(const size_t numOfBoxes);
     void buildLayout();
-    tgui::Panel::Ptr createSelectablePanel(tgui::Layout2d size);
     tgui::Container::Ptr createPickerBox(WeaponModule module);
-    std::pair<WeaponModule, WeaponModule> generatePickerSelection();
+    std::vector<WeaponModule> generatePickerSelection();
     void onSubmit(WeaponModule module);
 
 private:
     DependencyContainer& dic;
     GameScene& scene;
+    std::vector<WeaponModule> generatedModules;
 };

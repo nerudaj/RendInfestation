@@ -6,7 +6,12 @@ void CommonHandler::handleInput(
     const InputSettings& settings,
     CommonHandlerOptions options)
 {
-    dic.virtualCursor.update(app.time, settings.cursorSpeed);
+    if (dic.virtualCursor.update(app.time, settings.cursorSpeed)
+        == VirtualCursorUpdateResult::MouseMoveEmulationNeeded)
+    {
+        dic.gui.emulateMouseMove(
+            dic.virtualCursor.getPosition(), app.window.getSfmlWindowContext());
+    }
 
     while (const auto event = app.window.pollEvent())
     {

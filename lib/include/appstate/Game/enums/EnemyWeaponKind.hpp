@@ -5,6 +5,7 @@ enum class [[nodiscard]] EnemyWeaponKind
     Slash,
     Slash2,
     Headbutt,
-    BounceBall,
+    SelfDestruct,
+    // BounceBall,
     Fireball,
 };

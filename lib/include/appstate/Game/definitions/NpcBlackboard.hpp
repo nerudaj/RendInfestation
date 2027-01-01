@@ -1,5 +1,6 @@
 #pragma once
 
+#include "appstate/Game/definitions/GameScene.hpp"
 #include "appstate/Game/enums/NpcKind.hpp"
 #include "appstate/Game/input/NpcInput.hpp"
 #include <SFML/System/Vector2.hpp>
@@ -8,11 +9,13 @@
 
 struct [[nodiscard]] NpcBlackboard final : public fsm::BlackboardBase
 {
+    GameScene& scene;
     entt::entity ownerEntity = entt::null;
     NpcInput& input;
     NpcKind kind = {};
     entt::entity targetEntity = entt::null;
     std::optional<sf::Vector2f> waypoint = std::nullopt;
+    bool hasBorrowedAttackTicket = false;
 };
 
 #ifndef ANDROID

@@ -2,6 +2,8 @@
 #include "appstate/Game/builders/ActorBuilder.hpp"
 #include "appstate/Game/builders/GameSceneBuilder.hpp"
 #include "appstate/Game/definitions/Constants.hpp"
+#include "appstate/Game/utility/EntityUtility.hpp"
+#include "appstate/Game/utility/SpawnUtility.hpp"
 #include <algorithm>
 #include <limits>
 #include <print>
@@ -12,7 +14,8 @@ void GameRulesEngine::operator()(const event::ActorToMeshCollision& e)
     {
         if (!(inventory->traits & ProjectileTraits::Bouncy))
         {
-            createDamageMarkerForProjectile(e.entity, inventory);
+            EntityUtility::spawnDamageMarkerForProjectile(
+                scene.actors, e.entity, inventory);
             eventQueue.pushEvent<event::ProjectileDestroyed>(e.entity);
         }
     }
@@ -33,7 +36,13 @@ void GameRulesEngine::operator()(const event::ActorBounced& e)
 
     if (!inventory || !(inventory->traits & ProjectileTraits::Bouncy)) return;
 
-    playAttenuated(
+    if (inventory->traits & ProjectileTraits::ChargeOnBounce)
+    {
+        scene.actors.get<PhysicsBody>(e.entity).forward *= 1.1f;
+        inventory->damage *= 2;
+    }
+
+    audio.playAttenuated(
         SoundId::ProjectileBounce,
         scene.actors.get<Collider>(e.entity),
         SoundChannel::Ambient);
@@ -69,18 +78,19 @@ void GameRulesEngine::operator()(const event::ActorFiredWeapon& e)
     {
         const bool shootsBig =
             weapon.defaultProjectileInventory.traits & ProjectileTraits::Big;
-        soundPlayer.playPovSound(
+        audio.playPovSound(
             weapon.soundId,
             shootsBig ? SoundPostProcess::DropPitch : SoundPostProcess::None);
     }
     else
     {
-        playAttenuated(weapon.soundId, shooterCollider);
+        audio.playAttenuated(weapon.soundId, shooterCollider);
     }
 
     const auto unitDirection = dgm::Math::toUnit(lookDirection.get());
     for (auto&& _ : std::views::iota(0, weapon.numShots))
     {
+        std::ignore = _;
         const auto spread = rand() % (weapon.spread * 2) - weapon.spread;
 
         const auto direction =
@@ -106,24 +116,48 @@ void GameRulesEngine::operator()(const event::ActorFiredWeapon& e)
 
 void GameRulesEngine::operator()(const event::ProjectileDestroyed& e)
 {
+    // Primarily for preventing projectiles shattering multiple
+    // times per frame
+    if (perFrameDestroyedProjectileTracker.contains(e.projectileEntity)) return;
+    perFrameDestroyedProjectileTracker.insert(e.projectileEntity);
+
     auto&& inventory =
         scene.actors.get<ProjectileInventory>(e.projectileEntity);
 
     if (inventory.traits & ProjectileTraits::Explosive)
     {
-        playAttenuated(
+        audio.playAttenuated(
             SoundId::Explosion,
             scene.actors.get<Collider>(e.projectileEntity),
             SoundChannel::Ambient);
     }
 
-    if (inventory.traits & ProjectileTraits::SplitOnHit
-        || inventory.traits & ProjectileTraits::ShrapnellingBounce)
+    // Shattering twice is okay given two distinct traits
+    if (inventory.traits & ProjectileTraits::SplitOnHit)
     {
-        ActorBuilder::shatterProjectile(scene.actors, e.projectileEntity);
+        EntityUtility::shatterProjectile(scene.actors, e.projectileEntity);
+    }
+
+    if (inventory.traits & ProjectileTraits::ShrapnellingBounce)
+    {
+        EntityUtility::shatterBounceProjectile(
+            scene.actors, e.projectileEntity);
     }
 
     eventQueue.pushEvent<event::ObjectDestroyed>(e.projectileEntity);
+}
+
+void GameRulesEngine::operator()(const event::DeathAnimationEnded& e)
+{
+    auto&& skin = scene.actors.try_get<Skin>(e.entity);
+    assert(skin);
+    if (skin && skin->skinType == SkinType::Bighead)
+    {
+        // self destruct
+        eventQueue.pushEvent<event::ActorFiredWeapon>(e.entity);
+    }
+
+    eventQueue.pushEvent<event::ObjectDestroyed>(e.entity);
 }
 
 void GameRulesEngine::operator()(const event::DoorOpened& e)
@@ -161,14 +195,26 @@ void GameRulesEngine::operator()(const event::ActorIsFalling& e)
 
 void GameRulesEngine::operator()(const event::ObjectDestroyed& e)
 {
+    /* WHY THE TRACKER?
+     * Since I moved PhysicsEngine to FixedUpdate, it can trigger multiple
+     * times per single frame. If enemy is falling, it will emit one
+     * event::ActorIsFalling per update.
+     *
+     * If the actor dies due to fall damage while there are other
+     * event::ActorIsFalling in flight, the event::ObjectDestroyed gets emitted
+     * multiple times.
+     *
+     * This gate filters out these excess events (amd possibly other excess
+     * events, for example for projectiles).
+     */
+    if (perFrameDestroyedObjectTracker.contains(e.entity)) return;
+    perFrameDestroyedObjectTracker.insert(e.entity);
+
     auto [skin, health] = scene.actors.try_get<Skin, Health>(e.entity);
     if (skin && skin->kind == EntityKind::Npc)
     {
         assert(skin->skinType != SkinType::Turret);
-        if (scene.survivalGameDirector)
-            scene.status.score +=
-                scene.survivalGameDirector->markKilledEnemy(*skin);
-        ++scene.status.enemiesKilled;
+        eventQueue.pushEvent<event::EnemyNpcKilled>(e.entity, skin->skinType);
 
         ActorBuilder::createParticleSystem(
             scene.actors,
@@ -178,7 +224,7 @@ void GameRulesEngine::operator()(const event::ObjectDestroyed& e)
 
         if (health)
         {
-            playAttenuated(
+            audio.playAttenuated(
                 health->deathSound, scene.actors.get<Collider>(e.entity));
         }
     }
@@ -186,26 +232,35 @@ void GameRulesEngine::operator()(const event::ObjectDestroyed& e)
     else if (
         skin && skin->skinType == SkinType::PlayerDefault
         && skin->kind == EntityKind::Player
-        && scene.playerEntityLower != entt::null)
+        && scene.playerEntityLower != entt::null
+        // There might be multiple "PlayerKilled" events in
+        // a single frame, so prevent double-killing of the player
+        && !scene.actors.any_of<StatusEffectInvincibility>(scene.playerEntity))
     {
-        eventQueue.pushEvent<event::PlayerDied>();
+        eventQueue.pushEvent<event::PlayerKilled>();
     }
-}
-
-void GameRulesEngine::operator()(const event::SurvivalSpawnerTimerHit& e)
-{
-    ActorBuilder::createNpc(
-        scene.actors, pickEnemySpawnPosition(), e.typeToSpawn, atlas);
 }
 
 void GameRulesEngine::operator()(const event::ActorDamaged& e)
 {
+    if (scene.actors.any_of<StatusEffectInvincibility>(e.entity)) return;
+
     auto&& health = scene.actors.try_get<Health>(e.entity);
     if (!health) return;
 
     auto&& body = scene.actors.get<PhysicsBody>(e.entity);
 
-    health->value -= e.damageAmount;
+    const float damageMultiplier =
+        scene.actors.any_of<StatusEffectFrozen>(e.entity)
+            ? FROSTBURN_DAMAGE_MULTIPLICATOR
+            : 1.f;
+
+    health->value -= static_cast<int>(e.damageAmount * damageMultiplier);
+
+    for (auto&& type : e.contractedStatusEffects)
+    {
+        EntityUtility::applyStatusEffect(scene.actors, e.entity, type);
+    }
 
     if (e.impactForce.length() == 0.f || body.pinned) return;
 
@@ -234,24 +289,34 @@ void GameRulesEngine::operator()(const event::ActorDamaged& e)
 
 void GameRulesEngine::operator()(const event::WaveEnded&)
 {
-    if (shallGainEmergencyRevive())
-    {
-        scene.emergencyReviveActive = true;
-        postMessage(StringId::GotRevive, "updateLedger"_false);
-    }
-
-    auto&& health = scene.actors.try_get<Health>(scene.playerEntity);
-    if (!health) return;
-
-    *health = Health(std::clamp(health->value + 10, 0, scene.playerMaxHealth));
-
-    assert(scene.survivalGameDirector);
-    scene.status.waveBeaten = scene.survivalGameDirector->getContext().wave;
+    assert(scene.survivalContext);
+    scene.status.waveBeaten = scene.survivalContext->wave;
 }
 
-void GameRulesEngine::operator()(const event::PlayerDied& e)
+void GameRulesEngine::operator()(const event::PlayerKilled&)
 {
-    soundPlayer.playPovSound(SoundId::PlayerDeathScream);
+    if (!scene.playerInventory.emergencyReviveActive)
+    {
+        eventQueue.pushEvent<event::PlayerKilledForGood>();
+        return;
+    }
+
+    // Respawn at location
+    auto&& [collider, health] =
+        scene.actors.get<Collider, Health>(scene.playerEntity);
+    collider.setPosition(SpawnUtility::getIdealPlayerRespawnLocation(scene));
+    health = Health(scene.playerInventory.maxHealth);
+    scene.playerInventory.emergencyReviveActive = false;
+
+    EntityUtility::applyStatusEffect(
+        scene.actors, scene.playerEntity, StatusEffectType::Invincibility);
+
+    eventQueue.pushEvent<event::PlayerRevived>();
+}
+
+void GameRulesEngine::operator()(const event::PlayerKilledForGood&)
+{
+    audio.playPovSound(SoundId::PlayerDeathScream);
     scene.status.finished = true;
     scene.actors.destroy(scene.playerEntityLower);
     scene.playerEntityLower = entt::null;
@@ -261,13 +326,11 @@ void GameRulesEngine::operator()(const event::PlayerDied& e)
 
 void GameRulesEngine::update(const dgm::Time& time)
 {
-    if (scene.survivalGameDirector)
-        scene.survivalGameDirector->update(time.getElapsed(), eventQueue);
+    perFrameDestroyedObjectTracker.clear();
+    perFrameDestroyedProjectileTracker.clear();
 
-    updateEntitiesWithInput(time);
-
-    updateLifetimes(time);
-
+    // NOTE: TimedScript probably should've just been an Interval
+    // with custom destruction logic
     for (auto&& [entity, interval] : scene.actors.view<Interval>().each())
     {
         if (interval.timer > sf::Time::Zero)
@@ -285,256 +348,6 @@ void GameRulesEngine::update(const dgm::Time& time)
             script.callback();
             eventQueue.pushEvent<event::ObjectDestroyed>(entity);
         }
-    }
-
-    updateHealth();
-
-    updateTriggers(time);
-
-    updateMessages(time);
-}
-
-void GameRulesEngine::updateEntitiesWithInput(const dgm::Time& time)
-{
-    scene.actorWithInputCount = 0;
-
-    for (auto&& [entity, controller, body, lookDirection, weaponInventory] :
-         scene.actors
-             .view<EntityInput, PhysicsBody, LookDirection, WeaponInventory>()
-             .each())
-    {
-        ++scene.actorWithInputCount;
-
-        auto&& forwardImpulse = controller->getForward();
-        if (body.ragdoll) forwardImpulse = sf::Vector2f {};
-        body.forward += forwardImpulse * body.maxSpeed;
-
-        if (forwardImpulse.length() == 0.f)
-        {
-            eventQueue.pushEvent<event::ActorStopped>(entity);
-        }
-        else
-        {
-            eventQueue.pushEvent<event::ActorMoved>(entity);
-        }
-
-        const auto direction = controller->getAimDirection();
-        if (direction.length() > 0.f) lookDirection = LookDirection(direction);
-
-        auto&& weapon = getActiveWeapon(weaponInventory);
-        if (controller->isShootPressed()
-            && weapon.timeTillFire <= sf::Time::Zero)
-        {
-            eventQueue.pushEvent<event::ActorStartedAttack>(entity);
-        }
-        else if (controller->isSwapWeaponsPressed())
-        {
-            weaponInventory.swapWeapon();
-        }
-        else if (controller->isInteractPressed() && scene.interactionTrigger)
-        {
-            if (scene.interactionTrigger->type
-                == InteractionTriggerType::Workbench)
-            {
-                eventQueue.pushEvent<event::WorkbenchOpened>();
-            }
-        }
-
-        // Reload all weapons at once
-        for (auto&& w : weaponInventory.weapons)
-        {
-            w.timeTillFire -= time.getElapsed();
-            if (w.timeTillFire < sf::Time::Zero)
-                w.timeTillFire = sf::Time::Zero;
-        }
-    }
-}
-
-void GameRulesEngine::updateTriggers(const dgm::Time& time)
-{
-    scene.interactionTrigger.reset();
-
-    for (auto&& [entity, inventory] :
-         scene.actors.view<DelayedOnLeaveTriggerInventory>().each())
-    {
-        // if (inventory.delay <= sf::Time::Zero) continue;
-        inventory.delay -= time.getElapsed();
-
-        if (inventory.delay <= sf::Time::Zero)
-        {
-            auto& targetSkin = scene.actors.get<Skin>(inventory.targetEntity);
-            if (targetSkin.animation.getStateName()
-                == DOOR_OPEN_ANIMATION_STATE)
-            {
-                targetSkin.animation.setState(
-                    DOOR_CLOSING_ANIMATION_STATE, "looping"_false);
-                eventQueue.pushEvent<event::DoorStartsClosing>(
-                    inventory.targetEntity);
-            }
-        }
-    }
-}
-
-void GameRulesEngine::updateHealth()
-{
-    for (auto&& [entity, health] : scene.actors.view<Health>().each())
-    {
-        if (health.value > 0) continue;
-
-        auto skin = scene.actors.try_get<Skin>(entity);
-        if (skin && skin->kind == EntityKind::Prop)
-        {
-            playAttenuated(
-                health.deathSound, scene.actors.get<Collider>(entity));
-            ActorBuilder::destroyProp(scene.actors, entity);
-        }
-        else
-        {
-            eventQueue.pushEvent<event::ObjectDestroyed>(entity);
-        }
-    }
-}
-
-void GameRulesEngine::evaluateUnlocks(int previousWeaponCount)
-{
-    if (previousWeaponCount == 1 && scene.loadout.weapons.size() == 2
-        && saves.tryUnlockExtraWeapon() == UnlockStatus::Ok)
-    {
-        postMessage(StringId::ExtraWeaponUnlocked);
-    }
-
-    // This is evaluated before SurvivalSpawnerContext updates wave number
-    const bool hasBeatenWave4 =
-        scene.survivalGameDirector
-        && scene.survivalGameDirector->getContext().wave == 4;
-    if (hasBeatenWave4 && saves.tryUnlockWave4Start() == UnlockStatus::Ok)
-    {
-        postMessage(StringId::Wave4SkipUnlocked);
-    }
-
-    const bool allLoadoutSlotsUsed = std::ranges::any_of(
-        scene.loadout.weapons,
-        [](const WeaponConfig& weapon)
-        {
-            // true if all slots are used
-            return std::find(
-                       weapon.modules.begin(),
-                       weapon.modules.end(),
-                       WeaponModule::None)
-                   == weapon.modules.end();
-        });
-
-    if (allLoadoutSlotsUsed
-        && saves.tryUnlockWeaponCombo(WeaponCombo::Random) == UnlockStatus::Ok)
-    {
-        postMessage(StringId::NewWeaponComboUnlocked);
-    }
-
-    auto&& hasCombo = [this](const std::array<WeaponModule, 3u>& combo)
-    {
-        const auto comboSet = combo | std::ranges::to<std::set>();
-
-        return std::any_of(
-            scene.loadout.weapons.begin(),
-            scene.loadout.weapons.end(),
-            [&comboSet](const WeaponConfig& config)
-            {
-                return std::all_of(
-                    config.modules.begin(),
-                    config.modules.end(),
-                    [&comboSet](const WeaponModule& module)
-                    { return comboSet.contains(module); });
-            });
-    };
-
-    using enum WeaponModule;
-    if (hasCombo({ Push, BigBullet, PassthruAmmo })
-        && saves.tryUnlockWeaponCombo(WeaponCombo::Sweeper) == UnlockStatus::Ok)
-    {
-        postMessage(StringId::NewWeaponComboUnlocked);
-    }
-
-    if (hasCombo({ Spikes, ExplosiveAmmo, SpreadBarrel_x2 })
-        && saves.tryUnlockWeaponCombo(WeaponCombo::Landmine)
-               == UnlockStatus::Ok)
-    {
-        postMessage(StringId::NewWeaponComboUnlocked);
-    }
-
-    if (hasCombo({ Spikes, Splitter, SpreadBarrel_x4 })
-        && saves.tryUnlockWeaponCombo(WeaponCombo::Fragshot)
-               == UnlockStatus::Ok)
-    {
-        postMessage(StringId::NewWeaponComboUnlocked);
-    }
-
-    if (hasCombo({ CadenceBarrel, Ricochet, SpreadBarrel_x2 })
-        && saves.tryUnlockWeaponCombo(WeaponCombo::Painless)
-               == UnlockStatus::Ok)
-    {
-        postMessage(StringId::NewWeaponComboUnlocked);
-    }
-
-    if (hasCombo({ Spikes, ExplosiveAmmo, PassthruAmmo })
-        && saves.tryUnlockWeaponCombo(WeaponCombo::WorstEver)
-               == UnlockStatus::Ok)
-    {
-        postMessage(StringId::NewWeaponComboUnlocked);
-    }
-
-    if (hasCombo({ Turret, CadenceBarrel, Push })
-        && saves.tryUnlockWeaponCombo(WeaponCombo::Tower) == UnlockStatus::Ok)
-    {
-        postMessage(StringId::NewWeaponComboUnlocked);
-    }
-
-    if (scene.emergencyReviveActive
-        && saves.tryUnlockRevive() == UnlockStatus::Ok)
-    {
-        postMessage(StringId::StartingEmergencyReviveUnlocked);
-    }
-}
-
-void GameRulesEngine::updateLifetimes(const dgm::Time& time)
-{
-    for (auto&& [entity, lifetime] : scene.actors.view<Lifetime>().each())
-    {
-        lifetime.get() -= time.getElapsed();
-        if (lifetime.get() > sf::Time::Zero) continue;
-
-        auto inventory = scene.actors.try_get<ProjectileInventory>(entity);
-        if (inventory && inventory->traits & ProjectileTraits::Turret)
-        {
-            ActorBuilder::createTurret(
-                scene.actors,
-                scene.actors.get<Collider>(entity).getPosition(),
-                atlas,
-                *inventory);
-            eventQueue.pushEvent<event::ObjectDestroyed>(entity);
-        }
-        else if (inventory)
-        {
-            createDamageMarkerForProjectile(entity, inventory);
-            eventQueue.pushEvent<event::ProjectileDestroyed>(entity);
-        }
-        else
-        {
-            eventQueue.pushEvent<event::ObjectDestroyed>(entity);
-        }
-    }
-}
-
-void GameRulesEngine::updateMessages(const dgm::Time& time)
-{
-    if (scene.hudMessage.displayTime > sf::Time::Zero)
-        scene.hudMessage.displayTime -= time.getElapsed();
-    else if (
-        scene.hudMessage.displayTime <= sf::Time::Zero
-        && !scene.hudMessage.queuedMessages.empty())
-    {
-        const auto messageId = scene.hudMessage.queuedMessages.front();
-        scene.hudMessage.queuedMessages.pop();
-        postMessage(messageId);
     }
 }
 
@@ -555,40 +368,12 @@ void GameRulesEngine::handleProjectileToActorCollision(
         && inventory->traits & ProjectileTraits::Shrapnels;
     if (isPasshtruLandmine) return;
 
-    createDamageMarkerForProjectile(projectile, inventory);
+    EntityUtility::spawnDamageMarkerForProjectile(
+        scene.actors, projectile, inventory);
 
     if (inventory->traits & ProjectileTraits::Passthru) return;
 
     eventQueue.pushEvent<event::ProjectileDestroyed>(projectile);
-}
-
-void GameRulesEngine::createDamageMarkerForProjectile(
-    entt::entity projectile, ProjectileInventory* inventory)
-{
-    auto interval = scene.actors.try_get<Interval>(projectile);
-    if (interval && interval->timer > sf::Time::Zero) return;
-
-    const auto& skin = scene.actors.get<Skin>(projectile);
-    const auto& collider = scene.actors.get<Collider>(projectile);
-    const float scaleFactor =
-        (inventory->traits & ProjectileTraits::Big ? 2.f : 1.f) * skin.scale;
-
-    const float markerRadius =
-        inventory->traits & ProjectileTraits::Explosive ? BASE_EXPLOSION_RADIUS
-        : skin.skinType == SkinType::Fireball ? BASE_FIREBALL_BLAST_RADIUS
-                                              : collider.getRadius();
-
-    ActorBuilder::createDamageMarker(
-        scene.actors,
-        dgm::Math::toUnit(scene.actors.get<PhysicsBody>(projectile).forward),
-        collider.getPosition(),
-        markerRadius * scaleFactor,
-        *inventory);
-
-    if (interval)
-    {
-        interval->timer = interval->delay;
-    }
 }
 
 void GameRulesEngine::handleDamageMarkerToActorCollision(
@@ -597,11 +382,33 @@ void GameRulesEngine::handleDamageMarkerToActorCollision(
     auto inventory = scene.actors.try_get<DamageMarkerInventory>(marker);
     if (!inventory) return;
 
+    auto&& markerPosition = scene.actors.get<Collider>(marker).getPosition();
+    auto&& actorPosition = scene.actors.get<Collider>(actor).getPosition();
+
     auto [skin, health] = scene.actors.try_get<Skin, Health>(actor);
     if (!skin || !health || skin->kind == inventory->originator) return;
 
+    auto&& contractedStatusEffect = std::vector<StatusEffectType>();
+    for (auto&& [type, chance] : inventory->statusEffectChances)
+    {
+        const auto roll = rand() % 100;
+        if (roll / 100.f <= chance) contractedStatusEffect.push_back(type);
+    }
+
     eventQueue.pushEvent<event::ActorDamaged>(
-        actor, inventory->damage, inventory->impactForceImpulse);
+        actor,
+        inventory->damage,
+        inventory->impactForceDirectionOverride.value_or(
+            dgm::Math::toUnit(actorPosition - markerPosition))
+            * inventory->impactForce,
+        inventory->statusEffectChances
+            | uni::views::filter(
+                [](const std::pair<StatusEffectType, float>& kv)
+                {
+                    const auto roll = rand() % 100;
+                    return roll / 100.f <= kv.second;
+                })
+            | uni::views::keys | uni::ranges::to<std::vector>());
 }
 
 void GameRulesEngine::handleTriggerToActorCollision(
@@ -609,7 +416,7 @@ void GameRulesEngine::handleTriggerToActorCollision(
 {
     // Nobody except for the player can interact with stuff
     auto skin = scene.actors.try_get<Skin>(actorIdx);
-    if (!skin || skin->kind != EntityKind::Player) return;
+    if (!skin || skin->skinType != SkinType::PlayerDefault) return;
 
     if (auto&& inventory =
             scene.actors.try_get<DelayedOnLeaveTriggerInventory>(triggerIdx))
@@ -629,57 +436,4 @@ void GameRulesEngine::handleTriggerToActorCollision(
     {
         scene.interactionTrigger = *inventory2;
     }
-}
-
-void GameRulesEngine::postMessage(StringId messageId, bool updateLedger)
-{
-    if (updateLedger) scene.status.ledger.insert(messageId);
-
-    // Still displaying previous message
-    if (scene.hudMessage.displayTime > sf::Time::Zero)
-    {
-        scene.hudMessage.queuedMessages.push(messageId);
-    }
-    else
-    {
-        scene.hudMessage.text = strings.getString(messageId);
-        scene.hudMessage.displayTime = sf::seconds(3.f);
-    }
-}
-
-sf::Vector2f GameRulesEngine::pickEnemySpawnPosition() const
-{
-    const auto playerPos =
-        scene.actors.get<Collider>(scene.playerEntity).getPosition();
-
-    auto filtered =
-        scene.enemySpawns
-        | std::views::filter(
-            [&playerPos](const auto& spawn)
-            { return (spawn - playerPos).length() > MIN_ENEMY_SPAWN_DISTANCE; })
-        | uni::ranges::to<std::vector>();
-
-    if (filtered.empty()) return scene.enemySpawns.front();
-
-    return filtered[rand() % filtered.size()];
-}
-
-void GameRulesEngine::playAttenuated(
-    SoundId::IdType soundId, const Collider& collider, SoundChannel channel)
-{
-    soundPlayer.playAttenuatedSound(
-        channel,
-        soundId,
-        (collider.getPosition()
-         - scene.actors.get<Collider>(scene.playerEntity).getPosition())
-            .length());
-}
-
-bool GameRulesEngine::shallGainEmergencyRevive() const noexcept
-{
-    if (!scene.survivalGameDirector) return false;
-
-    const auto wave = scene.survivalGameDirector->getContext().wave;
-
-    return wave != 0 && wave % 5 == 0 && !scene.emergencyReviveActive;
 }

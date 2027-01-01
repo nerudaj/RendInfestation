@@ -61,7 +61,8 @@ const std::map<SkinType, EnemyConfig> ENEMY_CONFIGS = {
                              static_cast<int>(BASE_MELEE_DAMAGE * 2.f),
                              EnemyWeaponKind::Headbutt),
                          WeaponBuilder::createEnemyWeapon(
-                             BASE_RANGED_DAMAGE, EnemyWeaponKind::BounceBall) },
+                             BASE_RANGED_DAMAGE * 5.f,
+                             EnemyWeaponKind::SelfDestruct) },
             .npcKind = NpcKind::Bighead,
         },
     },

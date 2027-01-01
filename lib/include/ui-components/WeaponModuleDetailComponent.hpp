@@ -3,6 +3,7 @@
 #include "appstate/Game/enums/WeaponModule.hpp"
 #include "misc/DependencyContainer.hpp"
 #include <functional>
+#include <optional>
 
 class [[nodiscard]] WeaponModuleDetailComponent final
 {
@@ -16,7 +17,9 @@ public:
     }
 
 public:
-    tgui::Container::Ptr buildLayout();
+    tgui::Container::Ptr buildLayout(
+        std::optional<std::function<tgui::Container::Ptr()>> buildFooterLayout =
+            std::nullopt);
 
     void refreshDetail(const WeaponModule module);
 

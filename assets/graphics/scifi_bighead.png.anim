@@ -11,17 +11,17 @@
     },
     "states": [
         {
-            "name": "walk",
+            "name": "death",
             "bounds": {
                 "left": 2,
                 "top": 2,
-                "width": 134,
+                "width": 168,
                 "height": 32
             },
-            "nframes": 4
+            "nframes": 5
         },
         {
-            "name": "walk-back",
+            "name": "walk",
             "bounds": {
                 "left": 2,
                 "top": 36,
@@ -31,10 +31,40 @@
             "nframes": 4
         },
         {
-            "name": "attack",
+            "name": "idle",
+            "bounds": {
+                "left": 138,
+                "top": 36,
+                "width": 32,
+                "height": 32
+            },
+            "nframes": 1
+        },
+        {
+            "name": "walk-back",
             "bounds": {
                 "left": 2,
                 "top": 70,
+                "width": 134,
+                "height": 32
+            },
+            "nframes": 4
+        },
+        {
+            "name": "idle-hurt",
+            "bounds": {
+                "left": 138,
+                "top": 70,
+                "width": 32,
+                "height": 32
+            },
+            "nframes": 1
+        },
+        {
+            "name": "attack",
+            "bounds": {
+                "left": 2,
+                "top": 104,
                 "width": 66,
                 "height": 32
             },
@@ -44,17 +74,27 @@
             "name": "attack-windup",
             "bounds": {
                 "left": 70,
-                "top": 70,
+                "top": 104,
                 "width": 66,
                 "height": 32
             },
             "nframes": 2
         },
         {
+            "name": "attack-recovery",
+            "bounds": {
+                "left": 138,
+                "top": 104,
+                "width": 32,
+                "height": 32
+            },
+            "nframes": 1
+        },
+        {
             "name": "attack-punch-back",
             "bounds": {
                 "left": 2,
-                "top": 104,
+                "top": 138,
                 "width": 66,
                 "height": 32
             },
@@ -64,46 +104,16 @@
             "name": "attack-windup-back",
             "bounds": {
                 "left": 70,
-                "top": 104,
+                "top": 138,
                 "width": 66,
                 "height": 32
             },
             "nframes": 2
         },
         {
-            "name": "idle",
-            "bounds": {
-                "left": 2,
-                "top": 138,
-                "width": 32,
-                "height": 32
-            },
-            "nframes": 1
-        },
-        {
-            "name": "idle-hurt",
-            "bounds": {
-                "left": 36,
-                "top": 138,
-                "width": 32,
-                "height": 32
-            },
-            "nframes": 1
-        },
-        {
-            "name": "attack-recovery",
-            "bounds": {
-                "left": 70,
-                "top": 138,
-                "width": 32,
-                "height": 32
-            },
-            "nframes": 1
-        },
-        {
             "name": "idle-back",
             "bounds": {
-                "left": 104,
+                "left": 138,
                 "top": 138,
                 "width": 32,
                 "height": 32

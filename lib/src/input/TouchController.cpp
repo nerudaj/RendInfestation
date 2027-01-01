@@ -11,26 +11,32 @@ void TouchInput::reset()
                               touchArea.getRadius(),
                           };
     else
+    {
         touchPosition = touchArea.getPosition();
+        touchOrigin = touchPosition;
+    }
 }
 
-std::array<TouchInput, 5u>
-TouchModel::computeLayout(const sf::Vector2u& windowSize, const Sizer& sizer)
+std::array<TouchInput, 5u> TouchModel::computeLayout(
+    const sf::Vector2u& windowSize,
+    const float joystickOffset,
+    const Sizer& sizer)
 {
     const float buttonRadius = sizer.getBaseContainerHeight() / 2.f;
     const float joystickRadius = windowSize.x * 0.1f;
     const auto windowsSizeF = sf::Vector2f(windowSize);
 
     const auto rightJoystickOrigin =
-        sf::Vector2f { windowSize.x - joystickRadius,
-                       windowSize.y - joystickRadius };
+        sf::Vector2f { windowSize.x - joystickRadius * joystickOffset,
+                       windowSize.y - joystickRadius * joystickOffset };
     const auto actionButtonBaseDir =
         sf::Vector2f { 0.f, -joystickRadius - buttonRadius };
 
     return std::array {
         TouchInput(
             TouchObjectKind::Joystick,
-            { joystickRadius, windowSize.y - joystickRadius },
+            { joystickRadius * joystickOffset,
+              windowSize.y - joystickRadius * joystickOffset },
             joystickRadius),
         TouchInput(
             TouchObjectKind::Joystick, rightJoystickOrigin, joystickRadius),
@@ -52,7 +58,7 @@ TouchModel::computeLayout(const sf::Vector2u& windowSize, const Sizer& sizer)
 }
 
 TouchModel::TouchModel(const sf::Vector2u& windowSize, const Sizer& sizer)
-    : sizer(sizer), objects(computeLayout(windowSize, sizer))
+    : sizer(sizer), objects(computeLayout(windowSize, 1.f, sizer))
 {
 }
 
@@ -68,12 +74,12 @@ void TouchController::processEvent(const std::optional<sf::Event>& e)
 
 [[nodiscard]] sf::Vector2f TouchController::getForward() const
 {
-    return model.leftJoystick.readJoystick();
+    return model.leftJoystick.readJoystick(isRelativeJoystickModeEnabled);
 }
 
 sf::Vector2f TouchController::getAimDirection() const
 {
-    return model.rightJoystick.readJoystick();
+    return model.rightJoystick.readJoystick(isRelativeJoystickModeEnabled);
 }
 
 [[nodiscard]] bool TouchController::isBackPressed() const
@@ -103,6 +109,7 @@ void TouchController::processEvent(const sf::Event::TouchBegan& e)
     {
         if (dgm::Collision::basic(object.touchArea, e.position))
         {
+            object.touchOrigin = sf::Vector2f(e.position);
             object.touchPosition = sf::Vector2f(e.position);
             model.fingerToTouchObject[e.finger] = idx;
         }

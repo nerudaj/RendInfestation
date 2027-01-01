@@ -3,7 +3,7 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "demo-01.tmx",
+    "activeFile": "survival-02.tmx",
     "expandedProjectPaths": [
         "."
     ],
@@ -16,6 +16,17 @@
             "scaleInDock": 1,
             "scaleInEditor": 1
         },
+        "botanical-garden.tmx": {
+            "expandedObjectLayers": [
+                2
+            ],
+            "scale": 5.5,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 127,
+                "y": 206.1818181818182
+            }
+        },
         "demo-01.tmx": {
             "expandedObjectLayers": [
                 2
@@ -23,8 +34,38 @@
             "scale": 0.33,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": 510.60606060606074,
-                "y": 442.4242424242424
+                "x": 960.6060606060605,
+                "y": 640.909090909091
+            }
+        },
+        "laboratory.tmx": {
+            "expandedObjectLayers": [
+                2
+            ],
+            "scale": 1,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 279.5,
+                "y": 271
+            }
+        },
+        "landing-bay-small.tmx": {
+            "expandedObjectLayers": [
+                2
+            ],
+            "scale": 1,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 250.5,
+                "y": 255
+            }
+        },
+        "landing-bay.tmx": {
+            "scale": 0.8827083333333333,
+            "selectedLayer": 1,
+            "viewCenter": {
+                "x": 479.77342459287235,
+                "y": 479.20698607505307
             }
         },
         "ordering_test.tmx": {
@@ -39,22 +80,22 @@
             "expandedObjectLayers": [
                 2
             ],
-            "scale": 1,
+            "scale": 0.33,
             "selectedLayer": 2,
             "viewCenter": {
-                "x": 960.5,
-                "y": 960
+                "x": 1071.2121212121212,
+                "y": 959.0909090909092
             }
         },
         "survival-02.tmx": {
             "expandedObjectLayers": [
                 3
             ],
-            "scale": 0.75,
-            "selectedLayer": 1,
+            "scale": 1,
+            "selectedLayer": 0,
             "viewCenter": {
-                "x": 327.33333333333326,
-                "y": 401.33333333333337
+                "x": 356.5,
+                "y": 292
             }
         },
         "survival-03-tmx.tmx": {
@@ -66,11 +107,11 @@
             }
         },
         "survival-03.tmx": {
-            "scale": 2,
+            "scale": 0.75,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 262.75,
-                "y": 1005
+                "x": 639.3333333333334,
+                "y": 479.3333333333333
             }
         },
         "survival-04.tmx": {
@@ -80,33 +121,41 @@
             "scale": 2,
             "selectedLayer": 2,
             "viewCenter": {
-                "x": 192.25,
-                "y": 192
+                "x": 191.75,
+                "y": 191.75
             }
         }
     },
     "last.exportedFilePath": "C:/Users/doomi/Documents/GitHub/RendInfestation/assets/levels",
     "last.imagePath": "C:/Users/doomi/Documents/GitHub/RendInfestation/assets/graphics",
-    "map.height": 60,
+    "map.height": 22,
     "map.lastUsedExportFilter": "Všechny soubory (*)",
     "map.lastUsedFormat": "tmx",
-    "map.width": 60,
+    "map.width": 22,
     "openFiles": [
         "Core Tiles.tsx",
         "demo-01.tmx",
         "Props.tsx",
         "survival-01.tmx",
         "survival-02.tmx",
-        "survival-04.tmx"
+        "landing-bay-small.tmx",
+        "botanical-garden.tmx",
+        "laboratory.tmx"
     ],
     "project": "infestation.tiled-project",
+    "property.type": "string",
     "recentFiles": [
         "Core Tiles.tsx",
-        "survival-04.tmx",
-        "survival-02.tmx",
-        "survival-01.tmx",
+        "demo-01.tmx",
         "Props.tsx",
-        "demo-01.tmx"
+        "survival-01.tmx",
+        "laboratory.tmx",
+        "botanical-garden.tmx",
+        "landing-bay-small.tmx",
+        "survival-02.tmx",
+        "landing-bay.tmx",
+        "survival-03.tmx",
+        "survival-04.tmx"
     ],
     "tileset.lastUsedFormat": "tsx",
     "tileset.margin": 2,

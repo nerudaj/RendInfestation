@@ -17,8 +17,8 @@ struct [[nodiscard]] AppSettings final
 struct [[nodiscard]] AppSettingsStorageModel final
 {
     AudioSettingsStorageModel audio;
-    VideoSettings video;
-    InputSettings input;
+    VideoSettingsStorageModel video;
+    InputSettingsStorageModel input;
     BindingsSettings bindings;
 
     AppSettingsStorageModel() = default;
@@ -26,8 +26,21 @@ struct [[nodiscard]] AppSettingsStorageModel final
     explicit AppSettingsStorageModel(const AppSettings& settings) noexcept
         : audio({ .soundVolume = settings.audio.soundVolume,
                   .musicVolume = settings.audio.musicVolume })
-        , video(settings.video)
-        , input(settings.input)
+        , video({
+              .resolution = settings.video.resolution,
+              .fullscreen = settings.video.fullscreen,
+              .uiScale = settings.video.uiScale,
+              .renderColliders = settings.video.renderColliders,
+              .fpsLimit = settings.video.fpsLimit,
+          })
+        , input({
+              .cursorSpeed = settings.input.cursorSpeed,
+              .gamepadDeadzone = settings.input.gamepadDeadzone,
+              .cameraFollowsCrosshair = settings.input.cameraFollowsCrosshair,
+              .showTouchControls = settings.input.showTouchControls,
+              .touchJoystickOffset = settings.input.touchJoystickOffset,
+              .relativeTouchJoystick = settings.input.relativeTouchJoystick,
+          })
         , bindings(settings.bindings)
     {
     }

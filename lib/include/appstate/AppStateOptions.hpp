@@ -9,7 +9,12 @@
 class [[nodiscard]] AppStateOptions final : public dgm::AppState
 {
 public:
-    AppStateOptions(dgm::App& app, DependencyContainer& dic) noexcept;
+    AppStateOptions(
+        dgm::App& app,
+        DependencyContainer& dic,
+        const bool invokedFromGame) noexcept;
+
+    ~AppStateOptions() { dic.saveSettings(); }
 
 public:
     void input() override;
@@ -23,13 +28,13 @@ private:
     // resolution change
     void refresh();
 
-    void onVideoTabSelected(tgui::Container::Ptr content);
-
-    void onAudioTabSelected(tgui::Container::Ptr content);
+    void onAudioVideoTabSelected(tgui::Container::Ptr content);
 
     void onInputTabSelected(tgui::Container::Ptr content);
 
     void onBindingsTabSelected(tgui::Container::Ptr content);
+
+    void updateScrollbarWidth();
 
     void onBack();
 
@@ -69,4 +74,7 @@ private:
 
 private:
     DependencyContainer& dic;
+    const bool invokedFromGame;
+    const std::array<int, 4u> FPS_CAP_VALUES = std::array { 30, 60, 120, 0 };
+    size_t selectedResolutionIdx = 0;
 };

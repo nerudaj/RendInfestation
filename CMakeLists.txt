@@ -1,20 +1,21 @@
-cmake_minimum_required ( VERSION 3.26 )
+cmake_minimum_required ( VERSION 4.4 )
 
 include ( "cmake/vars.cmake" )
 include ( "cmake/cpp-init.cmake" )
 
-bootstrap_cpm()
 get_version_from_git (
     PROJECT_VERSION_VARIABLE GIT_PROJECT_VERSION
     FULL_VERSION_VARIABLE FULL_PROJECT_VERSION
 )
 
+project ( ${THE_PROJECT_NAME} VERSION ${GIT_PROJECT_VERSION} )
+
+include ( "cmake/CPM_0.43.2.cmake" )
+
 option ( BUILD_ANDROID "Build for Android platform" OFF )
 option ( ENABLE_LINTER "Enable clang-tidy" OFF )
 option ( BUILD_TESTS "Build unit testing target" ON )
 option ( USE_NSIS "Use NSIS for packaging" OFF )
-
-project ( ${THE_PROJECT_NAME} VERSION ${GIT_PROJECT_VERSION} )
 
 set ( OUTPUT_FILE_NAME "${THE_PROJECT_NAME}-v${CMAKE_PROJECT_VERSION}" )
 
@@ -108,22 +109,24 @@ endif ()
 if ( ${USE_NSIS} )
     include ( InstallRequiredSystemLibraries )
     set ( CPACK_GENERATOR "NSIS" )
-    cmake_path ( CONVERT "C:/Games" TO_NATIVE_PATH_LIST CPACK_NSIS_INSTALL_ROOT )
+    #cmake_path ( CONVERT "C:/Games" TO_NATIVE_PATH_LIST CPACK_NSIS_INSTALL_ROOT )
+    set ( CPACK_NSIS_INSTALL_ROOT "C:\\\\Games" )
     set ( CPACK_NSIS_MODIFY_PATH "OFF")
     set ( CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL "ON" )
     set ( CPACK_NSIS_MUI_ICON "${CMAKE_SOURCE_DIR}/assets-private/appicon.ico" )
     set ( CPACK_NSIS_URL_INFO_ABOUT "${INSTALLER_ABOUT_URL}" )
     set ( CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/assets-private/nsis-license.txt" )
 
-    set ( CPACK_NSIS_DISPLAY_NAME "${THE_PROJECT_NAME}" )
-    set ( CPACK_NSIS_PACKAGE_NAME "${THE_PROJECT_NAME}" )
+    set ( CPACK_NSIS_DISPLAY_NAME "Rend: Infestation" )
+    set ( CPACK_NSIS_PACKAGE_NAME "Rend: Infestation" )
     set ( CPACK_PACKAGE_INSTALL_DIRECTORY "${THE_PROJECT_NAME}" )
     set ( CPACK_PACKAGE_INSTALL_REGISTRY_KEY "${THE_PROJECT_NAME}" )
+    set ( CPACK_NSIS_IGNORE_COMPONENTS_PAGE TRUE ) # requires CMake 4.4
     
     # Create desktop shortcut pointing to correct location
-    list ( APPEND CPACK_NSIS_EXTRA_INSTALL_COMMANDS "  SetOutPath '$INSTDIR\\bin'" )
-    list ( APPEND CPACK_NSIS_EXTRA_INSTALL_COMMANDS "  CreateShortcut '$DESKTOP\\${THE_PROJECT_NAME}.lnk' '$INSTDIR\\bin\\${THE_PROJECT_NAME}.exe'" )
-    list ( APPEND CPACK_NSIS_EXTRA_INSTALL_COMMANDS "  CreateShortcut '$SMPROGRAMS\\$STARTMENU_FOLDER\\${THE_PROJECT_NAME}.lnk' '$INSTDIR\\bin\\${THE_PROJECT_NAME}.exe'" )
+    list ( APPEND CPACK_NSIS_EXTRA_INSTALL_COMMANDS "  SetOutPath '$INSTDIR\\\\bin'" )
+    list ( APPEND CPACK_NSIS_EXTRA_INSTALL_COMMANDS "  CreateShortcut '$DESKTOP\\\\${THE_PROJECT_NAME}.lnk' '$INSTDIR\\\\bin\\\\${THE_PROJECT_NAME}.exe'" )
+    list ( APPEND CPACK_NSIS_EXTRA_INSTALL_COMMANDS "  CreateShortcut '$SMPROGRAMS\\\\$STARTMENU_FOLDER\\\\${THE_PROJECT_NAME}.lnk' '$INSTDIR\\\\bin\\\\${THE_PROJECT_NAME}.exe'" )
     string (REPLACE ";" "\n" CPACK_NSIS_EXTRA_INSTALL_COMMANDS "${CPACK_NSIS_EXTRA_INSTALL_COMMANDS}")
 else ()
     set ( CPACK_GENERATOR "ZIP" )

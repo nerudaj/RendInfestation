@@ -1,6 +1,14 @@
 #include "appstate/AppStateWeaponModuleSelection.hpp"
 #include "appstate/CommonHandler.hpp"
+#include "appstate/Game/utility/QueryUtility.hpp"
 #include "gui/GuiBuilderHelper.hpp"
+
+namespace Ids
+{
+    constexpr const char* Modal = "Modal";
+    constexpr const char* ModalBgr = "ModalBackground";
+    constexpr const char* ApplyBtn = "ApplyButton";
+}; // namespace Ids
 
 AppStateWeaponModuleSelection::AppStateWeaponModuleSelection(
     dgm::App& app,
@@ -20,17 +28,17 @@ AppStateWeaponModuleSelection::AppStateWeaponModuleSelection(
     , moduleDetailComponent(
           dic,
           [&](const WeaponModule module)
-          { return getWeaponModuleTexture(module); })
+          { return QueryUtility::getWeaponModuleTexture(module, dic); })
 {
     buildLayout();
 }
 
 AppStateWeaponModuleSelection::~AppStateWeaponModuleSelection()
 {
-    auto&& modal = dic.gui.get<tgui::ChildWindow>("Modal");
+    auto&& modal = dic.gui.get<tgui::ChildWindow>(Ids::Modal);
     modal->close();
     dic.gui.remove(modal);
-    dic.gui.remove(dic.gui.get<tgui::Panel>("ModalBackground"));
+    dic.gui.remove(dic.gui.get<tgui::Panel>(Ids::ModalBgr));
 }
 
 void AppStateWeaponModuleSelection::input()
@@ -47,98 +55,58 @@ void AppStateWeaponModuleSelection::draw()
     dic.virtualCursor.draw();
 }
 
-tgui::ChildWindow::Ptr AppStateWeaponModuleSelection::createModuleSelectModal(
-    StringId titleStringId, tgui::Layout2d size) const
-{
-    auto&& modal = tgui::ChildWindow::create(
-        dic.strings.getString(titleStringId),
-        tgui::ChildWindow::TitleButton::None);
-    modal->setSize(size);
-    modal->setTitleTextSize(dic.sizer.getBaseFontSize());
-    TguiHelper::centerInParent(modal);
-    modal->getRenderer()->setTitleBarColor(COLOR_MID_BLUE);
-    modal->getRenderer()->setTitleBarHeight(
-        static_cast<float>(dic.sizer.getBaseContainerHeight()));
-    modal->getRenderer()->setTextSize(dic.sizer.getBaseFontSize());
-    return modal;
-}
-
 void AppStateWeaponModuleSelection::buildLayout()
 {
-    auto&& modal =
-        createModuleSelectModal(StringId::SelectModule, { "80%", "80%" });
-    modal->add(buildModuleSelectionLayout());
+    const auto&& options = ModalBuilderOptions {
+        .modalSize = { "80%", "80%" },
+        .titleBarColor = COLOR_MID_BLUE,
+        .bodyScrollable = false,
+        .bodyPadding = {},
+        .bodyPanelClass = "UntexturedWidget",
+        .navbarPanelClass = "BottomCutoutPanel",
+    };
+
+    auto&& builder = dic.guiBuilderFactory.createModalBuilder();
+    auto&& modal = builder.openModal(StringId::SelectModule, options)
+                       .withContent(buildModuleSelectionLayout())
+                       .withBottomButton(StringId::Back, [&] { onCancel(); })
+                       .withBottomButton(
+                           StringId::RemoveMod,
+                           [&] { onRemoveMod(); },
+                           WidgetOptions {
+                               .enabled = selectedModule != WeaponModule::None,
+                           })
+                       .withBottomButton(
+                           StringId::Install,
+                           [&] { onApply(); },
+                           WidgetOptions {
+                               .id = Ids::ApplyBtn,
+                           },
+                           /*buttonWidthFactor*/ 5.f)
+                       .build();
 
     auto&& background = GuiBuilderHelper::createSemitransparentBlackPanel();
-    dic.gui.add(background, "ModalBackground");
+    dic.gui.add(background, Ids::ModalBgr);
     background->onClick([] {});
-    dic.gui.add(modal, "Modal");
+    dic.gui.add(modal, Ids::Modal);
 }
 
 tgui::Container::Ptr AppStateWeaponModuleSelection::buildModuleSelectionLayout()
 {
-    auto&& container = tgui::Group::create();
+    auto&& hbox = tgui::HorizontalLayout::create();
 
-    auto&& hbox = tgui::HorizontalLayout::create(
-        { "100%", "100% - ModuleSelectionBottomNavbar.height" });
-    container->add(hbox);
-
-    auto&& bottomNavbar = WidgetBuilder::createContainer<tgui::Panel>(
-        { "100%", dic.sizer.getBaseContainerHeight() * 1.5 },
+    auto&& scrollList = WidgetBuilder::createContainer<tgui::ScrollablePanel>(
+        dic.sizer,
         {
-            .className = "BottomCutoutPanel",
+            .className = "AllCornersPanelScrollable",
         });
-    TguiHelper::alignInParent(
-        bottomNavbar,
-        tgui::HorizontalAlignment::Left,
-        tgui::VerticalAlignment::Bottom);
-    container->add(bottomNavbar, "ModuleSelectionBottomNavbar");
-
-    auto&& createSubmitButton =
-        [&](StringId stringId,
-            std::function<void(void)>&& callback,
-            const std::optional<std::string> id = std::nullopt,
-            bool enabled = true)
-    {
-        auto&& wrapper = tgui::Group::create(
-            { dic.sizer.getBaseContainerHeight() * 4, "90%" });
-        wrapper->add(WidgetBuilder::createRowButton(
-            dic.strings.getString(stringId),
-            std::forward<decltype(callback)>(callback),
-            dic.sizer,
-            dic.soundPlayer,
-            {
-                .id = id,
-                .enabled = enabled,
-            }));
-        return wrapper;
-    };
-
-    auto&& buttonList = tgui::GrowHorizontalLayout::create();
-    buttonList->add(createSubmitButton(StringId::Back, [&] { onCancel(); }));
-    buttonList->add(createSubmitButton(
-        StringId::RemoveMod,
-        [&] { onRemoveMod(); },
-        std::nullopt,
-        selectedModule != WeaponModule::None));
-    buttonList->add(createSubmitButton(
-        StringId::Install, [&] { onApply(); }, "ApplyButton"));
-    TguiHelper::alignInParent(
-        buttonList,
-        tgui::HorizontalAlignment::Right,
-        tgui::VerticalAlignment::Center);
-    bottomNavbar->add(buttonList);
-
-    auto&& scrollList = WidgetBuilder::createContainer<tgui::ScrollablePanel>({
-        .className = "AllCornersPanelScrollable",
-    });
     scrollList->getRenderer()->setPadding({ 20.f, 20.f });
     hbox->add(scrollList);
 
     auto&& moduleList = tgui::GrowVerticalLayout::create();
     scrollList->add(moduleList);
 
-    for (auto&& module : scene.unlockedModules)
+    for (auto&& module : scene.playerInventory.unlockedModules)
     {
         if (module == WeaponModule::None) continue;
         moduleList->add(
@@ -147,7 +115,7 @@ tgui::Container::Ptr AppStateWeaponModuleSelection::buildModuleSelectionLayout()
 
     hbox->add(moduleDetailComponent.buildLayout());
 
-    return container;
+    return hbox;
 }
 
 tgui::Container::Ptr AppStateWeaponModuleSelection::buildModuleListEntryLayout(
@@ -155,11 +123,12 @@ tgui::Container::Ptr AppStateWeaponModuleSelection::buildModuleListEntryLayout(
 {
     auto&& row = WidgetBuilder::createContainer<tgui::Panel>(
         { "100%", dic.sizer.getBaseContainerHeight() },
+        dic.sizer,
         {
             .className = "UntexturedWidget",
         });
 
-    const bool isInUse = isInUseModule(module);
+    const bool isInUse = QueryUtility::isInUseModule(module, scene);
     if (isInUse) row->getRenderer()->setOpacity(0.5f);
 
     if (module == selectedModule)
@@ -193,7 +162,7 @@ tgui::Container::Ptr AppStateWeaponModuleSelection::buildModuleListEntryLayout(
             auto&& panel = tgui::Panel::create({ "90%", "90%" });
             TguiHelper::centerInParent(panel);
             panel->getRenderer()->setTextureBackground(
-                getWeaponModuleTexture(module));
+                QueryUtility::getWeaponModuleTexture(module, dic));
             iconGroup->add(panel);
 
             return iconGroup;
@@ -263,7 +232,7 @@ void AppStateWeaponModuleSelection::onModuleSelected(
     selectedModule = newSelectedModule;
     moduleDetailComponent.refreshDetail(selectedModule);
 
-    auto&& enabled = !isInUseModule(newSelectedModule);
-    auto&& button = dic.gui.get<tgui::Button>("ApplyButton");
+    auto&& enabled = !QueryUtility::isInUseModule(newSelectedModule, scene);
+    auto&& button = dic.gui.get<tgui::Button>(Ids::ApplyBtn);
     WidgetBuilder::setButtonEnabled(button, enabled);
 }

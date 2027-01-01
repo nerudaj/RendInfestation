@@ -9,6 +9,7 @@ namespace SoundId
     const IdType UiButtonHover = "Ting_Pitched_Down.wav";
     const IdType UiModInstall = "crafting-2.wav";
     const IdType UiModUninstall = "mod_uninstall.wav";
+    const IdType UiCashRegister = "cash-register.wav";
 
     const IdType Land = "land-2.wav";
     const IdType Bullet = "bullet-2.wav";

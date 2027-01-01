@@ -1,4 +1,5 @@
 #include "appstate/AppStateOptions.hpp"
+#include "appstate/AppStateAreYouSure.hpp"
 #include "appstate/AppStateInputDetector.hpp"
 #include "appstate/CommonHandler.hpp"
 #include "filesystem/AppStorage.hpp"
@@ -10,6 +11,7 @@
 
 const tgui::Color CONTENT_BGCOLOR = tgui::Color(255, 255, 255, 64);
 constexpr const char* TABS_ID = "Options_Tabs";
+constexpr const char* OPTIONS_PANEL_ID = "Options_Panel";
 
 std::string resolutionToString(const sf::Vector2u& vec)
 {
@@ -32,8 +34,10 @@ static std::string intValueFormatter(float val)
 }
 
 AppStateOptions::AppStateOptions(
-    dgm::App& app, DependencyContainer& dic) noexcept
-    : dgm::AppState(app), dic(dic)
+    dgm::App& app,
+    DependencyContainer& dic,
+    const bool invokedFromGame) noexcept
+    : dgm::AppState(app), dic(dic), invokedFromGame(invokedFromGame)
 {
     buildLayout();
 }
@@ -74,24 +78,21 @@ void AppStateOptions::buildLayout()
                 tgui::HorizontalAlignment::Left)
             .withContent(dic.guiBuilderFactory.createTabbedLayoutBuilder()
                              .addTab(
-                                 StringId::VideoOptionsTab,
+                                 StringId::AudioVideoOptionsTab,
                                  [&](tgui::Container::Ptr content)
-                                 { onVideoTabSelected(content); })
+                                 { onAudioVideoTabSelected(content); })
                              .addTab(
-                                 StringId::AudioOptionsTab,
-                                 [&](tgui::Container::Ptr content)
-                                 { onAudioTabSelected(content); })
-                             .addTab(
-                                 StringId::InputOptionsTab,
+                                 StringId::GameplayOptionsTab,
                                  [&](tgui::Container::Ptr content)
                                  { onInputTabSelected(content); })
                              .addTab(
                                  StringId::BindingsOptionsTab,
                                  [&](tgui::Container::Ptr content)
                                  { onBindingsTabSelected(content); })
-                             .setTabSelected(StringId::VideoOptionsTab)
+                             .setTabSelected(StringId::AudioVideoOptionsTab)
                              .build(TabbedLayoutOptions {
                                  .tabsWidgetId = TABS_ID,
+                                 .contentWidgetId = OPTIONS_PANEL_ID,
                                  .contentIsScrollable = true,
                                  .contentClassName = "OptionsPanel",
                              }))
@@ -105,40 +106,84 @@ void AppStateOptions::refresh()
     buildLayout();
 }
 
-void AppStateOptions::onVideoTabSelected(tgui::Container::Ptr content)
+void AppStateOptions::onAudioVideoTabSelected(tgui::Container::Ptr content)
 {
+    const auto FPS_CAP_OPTIONS = std::vector<std::string> {
+        "30", "60", "120", dic.strings.getString(StringId::FpsCapUnlimited)
+    };
+    assert(FPS_CAP_OPTIONS.size() == FPS_CAP_VALUES.size());
+    auto&& fpsOptionItr = std::find(
+        FPS_CAP_VALUES.begin(),
+        FPS_CAP_VALUES.end(),
+        dic.settings.video.fpsLimit.get());
+    const size_t fpsOptionIdx =
+        fpsOptionItr == FPS_CAP_VALUES.end()
+            ? 3u // case when somebody tries to hack settings by hand
+            : std::distance(FPS_CAP_VALUES.begin(), fpsOptionItr);
+
+    const auto RESOLUTION_OPTIONS = getResolutionStrings();
+    auto&& resolutionOptionItr = std::find(
+        RESOLUTION_OPTIONS.begin(),
+        RESOLUTION_OPTIONS.end(),
+        resolutionToString(dic.settings.video.resolution));
+    selectedResolutionIdx =
+        resolutionOptionItr == RESOLUTION_OPTIONS.end()
+            ? 0u
+            : std::distance(RESOLUTION_OPTIONS.begin(), resolutionOptionItr);
+
     content->removeAllWidgets();
     content->add(
         FormBuilder(dic.strings, dic.sizer)
+            .addOption(
+                StringId::FpsCap,
+                WidgetBuilder::createListChoice(
+                    FPS_CAP_OPTIONS,
+                    fpsOptionIdx,
+                    [&, FPS_CAP_OPTIONS = FPS_CAP_OPTIONS](const size_t fpsIdx)
+                    {
+                        dic.settings.video.fpsLimit =
+                            FPS_CAP_VALUES[fpsIdx % FPS_CAP_VALUES.size()];
+                    },
+                    dic.sizer,
+                    dic.soundPlayer))
 #ifndef ANDROID
             .addOption(
                 StringId::EnableFullscreen,
                 WidgetBuilder::createCheckbox(
                     dic.settings.video.fullscreen,
-                    [&](bool val)
+                    [&](const bool val)
                     {
                         dic.settings.video.fullscreen = val;
                         app.window.toggleFullscreen();
                         app.window.getSfmlWindowContext().setMouseCursorVisible(
                             false);
                     }))
-            .addOption(
+            .addOptionWithSubmit(
                 StringId::SetResolution,
-                WidgetBuilder::createDropdown(
-                    getResolutionStrings(),
-                    resolutionToString(dic.settings.video.resolution),
-                    [&](size_t idx)
+                WidgetBuilder::createListChoice(
+                    RESOLUTION_OPTIONS,
+                    selectedResolutionIdx,
+                    [&](const size_t idx) { selectedResolutionIdx = idx; },
+                    dic.sizer,
+                    dic.soundPlayer),
+                WidgetBuilder::createRowButton(
+                    dic.strings.getString(StringId::Apply),
+                    [&]
                     {
-                        onResolutionSelected(
-                            sf::VideoMode::getFullscreenModes()[idx].size);
+                        const auto resolution =
+                            sf::VideoMode::getFullscreenModes()
+                                [selectedResolutionIdx]
+                                    .size;
+                        onResolutionSelected(resolution);
                     },
-                    dic.sizer))
+                    dic.sizer,
+                    dic.soundPlayer))
 #endif
             .addOptionWithSubmit(
                 StringId::SetUiScale,
                 WidgetBuilder::createSlider(
                     dic.settings.video.uiScale,
-                    [&](float val) { dic.settings.video.uiScale = val; },
+                    [&](const float val) { dic.settings.video.uiScale = val; },
                     dic.gui,
                     dic.sizer,
                     SliderProperties {
@@ -162,14 +207,14 @@ void AppStateOptions::onVideoTabSelected(tgui::Container::Ptr content)
                 StringId::RenderColliders,
                 WidgetBuilder::createCheckbox(
                     dic.settings.video.renderColliders,
-                    [&](bool val)
+                    [&](const bool val)
                     { dic.settings.video.renderColliders = val; }))
             .addOption(
                 StringId::SetTheme,
                 WidgetBuilder::createDropdown(
                     dic.resmgr.getLoadedResourceIds<tgui::Theme::Ptr>().value(),
                     "",
-                    [&](size_t idx)
+                    [&](const size_t idx)
                     {
                         dic.gui.setTheme(dic.resmgr.get<tgui::Theme::Ptr>(
                             dic.resmgr.getLoadedResourceIds<tgui::Theme::Ptr>()
@@ -178,19 +223,13 @@ void AppStateOptions::onVideoTabSelected(tgui::Container::Ptr content)
                     },
                     dic.sizer))
 #endif
-            .build());
-}
-
-void AppStateOptions::onAudioTabSelected(tgui::Container::Ptr content)
-{
-    content->removeAllWidgets();
-    content->add(
-        FormBuilder(dic.strings, dic.sizer)
+            .addSeparator()
             .addOption(
                 StringId::MusicVolume,
                 WidgetBuilder::createSlider(
                     dic.settings.audio.musicVolume,
-                    [&](float val) { dic.settings.audio.musicVolume = val; },
+                    [&](const float val)
+                    { dic.settings.audio.musicVolume = val; },
                     dic.gui,
                     dic.sizer,
                     SliderProperties { .valueFormatter = intValueFormatter,
@@ -201,7 +240,8 @@ void AppStateOptions::onAudioTabSelected(tgui::Container::Ptr content)
                 StringId::SoundVolume,
                 WidgetBuilder::createSlider(
                     dic.settings.audio.soundVolume,
-                    [&](float val) { dic.settings.audio.soundVolume = val; },
+                    [&](const float val)
+                    { dic.settings.audio.soundVolume = val; },
                     dic.gui,
                     dic.sizer,
                     SliderProperties { .valueFormatter = intValueFormatter,
@@ -209,6 +249,8 @@ void AppStateOptions::onAudioTabSelected(tgui::Container::Ptr content)
                                        .high = 100.f,
                                        .step = 1.f }))
             .build());
+
+    updateScrollbarWidth();
 }
 
 void AppStateOptions::onInputTabSelected(tgui::Container::Ptr content)
@@ -220,7 +262,7 @@ void AppStateOptions::onInputTabSelected(tgui::Container::Ptr content)
                 StringId::GamepadDeadzone,
                 WidgetBuilder::createSlider(
                     dic.settings.input.gamepadDeadzone,
-                    [&](float val)
+                    [&](const float val)
                     { dic.settings.input.gamepadDeadzone = val; },
                     dic.gui,
                     dic.sizer,
@@ -232,28 +274,73 @@ void AppStateOptions::onInputTabSelected(tgui::Container::Ptr content)
                 StringId::CursorSpeed,
                 WidgetBuilder::createSlider(
                     dic.settings.input.cursorSpeed,
-                    [&](float val) { dic.settings.input.cursorSpeed = val; },
+                    [&](const float val)
+                    { dic.settings.input.cursorSpeed = val; },
                     dic.gui,
                     dic.sizer,
                     SliderProperties { .valueFormatter = intValueFormatter,
                                        .low = 100.f,
                                        .high = 1000.f,
                                        .step = 10.f }))
-#if defined(_DEBUG) or defined(ANDROID)
-            .addOption(
-                StringId::ShowTouchControls,
-                WidgetBuilder::createCheckbox(
-                    dic.settings.input.showTouchControls,
-                    [&](bool val)
-                    { dic.settings.input.showTouchControls = val; }))
-#endif
             .addOption(
                 StringId::CameraFollowsCrosshair,
                 WidgetBuilder::createCheckbox(
                     dic.settings.input.cameraFollowsCrosshair,
-                    [&](bool val)
+                    [&](const bool val)
                     { dic.settings.input.cameraFollowsCrosshair = val; }))
+            .addSeparator()
+            .addOption(
+                StringId::ShowTouchControls,
+                WidgetBuilder::createCheckbox(
+                    dic.settings.input.showTouchControls,
+                    [&](const bool val)
+                    { dic.settings.input.showTouchControls = val; }))
+            .addOption(
+                StringId::TouchJoystickOffset,
+                WidgetBuilder::createSlider(
+                    dic.settings.input.touchJoystickOffset,
+                    [&](float newValue)
+                    { dic.settings.input.touchJoystickOffset = newValue; },
+                    dic.gui,
+                    dic.sizer,
+                    SliderProperties {
+                        .valueFormatter = [](float val)
+                        { return uni::format("{:.1f}", val); },
+                        .low = 1.f,
+                        .high = 2.f,
+                        .step = 0.1f,
+                    }))
+            .addOption(
+                StringId::RelativeTouchJoystick,
+                WidgetBuilder::createCheckbox(
+                    dic.settings.input.relativeTouchJoystick,
+                    [&](bool newValue)
+                    { dic.settings.input.relativeTouchJoystick = newValue; }))
+            .addSeparator()
+            .addOption(
+                StringId::EraseProgress,
+                WidgetBuilder::createButton(
+                    dic.strings.getString(StringId::Erase),
+                    [&]
+                    {
+                        app.pushState<AppStateAreYouSure>(
+                            dic,
+                            StringId::EraseProgressAreYouSure,
+                            "popOnConfirm"_true,
+                            [&]
+                            {
+                                dic.saveManager = SaveManager();
+                                dic.saveProgress();
+                            });
+                    },
+                    dic.sizer,
+                    dic.soundPlayer,
+                    WidgetOptions {
+                        .enabled = !invokedFromGame,
+                    }))
             .build());
+
+    updateScrollbarWidth();
 }
 
 template<class V, class T>
@@ -344,6 +431,22 @@ void AppStateOptions::onBindingsTabSelected(tgui::Container::Ptr content)
 
     content->removeAllWidgets();
     content->add(tableBuilder.build());
+
+    updateScrollbarWidth();
+}
+
+void AppStateOptions::updateScrollbarWidth()
+{
+    // HOTFIX: I need to figure out a better way to property set
+    auto&& panel = dic.gui.get<tgui::ScrollablePanel>(OPTIONS_PANEL_ID);
+
+    // is null on the first call because that one happens before the panel
+    // is attached to the gui through tabs initial page select
+    if (panel)
+    {
+        panel->getRenderer()->setScrollbarWidth(
+            static_cast<float>(dic.sizer.getBaseFontSize()));
+    }
 }
 
 void AppStateOptions::onBack()

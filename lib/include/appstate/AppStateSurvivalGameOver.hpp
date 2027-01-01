@@ -11,7 +11,8 @@ public:
     AppStateSurvivalGameOver(
         dgm::App& app,
         DependencyContainer& dic,
-        const GameStatus& status) noexcept;
+        const GameStatus& status,
+        const size_t mapIdx) noexcept;
 
 public:
     void input() override;
@@ -20,9 +21,7 @@ public:
 
 private:
     void buildLayout();
-    tgui::Container::Ptr buildBentoBoxContent();
     tgui::Container::Ptr buildGameSummaryLayout();
-    tgui::Container::Ptr buildLedgerSummaryLayout();
 
     void onRestart();
     void onBackToMenu();
@@ -30,4 +29,5 @@ private:
 private:
     DependencyContainer& dic;
     GameStatus status;
+    const size_t mapIdx;
 };

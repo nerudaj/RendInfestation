@@ -50,27 +50,24 @@ If you need to reference certain CMake variable values in native code, add them 
 ### Dependencies
 
 * Visual Studio 2022 (v17.12+) with platform toolset v143
-* CMake v3.28.1+
+* CMake v4.4.0+
 * Optional: NSIS v3+ (for packaging)
 
-### Setup
+### IDE integration
 
-Configure cmake:
+Just open the repo in MSVC and select "Build (MSVC Debug)" preset (or the Release one).
+
+### Building from the command line
 
 ```sh
-# of USE_NSIS=ON, configures cpack to use NSIS instead of zip (generates installer)
-cmake -B _build . [-D USE_NSIS=ON] -DCMAKE_CXX_STANDARD=23 -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF -DCMAKE_GENERATOR_PLATFORM=x64
+# if USE_NSIS=ON, configures cpack to use NSIS instead of zip (generates installer)
+cmake --build --preset msvc [-D USE_NSIS=ON]
+cmake --build --preset build-msvc-debug
 ```
+
+> Use preset build-msvc-release to build the optimized version of the binary
 
 This will generate a `<project-name>.sln` file inside `_build`. You can open it in Visual Studio and work from there. When you use `-D USE_NSIS=ON`, then CPack would use NSIS (must be installed) instead of Zip for packaging.
-
-Or you can build the whole thing from the command line:
-
-```sh
-cmake --build . --config Release
-ctest -C Release
-cpack
-```
 
 ## Building for Android
 
@@ -78,7 +75,7 @@ cpack
 
 * Java SDK 11
 * Android NDK
-* CMake v3.28.1+
+* CMake v4.4.0+
 * Gradle is fetched automatically through gradlew
 
 ### Setup
@@ -86,7 +83,7 @@ cpack
 Configure cmake:
 
 ```sh
-cmake -B _build . -D CMAKE_SYSTEM_NAME=Android
+cmake -B _build . -D BUILD_ANDROID=ON
 ```
 
 After that you can open the `_build` folder as a project in Android Studio and continue from there. Or you can directly invoke Gradle and build from the command line:
@@ -108,17 +105,15 @@ Unlike on Windows, SFML doesn't automatically fetch its depenendencies on Linux.
 apt install libxrandr-dev libxcursor-dev libxi-dev libudev-dev libfreetype-dev libflac-dev libvorbis-dev libgl1-mesa-dev libegl1-mesa-dev libfreetype-dev libharfbuzz-dev libc++-dev libmbedtls-dev libssh2-1-dev
 ```
 
-The supported compiler is Clang 18 (and presumably anything newer will work). However, Clang uses libc++ implementation from GCC which has some troubles with std::ranges, so you also need to install Clang's implementation of libc++ and link that.
-
-First, make sure you have package `libc++-dev` installed, then select it during configuration:
+Then you can leverage clang build presets:
 
 ```sh
-cmake -B _build . -D CMAKE_C_COMPILER=clang-18 -D CMAKE_CXX_COMPILER=clang++-18 -D CMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_CXX_STANDARD=23 -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF
+cmake --preset clang-debug
+cmake --build --preset build-clang-debug
 ```
 
 ## Known issues
 
-* TGUI seems to incorrectly compute offsets on Android. For example textured menu backgrounds are cropped at 50% height. Positions of containers in Options menu are shifted to right, which doesn't happen on Windows, etc.
 * Graphic assets bigger than 1024 px in a single dimension will make unit tests in CI fail, since there are some sanity tests that are loading resources and the build agents don't have enough VRAM.
 * On Ubuntu, font/container sizes are hardcoded values, instead of being polled from system properties like on Android or Windows. PRs implementing this are welcome.
 * On Ubuntu, current working directory is used for storing settings/save data. It should point to some temp directory. PRs implementing this are welcome.

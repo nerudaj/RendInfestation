@@ -3,6 +3,8 @@
 #include "appstate/AppStateLoading.hpp"
 #include "appstate/CommonHandler.hpp"
 #include "appstate/Messaging.hpp"
+#include "gui/TguiHelper.hpp"
+#include "gui/builders/WidgetBuilder.hpp"
 #include "strings/StringId.hpp"
 
 constexpr const char* PLAY_BUTTON_ID = "PlayButton";
@@ -12,6 +14,7 @@ AppStateSurvivalLevelSelect::AppStateSurvivalLevelSelect(
     : dgm::AppState(app), dic(dic)
 {
     buildLayout();
+    assert(LEVELS.size() == MAP_LIMIT);
 }
 
 void AppStateSurvivalLevelSelect::input()
@@ -75,7 +78,8 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildMapSelectLayout()
     auto&& levelSelectPanel = tgui::Panel::create();
     levelSelectPanel->getRenderer()->setPadding({ 20.f, 20.f });
     levelSelectPanel->add(WidgetBuilder::createCarousel(
-        LEVELS.size(),
+        // Hide bonus map until unlocked
+        dic.saveManager.isNthSurvivalMapUnlocked(3) ? LEVELS.size() : 3,
         [this](tgui::Container::Ptr parent, size_t page)
         {
             onMapSelected(page);
@@ -95,13 +99,27 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
         | std::views::transform(
             [&](WeaponCombo combo)
             {
-                return std::string(
+                const auto baseLabel = std::string(
                     dic.strings.getString(getWeaponComboName(combo)));
+
+                if (!dic.saveManager.wasComboSeen(combo))
+                {
+                    return std::format(
+                        "{} ({})",
+                        baseLabel,
+                        dic.strings.getString(StringId::New));
+                }
+
+                return baseLabel;
             })
         | std::ranges::to<std::vector>();
 
-    auto&& boonSelectPanel = tgui::ScrollablePanel::create();
+    auto&& boonSelectPanel =
+        WidgetBuilder::createContainer<tgui::ScrollablePanel>(dic.sizer);
     boonSelectPanel->getRenderer()->setPadding({ 20.f, 20.f });
+
+    gameProps.boons.extraWeapon = saveMgr.isExtraWeaponUnlocked();
+    gameProps.boons.revive = saveMgr.isReviveUnlocked();
 
     boonSelectPanel->add(
         dic.guiBuilderFactory.createFormBuilder()
@@ -119,7 +137,7 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
                 saveMgr.isExtraWeaponUnlocked() ? StringId::BoonExtraWeapon
                                                 : StringId::BoonLocked,
                 WidgetBuilder::createCheckbox(
-                    false,
+                    gameProps.boons.extraWeapon,
                     [&](bool value) { gameProps.boons.extraWeapon = value; },
                     WidgetOptions {
                         .enabled = saveMgr.isExtraWeaponUnlocked(),
@@ -128,13 +146,24 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
                 saveMgr.isReviveUnlocked() ? StringId::BoonEmergencyRevive
                                            : StringId::BoonLocked,
                 WidgetBuilder::createCheckbox(
-                    false,
+                    gameProps.boons.revive,
                     [&](bool value) { gameProps.boons.revive = value; },
                     WidgetOptions {
                         .enabled = saveMgr.isReviveUnlocked(),
                     }))
+            .addOption(
+                saveMgr.isHardModeUnlocked() ? StringId::BoonHardMode
+                                             : StringId::BoonLocked,
+                WidgetBuilder::createCheckbox(
+                    false,
+                    [&](bool value) { gameProps.boons.hardMode = value; },
+                    WidgetOptions {
+                        .enabled = saveMgr.isHardModeUnlocked(),
+                    }))
+#ifndef ANDROID
             .addGap()
-            .addLabel(StringId::StartingWeapon)
+#endif
+            .addFullRowOption(getStartingWeaponLabel())
             .addFullRowOption(WidgetBuilder::createListChoice(
                 unlockedCombosLabels,
                 0u,
@@ -142,6 +171,7 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
                 {
                     auto&& combos = saveMgr.getUnlockedCombos()
                                     | std::ranges::to<std::vector>();
+                    saveMgr.markUnlockedWeaponComboAsSeen(combos.at(pageIdx));
                     gameProps.boons.startingWeapon = combos.at(pageIdx);
                 },
                 dic.sizer,
@@ -149,6 +179,19 @@ tgui::Container::Ptr AppStateSurvivalLevelSelect::buildBoonSelectLayout()
             .build());
 
     return boonSelectPanel;
+}
+
+tgui::Label::Ptr AppStateSurvivalLevelSelect::getStartingWeaponLabel() const
+{
+    const auto text =
+        dic.saveManager.anyUnseenCombos()
+            ? std::format(
+                  "{} ({})",
+                  dic.strings.getString(StringId::StartingWeapon),
+                  dic.strings.getString(StringId::New))
+            : std::string(dic.strings.getString(StringId::StartingWeapon));
+
+    return WidgetBuilder::createTextLabel(text, dic.sizer, "justify"_true);
 }
 
 void AppStateSurvivalLevelSelect::buildMapDetailLayout(
@@ -174,12 +217,27 @@ void AppStateSurvivalLevelSelect::buildMapDetailLayout(
     const bool mapUnlocked = dic.saveManager.isNthSurvivalMapUnlocked(mapIdx);
     if (mapUnlocked)
     {
-        auto&& heroImagePanel =
-            tgui::Panel::create({ "16 * height / 9", "80%" });
-        TguiHelper::centerInParent(heroImagePanel);
+        auto vbox = tgui::Group::create();
+        imageGroup->add(vbox);
+
+        auto&& bestScoreLabelWrapper =
+            tgui::Group::create({ "100%", dic.sizer.getBaseContainerHeight() });
+        bestScoreLabelWrapper->add(WidgetBuilder::createTextLabel(
+            uni::format(
+                "{}: {}",
+                dic.strings.getString(StringId::BestScore),
+                dic.saveManager.getBestScore(mapIdx)),
+            dic.sizer,
+            "justify"_true));
+        vbox->add(bestScoreLabelWrapper, "BestScoreLabel");
+
+        auto&& heroImagePanel = tgui::Panel::create(
+            { "height", "(100% - BestScoreLabel.height) * 0.9" });
+        heroImagePanel->setPosition(
+            { "50% - width / 2", "BestScoreLabel.height" });
         heroImagePanel->getRenderer()->setTextureBackground(
             dic.resmgr.get<tgui::Texture>(LEVELS.at(mapIdx).imageName));
-        imageGroup->add(heroImagePanel);
+        vbox->add(heroImagePanel);
     }
     else
     {
@@ -207,6 +265,7 @@ void AppStateSurvivalLevelSelect::onMapSelected(size_t mapIdx)
 
     if (mapUnlocked)
     {
+        gameProps.mapIdx = mapIdx;
         gameProps.mapName = LEVELS.at(mapIdx).fileId;
     }
 }

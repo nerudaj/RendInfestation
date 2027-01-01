@@ -20,7 +20,7 @@ void AppStateInputDetector::input()
 void AppStateInputDetector::update()
 {
     inputDetector.update();
-    dic.virtualCursor.update(app.time, CURSOR_SPEED);
+    std::ignore = dic.virtualCursor.update(app.time, CURSOR_SPEED);
 }
 
 void AppStateInputDetector::draw()

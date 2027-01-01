@@ -15,6 +15,7 @@ struct [[nodiscard]] Face final
     sf::FloatRect texUvs;
     sf::Vector2f scale = { 1.f, 1.f };
     sf::Angle rotation = sf::degrees(0);
+    sf::Color color = sf::Color::White;
 };
 
 namespace std

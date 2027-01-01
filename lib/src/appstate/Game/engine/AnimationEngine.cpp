@@ -105,6 +105,7 @@ void AnimationEngine::operator()(const event::ActorStopped& e)
     }
 
     if (skin.kind == EntityKind::Player
+        && skin.skinType == SkinType::PlayerDefault
         && scene.playerEntityLower != entt::null)
     {
         auto&& lowerSkin = scene.actors.get<Skin>(scene.playerEntityLower);
@@ -123,13 +124,11 @@ void AnimationEngine::operator()(const event::ActorDamaged& e)
     skin.animation.setState(HURT_ANIMATION_STATE, "looping"_false);
 }
 
-void AnimationEngine::operator()(const event::ObjectDestroyed& e)
+void AnimationEngine::operator()(const event::PlayerKilledForGood&)
 {
-    if (e.entity == scene.playerEntity)
-    {
-        auto& skin = scene.actors.get<Skin>(e.entity);
-        skin.animation.setState("death", "looping"_false);
-    }
+
+    auto& skin = scene.actors.get<Skin>(scene.playerEntity);
+    skin.animation.setState("death", "looping"_false);
 }
 
 void AnimationEngine::update(const dgm::Time& time)
@@ -147,7 +146,7 @@ void AnimationEngine::update(const dgm::Time& time)
 
         if (skin.animation.getStateName() == DEATH_ANIMATION_STATE)
         {
-            eventQueue.pushEvent<event::ObjectDestroyed>(actor);
+            eventQueue.pushEvent<event::DeathAnimationEnded>(actor);
         }
         else if (skin.kind == EntityKind::Player)
         {

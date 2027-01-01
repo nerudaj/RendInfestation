@@ -21,27 +21,17 @@
             "nframes": 8
         },
         {
-            "name": "pc-active",
+            "name": "vending-machine",
             "bounds": {
                 "left": 2,
                 "top": 68,
-                "width": 394,
+                "width": 460,
                 "height": 64
             },
-            "nframes": 6
+            "nframes": 7
         },
         {
             "name": "labtube-full",
-            "bounds": {
-                "left": 398,
-                "top": 68,
-                "width": 64,
-                "height": 64
-            },
-            "nframes": 1
-        },
-        {
-            "name": "labtube",
             "bounds": {
                 "left": 464,
                 "top": 68,
@@ -51,9 +41,29 @@
             "nframes": 1
         },
         {
-            "name": "small-table",
+            "name": "pc-active",
             "bounds": {
                 "left": 2,
+                "top": 134,
+                "width": 394,
+                "height": 64
+            },
+            "nframes": 6
+        },
+        {
+            "name": "labtube",
+            "bounds": {
+                "left": 398,
+                "top": 134,
+                "width": 64,
+                "height": 64
+            },
+            "nframes": 1
+        },
+        {
+            "name": "small-table",
+            "bounds": {
+                "left": 464,
                 "top": 134,
                 "width": 64,
                 "height": 64
@@ -63,8 +73,8 @@
         {
             "name": "cantina-table",
             "bounds": {
-                "left": 68,
-                "top": 134,
+                "left": 2,
+                "top": 200,
                 "width": 64,
                 "height": 64
             },
@@ -73,8 +83,8 @@
         {
             "name": "green-carcass",
             "bounds": {
-                "left": 134,
-                "top": 134,
+                "left": 68,
+                "top": 200,
                 "width": 64,
                 "height": 64
             },
@@ -83,8 +93,8 @@
         {
             "name": "blue-carcass",
             "bounds": {
-                "left": 200,
-                "top": 134,
+                "left": 134,
+                "top": 200,
                 "width": 64,
                 "height": 64
             },
@@ -93,8 +103,8 @@
         {
             "name": "blood-puddle-a",
             "bounds": {
-                "left": 266,
-                "top": 134,
+                "left": 200,
+                "top": 200,
                 "width": 64,
                 "height": 64
             },
@@ -103,8 +113,8 @@
         {
             "name": "pc",
             "bounds": {
-                "left": 332,
-                "top": 134,
+                "left": 266,
+                "top": 200,
                 "width": 64,
                 "height": 64
             },
@@ -113,8 +123,8 @@
         {
             "name": "cactus-pot",
             "bounds": {
-                "left": 398,
-                "top": 134,
+                "left": 332,
+                "top": 200,
                 "width": 64,
                 "height": 64
             },
@@ -123,8 +133,8 @@
         {
             "name": "cactus-pot-destroyed",
             "bounds": {
-                "left": 464,
-                "top": 134,
+                "left": 398,
+                "top": 200,
                 "width": 64,
                 "height": 64
             },
@@ -133,7 +143,7 @@
         {
             "name": "crate",
             "bounds": {
-                "left": 2,
+                "left": 464,
                 "top": 200,
                 "width": 64,
                 "height": 64
@@ -143,8 +153,8 @@
         {
             "name": "tree",
             "bounds": {
-                "left": 68,
-                "top": 200,
+                "left": 2,
+                "top": 266,
                 "width": 64,
                 "height": 64
             },
@@ -153,8 +163,8 @@
         {
             "name": "tree-destroyed",
             "bounds": {
-                "left": 134,
-                "top": 200,
+                "left": 68,
+                "top": 266,
                 "width": 64,
                 "height": 64
             },
@@ -163,8 +173,8 @@
         {
             "name": "plant",
             "bounds": {
-                "left": 200,
-                "top": 200,
+                "left": 134,
+                "top": 266,
                 "width": 64,
                 "height": 64
             },

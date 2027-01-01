@@ -14,12 +14,14 @@ struct [[nodiscard]] GameBoons final
     bool wave4start = false;
     bool extraWeapon = false;
     bool revive = false;
+    bool hardMode = false;
     WeaponCombo startingWeapon = WeaponCombo::None;
 };
 
 struct [[nodiscard]] GameModeProperties final
 {
     GameMode mode;
+    size_t mapIdx = 0;
     std::string mapName;
     GameBoons boons;
 };

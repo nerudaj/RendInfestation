@@ -1,0 +1,415 @@
+{ "compressionlevel":-1,
+ "height":20,
+ "infinite":false,
+ "layers":[
+        {
+         "data":[35, 84, 79, 79, 79, 79, 79, 79, 79, 79, 79, 79, 79, 79, 79, 79, 79, 79, 79, 83,
+            35, 78, 37, 37, 37, 37, 39, 37, 37, 37, 37, 37, 37, 37, 37, 37, 39, 37, 37, 77,
+            35, 78, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 77,
+            84, 91, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 77,
+            78, 38, 8, 8, 8, 8, 8, 19, 14, 14, 14, 14, 14, 14, 20, 8, 8, 8, 8, 77,
+            78, 7, 8, 8, 8, 8, 8, 9, 33, 33, 33, 33, 33, 33, 4, 22, 23, 8, 8, 77,
+            78, 7, 8, 28, 8, 8, 8, 9, 35, 35, 35, 35, 35, 35, 30, 37, 37, 8, 8, 77,
+            78, 7, 8, 8, 8, 28, 8, 9, 35, 35, 35, 35, 35, 35, 36, 27, 8, 8, 8, 77,
+            78, 7, 8, 8, 8, 8, 8, 9, 35, 35, 35, 35, 35, 35, 37, 8, 8, 8, 8, 77,
+            82, 90, 8, 8, 8, 8, 8, 25, 31, 31, 31, 31, 31, 31, 8, 8, 8, 8, 8, 77,
+            84, 91, 8, 8, 8, 8, 8, 8, 31, 31, 31, 31, 31, 31, 8, 8, 8, 8, 8, 77,
+            78, 38, 8, 8, 8, 8, 8, 8, 31, 31, 31, 31, 31, 31, 8, 8, 8, 8, 27, 77,
+            78, 7, 8, 8, 8, 8, 8, 24, 32, 32, 32, 32, 32, 32, 21, 23, 8, 8, 21, 88,
+            78, 7, 8, 8, 8, 28, 8, 30, 35, 35, 35, 35, 35, 35, 37, 39, 8, 8, 37, 77,
+            78, 7, 8, 28, 8, 8, 8, 36, 35, 35, 35, 35, 35, 35, 7, 8, 8, 8, 8, 77,
+            78, 7, 8, 8, 8, 8, 8, 37, 35, 35, 35, 35, 35, 35, 7, 8, 8, 8, 8, 77,
+            82, 90, 8, 8, 8, 8, 8, 25, 2, 2, 2, 2, 2, 2, 26, 8, 8, 8, 8, 77,
+            35, 78, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 77,
+            35, 78, 61, 62, 63, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 77,
+            35, 82, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 81],
+         "height":20,
+         "id":1,
+         "name":"tiles",
+         "opacity":1,
+         "type":"tilelayer",
+         "visible":true,
+         "width":20,
+         "x":0,
+         "y":0
+        }, 
+        {
+         "draworder":"topdown",
+         "id":2,
+         "name":"objects",
+         "objects":[
+                {
+                 "gid":109,
+                 "height":64,
+                 "id":1,
+                 "name":"",
+                 "properties":[
+                        {
+                         "name":"interactType",
+                         "type":"string",
+                         "value":"workbench"
+                        }, 
+                        {
+                         "name":"interactable",
+                         "type":"bool",
+                         "value":true
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":63.1617,
+                 "y":107.525
+                }, 
+                {
+                 "gid":109,
+                 "height":64,
+                 "id":21,
+                 "name":"",
+                 "properties":[
+                        {
+                         "name":"interactType",
+                         "type":"string",
+                         "value":"workbench"
+                        }, 
+                        {
+                         "name":"interactable",
+                         "type":"bool",
+                         "value":true
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":481.162,
+                 "y":269.525
+                }, 
+                {
+                 "gid":99,
+                 "height":64,
+                 "id":3,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":192.31,
+                 "y":104.504
+                }, 
+                {
+                 "gid":105,
+                 "height":64,
+                 "id":4,
+                 "name":"",
+                 "properties":[
+                        {
+                         "name":"interactType",
+                         "type":"string",
+                         "value":"note"
+                        }, 
+                        {
+                         "name":"interactValue",
+                         "type":"int",
+                         "value":0
+                        }, 
+                        {
+                         "name":"interactable",
+                         "type":"bool",
+                         "value":true
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":213.608,
+                 "y":117.641
+                }, 
+                {
+                 "gid":105,
+                 "height":64,
+                 "id":22,
+                 "name":"",
+                 "properties":[
+                        {
+                         "name":"interactType",
+                         "type":"string",
+                         "value":"note"
+                        }, 
+                        {
+                         "name":"interactValue",
+                         "type":"int",
+                         "value":1
+                        }, 
+                        {
+                         "name":"interactable",
+                         "type":"bool",
+                         "value":true
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":466.335,
+                 "y":502.913
+                }, 
+                {
+                 "gid":110,
+                 "height":64,
+                 "id":5,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":69.2037,
+                 "y":630.159
+                }, 
+                {
+                 "gid":110,
+                 "height":64,
+                 "id":6,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":131.89,
+                 "y":630.159
+                }, 
+                {
+                 "gid":110,
+                 "height":64,
+                 "id":7,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":100.169,
+                 "y":630.159
+                }, 
+                {
+                 "gid":108,
+                 "height":64,
+                 "id":8,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":123.582,
+                 "y":126.406
+                }, 
+                {
+                 "gid":108,
+                 "height":64,
+                 "id":9,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":137.932,
+                 "y":126.406
+                }, 
+                {
+                 "gid":108,
+                 "height":64,
+                 "id":10,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":131.89,
+                 "y":138.49
+                }, 
+                {
+                 "gid":108,
+                 "height":64,
+                 "id":11,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":153.792,
+                 "y":126.406
+                }, 
+                {
+                 "gid":108,
+                 "height":64,
+                 "id":12,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":146.239,
+                 "y":139.246
+                }, 
+                {
+                 "gid":108,
+                 "height":64,
+                 "id":13,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":580.509,
+                 "y":510.829
+                }, 
+                {
+                 "gid":108,
+                 "height":64,
+                 "id":14,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":593.348,
+                 "y":511.585
+                }, 
+                {
+                 "gid":108,
+                 "height":64,
+                 "id":15,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":592.593,
+                 "y":524.424
+                }, 
+                {
+                 "gid":99,
+                 "height":64,
+                 "id":16,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":448.34,
+                 "y":489.682
+                }, 
+                {
+                 "gid":101,
+                 "height":64,
+                 "id":18,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":453.627,
+                 "y":516.116
+                }, 
+                {
+                 "gid":102,
+                 "height":64,
+                 "id":19,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":171.163,
+                 "y":135.469
+                }, 
+                {
+                 "gid":103,
+                 "height":64,
+                 "id":20,
+                 "name":"",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":519.333,
+                 "y":514.606
+                },
+            
+                {
+                 "gid":113,
+                 "height":64,
+                 "id":23,
+                 "name":"",
+                 "properties":[
+                        {
+                         "name":"interactType",
+                         "type":"string",
+                         "value":"vendor"
+                        }, 
+                        {
+                         "name":"interactable",
+                         "type":"bool",
+                         "value":true
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":579.75,
+                 "y":85.25
+                }],
+         "opacity":1,
+         "type":"objectgroup",
+         "visible":true,
+         "x":0,
+         "y":0
+        }, 
+        {
+         "data":[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 73, 74, 74, 75, 0, 0, 0, 41, 41, 41, 41, 0, 69, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 44, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0, 65, 44, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 44, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 44, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+         "height":20,
+         "id":3,
+         "name":"decorations",
+         "opacity":1,
+         "type":"tilelayer",
+         "visible":true,
+         "width":20,
+         "x":0,
+         "y":0
+        }],
+ "nextlayerid":4,
+ "nextobjectid":24,
+ "orientation":"orthogonal",
+ "renderorder":"right-down",
+ "tiledversion":"1.11.2",
+ "tileheight":32,
+ "tilesets":[
+        {
+         "firstgid":1,
+         "source":"..\/..\/assets-private\/tiled\/Core Tiles.tsx"
+        }, 
+        {
+         "firstgid":97,
+         "source":"..\/..\/assets-private\/tiled\/Props.tsx"
+        }],
+ "tilewidth":32,
+ "type":"map",
+ "version":"1.10",
+ "width":20
+}

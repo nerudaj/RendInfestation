@@ -1,7 +1,50 @@
 #include "appstate/Game/builders/GameSceneBuilder.hpp"
 #include "appstate/Game/builders/ActorBuilder.hpp"
 #include "appstate/Game/builders/WeaponBuilder.hpp"
+#include "appstate/Game/definitions/WeaponComboCompositions.hpp"
+#include "misc/Compatibility.hpp"
+#include "rendering/CameraFactory.hpp"
 #include <random>
+
+struct [[nodiscard]] ObjectProperties final
+{
+    bool interactable = false;
+    InteractionTriggerType interactType = InteractionTriggerType::Workbench;
+    std::optional<int> interactValue = std::nullopt;
+};
+
+static ObjectProperties convertObjectProperties(
+    const std::vector<tiled::ObjectPropertyModel>& properties)
+{
+    auto&& result = ObjectProperties {};
+
+    for (auto&& prop : properties)
+    {
+        if (prop.name == "interactable")
+            result.interactable = std::get<bool>(prop.value);
+        else if (prop.name == "interactValue")
+            result.interactValue = std::get<int>(prop.value);
+        else if (prop.name == "interactType")
+        {
+            const auto typeName = std::get<std::string>(prop.value);
+            if (typeName == "workbench")
+                result.interactType = InteractionTriggerType::Workbench;
+            else if (typeName == "note")
+                result.interactType = InteractionTriggerType::Note;
+            else if (typeName == "vendor")
+                result.interactType = InteractionTriggerType::VendingMachine;
+            else
+            {
+                throw std::runtime_error(
+                    "Invalid interact type name: " + typeName);
+            }
+        }
+        else
+            throw std::runtime_error("Invalid property name: " + prop.name);
+    }
+
+    return result;
+}
 
 static inline bool isPassableTile(int id)
 {
@@ -23,6 +66,7 @@ static inline bool isAbyssTile(int id)
 
 const int TRANSPARENT_TILE_ID = 28;
 const int WALL_LIGHT_TILE_ID = 38;
+const int WALL_LIGHT_TILE_ID2 = 50;
 const int DOOR_TILE_ID = 42;
 const int ENEMY_SPAWN_TILE_ID = 43;
 const int PLAYER_SPAWN_TILE_ID = 44;
@@ -30,14 +74,15 @@ const int PLAYER_SPAWN_TILE_ID = 44;
 static inline bool shouldDecorTileBeTransparent(int tile)
 {
     return tile - 1 == DOOR_TILE_ID || tile - 1 == PLAYER_SPAWN_TILE_ID
-           || tile == 0;
+           || tile == 0 || tile - 1 == ENEMY_SPAWN_TILE_ID;
 }
 
 GameScene GameSceneBuilder::createScene(
     const GameTextureAtlas& atlas,
     const dgm::ResourceManager& resmgr,
     Input& input,
-    const GameModeProperties& gameModeProperties)
+    const GameModeProperties& gameModeProperties,
+    const sf::Vector2f& windowResolution)
 {
     const auto level = fetchLevel(resmgr, gameModeProperties);
 
@@ -47,8 +92,16 @@ GameScene GameSceneBuilder::createScene(
     for (auto&& prop : level.objectLayer.objects)
     {
         const auto propId = prop.gid - tilesClip.getFrameCount() - 1;
-        std::ignore =
+        auto&& propEntity =
             ActorBuilder::createProp(actors, { prop.x, prop.y }, propId, atlas);
+
+        const auto properties = convertObjectProperties(prop.properties);
+        if (properties.interactable)
+            std::ignore = ActorBuilder::createInteractionTrigger(
+                actors,
+                propEntity,
+                properties.interactType,
+                properties.interactValue);
     }
 
     auto artifact = evaluateTileLayers(level, actors, atlas, input);
@@ -57,10 +110,6 @@ GameScene GameSceneBuilder::createScene(
     if (gameModeProperties.mode == GameMode::Story)
     {
         // TODO: this
-        /*std::copy(
-            ALLOWED_MODULES.begin(),
-            ALLOWED_MODULES.end(),
-            artifact.unlockedModules.begin());*/
     }
     else
     { // Survival
@@ -75,23 +124,42 @@ GameScene GameSceneBuilder::createScene(
         artifact.loadout.weapons.push_back(WeaponConfig {});
     }
 
+    auto&& levelMesh = dgm::Mesh(
+        level.meshLayer.data
+            | std::views::transform(
+                [](int tile)
+                {
+                    return isPassableTile(tile - 1) ? -(tile - 1)
+                           : shouldDecorTileBeTransparent(tile)
+                               ? TRANSPARENT_TILE_ID
+                               : tile - 1;
+                })
+            | uni::ranges::to<std::vector>(),
+        level.dataSize,
+        level.voxelSize);
+    auto&& altLevelMesh = dgm::Mesh(
+        level.meshLayer.data
+            | std::views::transform(
+                [](int tile)
+                {
+                    return isPassableTileAlt(tile - 1)
+                               ? isAbyssTile(tile - 1) ? -(tile - 1) : 0
+                               : (tile - 1);
+                })
+            | uni::ranges::to<std::vector>(),
+        level.dataSize,
+        level.voxelSize);
+
+    auto&& prices = computeInitialVendorPrices(
+        artifact.unlockedModules, gameModeProperties.boons);
+
     return GameScene {
         .actors = std::move(actors),
         .playerEntity = artifact.playerEntity,
         .playerEntityLower = artifact.playerEntityLower,
-        .levelMesh = dgm::Mesh(
-            level.meshLayer.data
-                | std::views::transform(
-                    [](int tile)
-                    {
-                        return isPassableTile(tile - 1) ? -(tile - 1)
-                               : shouldDecorTileBeTransparent(tile)
-                                   ? TRANSPARENT_TILE_ID
-                                   : tile - 1;
-                    })
-                | uni::ranges::to<std::vector>(),
-            level.dataSize,
-            level.voxelSize),
+        .navMesh = dgm::WorldNavMesh(levelMesh.clone()),
+        .altNavMesh = dgm::WorldNavMesh(altLevelMesh.clone()),
+        .levelMesh = std::move(levelMesh),
         .decorationsMesh = dgm::Mesh(
             level.decorLayer.data
                 | std::views::transform(
@@ -104,31 +172,29 @@ GameScene GameSceneBuilder::createScene(
                 | uni::ranges::to<std::vector>(),
             level.dataSize,
             level.voxelSize),
-        .altLevelMesh = dgm::Mesh(
-            level.meshLayer.data
-                | std::views::transform(
-                    [](int tile)
-                    {
-                        return isPassableTileAlt(tile - 1)
-                                   ? isAbyssTile(tile - 1) ? -(tile - 1) : 0
-                                   : (tile - 1);
-                    })
-                | uni::ranges::to<std::vector>(),
-            level.dataSize,
-            level.voxelSize),
+        .altLevelMesh = std::move(altLevelMesh),
         .levelBounds = dgm::Rect(
             { 0.f, 0.f },
             sf::Vector2f(level.dataSize.componentWiseMul(level.voxelSize))),
+        .playerSpawns = std::move(artifact.playerSpawns),
         .enemySpawns = std::move(artifact.enemySpawns),
         .lights = std::move(artifact.lights),
-        .loadout = std::move(artifact.loadout),
-        .unlockedModules = std::move(artifact.unlockedModules),
-        .survivalGameDirector =
-            gameModeProperties.mode == GameMode::Survival
-                ? std::make_optional<SurvivalGameDirector>(
-                      gameModeProperties.boons.wave4start ? 4 : 1)
-                : std::nullopt,
-        .emergencyReviveActive = gameModeProperties.boons.revive,
+        .survivalContext =
+            SurvivalSpawnerContext {
+                // starting in WaitingForNextWave, which will increment the
+                // wave
+                // number
+                .wave = (gameModeProperties.boons.wave4start ? 4 : 1) - 1,
+            },
+        .playerInventory =
+            PlayerInventory {
+                .loadout = std::move(artifact.loadout),
+                .unlockedModules = std::move(artifact.unlockedModules),
+                .emergencyReviveActive = gameModeProperties.boons.revive,
+            },
+        .vendorPrices = std::move(prices),
+        .worldCamera = CameraFactory::createFullscreenCamera(
+            windowResolution, INTERNAL_GAME_RESOLUTION),
     };
 }
 
@@ -179,56 +245,61 @@ GameSceneBuilder::LevelCreationArtifact GameSceneBuilder::evaluateTileLayers(
     {
         for (unsigned x = 0; x < level.dataSize.x; ++x, ++idx)
         {
-            if (level.meshLayer.data[idx] - 1 == WALL_LIGHT_TILE_ID)
+            const int tileValue = level.meshLayer.data[idx] - 1;
+            const int decorValue = level.decorLayer.data[idx] - 1;
+            if (tileValue == WALL_LIGHT_TILE_ID
+                || tileValue == WALL_LIGHT_TILE_ID2)
             {
                 const auto position =
                     sf::Vector2u { x, y }.componentWiseMul(level.voxelSize)
                     + sf::Vector2u { 16, 69 };
+#ifdef RENDER_LIGHTS
                 result.lights.push_back(LightSource {
                     .position = sf::Vector2f { position },
                     .spriteId = 0,
                     .color = COLOR_MUTED_YELLOW,
                 });
+#endif
             }
 
-            if (level.decorLayer.data[idx] - 1 == ENEMY_SPAWN_TILE_ID)
+            if (decorValue == ENEMY_SPAWN_TILE_ID)
             {
                 result.enemySpawns.push_back(tileCoordToWorld(x, y));
             }
-            else if (level.decorLayer.data[idx] - 1 == PLAYER_SPAWN_TILE_ID)
+            else if (decorValue == PLAYER_SPAWN_TILE_ID)
             {
-                if (result.playerEntity != entt::null)
-                {
-                    throw std::runtime_error(
-                        "Multiple player spawn points in level");
-                }
-
-                result.playerEntity = ActorBuilder::createPlayer(
-                    actors,
-                    tileCoordToWorld(x, y),
-                    atlas,
-                    input,
-                    result.loadout);
-
-                result.playerEntityLower = ActorBuilder::createPlayerLegs(
-                    actors, tileCoordToWorld(x, y), atlas);
+                result.playerSpawns.push_back(tileCoordToWorld(x, y));
             }
-            else if (
-                level.decorLayer.data[idx] - 1 == DOOR_TILE_ID
-                && level.decorLayer.data[idx + 1] - 1 == DOOR_TILE_ID
-                && level.decorLayer.data[idx + level.dataSize.x] - 1
-                       == DOOR_TILE_ID) // door horizontal
+            else if (decorValue == DOOR_TILE_ID)
             {
-                ActorBuilder::createDoor(
-                    actors,
-                    sf::Vector2f {
-                        sf::Vector2u { x * level.voxelSize.x,
-                                       y * level.voxelSize.y + 11 },
-                    },
-                    atlas);
+                const int decorValueRight = level.decorLayer.data[idx + 1] - 1;
+                const int decorValueBelow =
+                    level.decorLayer.data[idx + level.dataSize.x] - 1;
+                if (decorValueRight == DOOR_TILE_ID
+                    && decorValueBelow == DOOR_TILE_ID) // door horizontal
+                {
+                    ActorBuilder::createDoor(
+                        actors,
+                        sf::Vector2f {
+                            sf::Vector2u { x * level.voxelSize.x,
+                                           y * level.voxelSize.y + 11 },
+                        },
+                        atlas);
+                }
             }
         }
     }
+
+    if (result.playerSpawns.empty())
+    {
+        throw std::runtime_error("No player spawns in the level!");
+    }
+
+    result.playerEntity = ActorBuilder::createPlayer(
+        actors, result.playerSpawns.front(), atlas, input, result.loadout);
+
+    result.playerEntityLower = ActorBuilder::createPlayerLegs(
+        actors, result.playerSpawns.front(), atlas);
 
     return result;
 }
@@ -255,43 +326,13 @@ void GameSceneBuilder::updateLoadoutWithStartingWeapon(
             std::mt19937 { std::random_device {}() });
 
         artifact.unlockedModules =
-            allModules | std::views::take(3) | std::ranges::to<std::set>();
+            allModules | std::views::take(3) | uni::ranges::to<std::set>();
     }
-    else if (startingWeapon == WeaponCombo::Sweeper)
+    else
     {
-        artifact.unlockedModules = { WeaponModule::Push,
-                                     WeaponModule::BigBullet,
-                                     WeaponModule::PassthruAmmo };
-    }
-    else if (startingWeapon == WeaponCombo::Landmine)
-    {
-        artifact.unlockedModules = { WeaponModule::Spikes,
-                                     WeaponModule::ExplosiveAmmo,
-                                     WeaponModule::SpreadBarrel_x2 };
-    }
-    else if (startingWeapon == WeaponCombo::Fragshot)
-    {
-        artifact.unlockedModules = { WeaponModule::Spikes,
-                                     WeaponModule::Splitter,
-                                     WeaponModule::SpreadBarrel_x4 };
-    }
-    else if (startingWeapon == WeaponCombo::Painless)
-    {
-        artifact.unlockedModules = { WeaponModule::CadenceBarrel,
-                                     WeaponModule::SpreadBarrel_x2,
-                                     WeaponModule::Ricochet };
-    }
-    else if (startingWeapon == WeaponCombo::WorstEver)
-    {
-        artifact.unlockedModules = { WeaponModule::Spikes,
-                                     WeaponModule::ExplosiveAmmo,
-                                     WeaponModule::PassthruAmmo };
-    }
-    else if (startingWeapon == WeaponCombo::Tower)
-    {
-        artifact.unlockedModules = { WeaponModule::Turret,
-                                     WeaponModule::CadenceBarrel,
-                                     WeaponModule::Push };
+        artifact.unlockedModules =
+            WeaponComboUtility::getComboComposition(startingWeapon)
+            | uni::ranges::to<std::set>();
     }
 
     assert(artifact.unlockedModules.size() == 3u);
@@ -304,4 +345,68 @@ void GameSceneBuilder::updateLoadoutWithStartingWeapon(
         artifact.loadout.weapons.front().modules.end(),
         [](const WeaponModule module)
         { return module == WeaponModule::None; }));
+}
+
+std::map<WeaponModule, VendorPrice>
+GameSceneBuilder::computeInitialVendorPrices(
+    const std::set<WeaponModule>& unlockedModules, const GameBoons& boons)
+{
+    using enum WeaponModule;
+
+    auto&& result = std::map<WeaponModule, VendorPrice> {
+        {
+            Heal,
+            VendorPrice {
+                .currentPrice = 100,
+                .demandMultiplier = 2,
+            },
+        },
+        {
+            MaxHealthUpgrade,
+            VendorPrice {
+                .currentPrice = 200,
+                .demandMultiplier = 2,
+            },
+        },
+        {
+            ExtraGun,
+            VendorPrice {
+                .currentPrice = boons.extraWeapon ? 0 : 1500,
+                .demandMultiplier = 0,
+            },
+        },
+        {
+            Revive,
+            VendorPrice {
+                .currentPrice = 1000,
+                .demandMultiplier = 10,
+            },
+        },
+        {
+            ShatteringRicochet,
+            VendorPrice {
+                .currentPrice =
+                    unlockedModules.contains(ShatteringRicochet) ? 0 : 5000,
+                .demandMultiplier = 0,
+            },
+        },
+        {
+            PulseRounds,
+            VendorPrice {
+                .currentPrice =
+                    unlockedModules.contains(PulseRounds) ? 0 : 5000,
+                .demandMultiplier = 0,
+            },
+        },
+        {
+            AutomaticShotgun,
+            VendorPrice {
+                .currentPrice =
+                    unlockedModules.contains(AutomaticShotgun) ? 0 : 5000,
+                .demandMultiplier = 0,
+            },
+        }
+    };
+
+    return result;
 }

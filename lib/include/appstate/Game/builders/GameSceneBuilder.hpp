@@ -17,7 +17,8 @@ public:
         const GameTextureAtlas& atlas,
         const dgm::ResourceManager& resmgr,
         Input& input,
-        const GameModeProperties& gameModeProperties);
+        const GameModeProperties& gameModeProperties,
+        const sf::Vector2f& windowResolution);
 
 private:
     struct [[nodiscard]] Level final
@@ -35,6 +36,7 @@ private:
         entt::entity playerEntityLower = entt::null;
         std::vector<LightSource> lights = {};
         std::vector<sf::Vector2f> enemySpawns = {};
+        std::vector<sf::Vector2f> playerSpawns = {};
         WeaponLoadout loadout = {};
         std::set<WeaponModule> unlockedModules = {};
     };
@@ -52,4 +54,7 @@ private:
 
     static void updateLoadoutWithStartingWeapon(
         LevelCreationArtifact& artifact, const WeaponCombo startingWeapon);
+
+    static std::map<WeaponModule, VendorPrice> computeInitialVendorPrices(
+        const std::set<WeaponModule>& unlockedModules, const GameBoons& boons);
 };

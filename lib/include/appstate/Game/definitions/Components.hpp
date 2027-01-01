@@ -6,6 +6,7 @@ here.
 #pragma once
 
 #include "appstate/Game/Types.hpp"
+#include "appstate/Game/definitions/StatusEffect.hpp"
 #include "appstate/Game/enums/EntityKind.hpp"
 #include "appstate/Game/enums/InteractionTriggerType.hpp"
 #include "appstate/Game/enums/ProjectileTraits.hpp"
@@ -108,7 +109,7 @@ struct [[nodiscard]] Skin final
     EntityKind kind = EntityKind::Player;
     SkinType skinType = SkinType::PlayerDefault;
     dgm::Animation animation;
-    sf::Vector2f spriteOriginOffsetFromCollider;
+    sf::Vector2f spriteOriginOffsetFromCollider = {};
     float scale = 1.f;
 };
 
@@ -177,13 +178,16 @@ struct [[nodiscard]] DelayedOnLeaveTriggerInventory final
 struct [[nodiscard]] InteractionTriggerInventory final
 {
     InteractionTriggerType type = InteractionTriggerType::Workbench;
+    std::optional<int> value = std::nullopt;
 };
 
 struct [[nodiscard]] DamageMarkerInventory final
 {
     EntityKind originator = {};
     int damage = {};
-    sf::Vector2f impactForceImpulse = {};
+    float impactForce = 0.f;
+    std::optional<sf::Vector2f> impactForceDirectionOverride = std::nullopt;
+    std::map<StatusEffectType, float> statusEffectChances = {};
 };
 
 struct [[nodiscard]] ProjectileInventory final
@@ -222,4 +226,14 @@ struct [[nodiscard]] WeaponInventory final
     {
         activeWeapon = (activeWeapon + 1) % weapons.size();
     }
+};
+
+struct [[nodiscard]] EnemyTag final
+{
+};
+
+struct [[nodiscard]] TimedScript final
+{
+    sf::Time timer = {};
+    std::function<void()> callback;
 };

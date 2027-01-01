@@ -1,7 +1,9 @@
 #include "appstate/AppStateGame.hpp"
+#include "appstate/AppStateNoteReader.hpp"
 #include "appstate/AppStatePause.hpp"
 #include "appstate/AppStateSurvivalGameOver.hpp"
 #include "appstate/AppStateTransitions.hpp"
+#include "appstate/AppStateVendingMachine.hpp"
 #include "appstate/AppStateWeaponModification.hpp"
 #include "appstate/Messaging.hpp"
 
@@ -42,32 +44,32 @@ void AppStateGame::input()
 
 void AppStateGame::update()
 {
-    aiEngine.update(app.time);
-    gameRulesEngine.update(app.time);
-    animationEngine.update(app.time);
-    physicsEngine.update(app.time);
-    particleEngine.update(app.time);
-    renderingEngine.update(app.time);
+    scene.status.gameDuration += app.time.getElapsed();
+
+    systemExecutor.update(app.time);
 
     gameEvents.processEvents(
-        gameRulesEngine,
-        animationEngine,
-        physicsEngine,
+        systemExecutor,
         janitor,
         overloads { [&](event::WorkbenchOpened&)
                     { app.pushState<AppStateWeaponModification>(dic, scene); },
+                    [&](event::NoteOpened& e)
+                    { app.pushState<AppStateNoteReader>(dic, e.noteId); },
+                    [&](event::VendingMachineOpened&)
+                    { app.pushState<AppStateVendingMachine>(dic, scene); },
                     [&](event::WaveEnded&)
-                    {
-                        previousWeaponCount = scene.loadout.weapons.size();
-                        app.pushState<AppStateChooseBonus>(dic, scene);
-                    },
+                    { app.pushState<AppStateChooseBonus>(dic, scene); },
                     [&](auto&&) {} });
     janitor.cleanScene(scene);
 
-    ++scene.tick;
-
     if (scene.status.finished && AppState::hasFocus)
     {
+        boonUnlockEvaluator.evaluatePostGameUnlocks(
+            scene.status.waveBeaten,
+            gameProps.mapIdx,
+            [&](StringId msg)
+            { systemExecutor.get<MessageEngine>().postMessage(msg); });
+
         AppStateTransitions::applyFadeOutThenInTransition<
             AppStateSurvivalGameOver>(
             app,
@@ -79,13 +81,14 @@ void AppStateGame::update()
                 .duration = sf::seconds(1.f),
             }),
             dic,
-            scene.status);
+            scene.status,
+            gameProps.mapIdx);
     }
 }
 
 void AppStateGame::draw()
 {
-    renderingEngine.draw(app.window);
+    systemExecutor.get<RenderingEngine>().draw(app.window);
 }
 
 void AppStateGame::restoreFocusImpl(const std::string& msg)
@@ -101,7 +104,23 @@ void AppStateGame::restoreFocusImpl(const std::string& msg)
             *message);
     }
 
-    gameRulesEngine.evaluateUnlocks(previousWeaponCount);
+    // Prevent escaping from workbench/note reader to pause
+    dic.input.forceRelease(InputKind::PauseButton);
+
+    boonUnlockEvaluator.evaluateUnlocks(
+        scene.status.waveBeaten,
+        gameProps.mapIdx,
+        scene.playerInventory,
+        [&](StringId msg)
+        { systemExecutor.get<MessageEngine>().postMessage(msg); });
+
+    // I don't care anymore about placement of this code
+    if (scene.status.waveBeaten > 14)
+    {
+        systemExecutor.get<AiEngine>().setAttackTicketCount(
+            HARD_ATTACK_TICKET_COUNT);
+    }
+
     sf::Mouse::setPosition(
         sf::Vector2i(app.window.getSize() / 2u),
         app.window.getSfmlWindowContext());

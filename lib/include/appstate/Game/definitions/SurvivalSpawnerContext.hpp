@@ -6,7 +6,7 @@
 
 struct [[nodiscard]] SurvivalSpawnerContext final
 {
-    int wave = 0;
+    int wave = -1;
     int enemiesInCurrentWave = 0;
     int enemiesSpawnedInCurrentWave = 0;
     int enemiesKilledInCurrentWave = 0;

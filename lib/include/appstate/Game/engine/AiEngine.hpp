@@ -1,5 +1,6 @@
 #pragma once
 
+#include "appstate/Game/definitions/GameEvents.hpp"
 #include "appstate/Game/definitions/GameScene.hpp"
 #include "appstate/Game/definitions/NpcBlackboard.hpp"
 #include "appstate/Game/enums/NpcKind.hpp"
@@ -10,7 +11,7 @@
 #include <map>
 
 #ifdef _DEBUG
-#define FSM_LOGGING_ENABLED 1
+// #define FSM_LOGGING_ENABLED 0
 #endif
 
 class [[nodiscard]] AiEngine final
@@ -18,16 +19,14 @@ class [[nodiscard]] AiEngine final
 public:
     AiEngine(GameScene& _scene)
         : scene(_scene)
-        , navMesh(scene.levelMesh.clone())
-        , altNavMesh(scene.altLevelMesh.clone())
 #ifdef FSM_LOGGING_ENABLED
         , logger("ai_log.csv")
 #endif
-        , fsmsByKind(std::array { buildFsmForScuttlebug(*this),
-                                  buildFsmForGreaterScuttlebug(*this),
-                                  buildFsmForBighead(*this),
-                                  buildFsmForBeholder(*this),
-                                  buildFsmForTurretNpc(*this) })
+        , fsmsByKind(std::array { buildFsmForScuttlebug(),
+                                  buildFsmForGreaterScuttlebug(),
+                                  buildFsmForBighead(),
+                                  buildFsmForBeholder(),
+                                  buildFsmForTurretNpc() })
     {
 #ifdef FSM_LOGGING_ENABLED
         for (auto& fsm : fsmsByKind)
@@ -36,91 +35,115 @@ public:
     }
 
 public:
-    void update(const dgm::Time& time);
+    void operator()(const event::ObjectDestroyed& e);
 
-private: // Actions
-    void waitTillAttackFinishes(NpcBlackboard& blackboard);
+    void operator()(const auto&) {}
 
-    void attack(NpcBlackboard& blackboard);
-
-    void moveTowardsWaypoint(NpcBlackboard& blackboard);
-
-    void moveTowardsTarget(NpcBlackboard& blackboard);
-
-    void generateWaypointInFrontOfTarget(NpcBlackboard& blackboard);
-
-    void generateWaypointBehindOfTarget(NpcBlackboard& blackboard);
-
-    void generateWaypointShortestPath(NpcBlackboard& blackboard);
-
-    void generateWaypointForFlyingNpc(NpcBlackboard& blackboard);
-
-    void lookAtTarget(NpcBlackboard& blackboard);
-
-    void choosePlayerAsTarget(NpcBlackboard& blackboard);
-
-    void chooseTargetForEnemyNpc(NpcBlackboard& blackboard);
-
-    void chooseTargetForFriendlyNpc(NpcBlackboard& blackboard);
-
-    void invalidateWaypoint(NpcBlackboard& blackboard);
-
-    void doNothing(NpcBlackboard&) {}
-
-private: // Predicates
-    bool isTargetVisible(const NpcBlackboard& blackboard) const;
-
-    bool isTargetVisibleOnAltMesh(const NpcBlackboard& blackboard) const;
-
-    bool isTargetInMeleeRange(const NpcBlackboard& blackboard) const;
-
-    bool isTargetInShootingRange(const NpcBlackboard& blackboard) const;
-
-    bool isOwnerIdleOrWalking(const NpcBlackboard& blackboard) const;
-
-    bool hasNpcReachedWaypoint(const NpcBlackboard& blackboard) const;
-
-    bool hasValidTarget(const NpcBlackboard& blackboard) const
+    void setAttackTicketCount(int newCount)
     {
-        return blackboard.targetEntity != entt::null
-               && scene.actors.valid(blackboard.targetEntity);
+        scene.attackTickets = newCount;
     }
 
-    bool isTargetVisibleForShooting(const NpcBlackboard& blackboard) const;
+    void update(const dgm::Time& time);
 
-    bool isGunReady(const NpcBlackboard& blackboard) const;
+private:
+    void updateBorrowedAttackTicket(NpcBlackboard& blackboard);
 
-    bool isTargetValidAndVisibleAndInShootingRange(
-        const NpcBlackboard& blackboard) const;
+private: // Actions
+    static void waitTillAttackFinishes(NpcBlackboard& blackboard);
+
+    static void attack(NpcBlackboard& blackboard);
+
+    static void moveTowardsWaypoint(NpcBlackboard& blackboard);
+
+    static void moveTowardsTarget(NpcBlackboard& blackboard);
+
+    static void generateWaypointInFrontOfTarget(NpcBlackboard& blackboard);
+
+    static void generateWaypointBehindOfTarget(NpcBlackboard& blackboard);
+
+    static void generateWaypointShortestPath(NpcBlackboard& blackboard);
+
+    static void generateWaypointForFlyingNpc(NpcBlackboard& blackboard);
+
+    static void lookAtTarget(NpcBlackboard& blackboard);
+
+    static void choosePlayerAsTarget(NpcBlackboard& blackboard);
+
+    static void chooseTargetForEnemyNpc(NpcBlackboard& blackboard);
+
+    static void chooseTargetForFriendlyNpc(NpcBlackboard& blackboard);
+
+    static void invalidateWaypoint(NpcBlackboard& blackboard);
+
+    static void triggerBigheadSelfDestruct(NpcBlackboard& blackboard);
+
+    static void doNothing(NpcBlackboard&) {}
+
+private: // Predicates
+    static bool isTargetVisible(const NpcBlackboard& blackboard);
+
+    static bool isTargetVisibleOnAltMesh(const NpcBlackboard& blackboard);
+
+    static bool isTargetInMeleeRange(const NpcBlackboard& blackboard);
+
+    static bool isTargetInShootingRange(const NpcBlackboard& blackboard);
+
+    static bool isOwnerIdleOrWalking(const NpcBlackboard& blackboard);
+
+    static bool hasNpcReachedWaypoint(const NpcBlackboard& blackboard);
+
+    static bool hasValidTarget(const NpcBlackboard& blackboard)
+    {
+        return blackboard.targetEntity != entt::null
+               && blackboard.scene.actors.valid(blackboard.targetEntity);
+    }
+
+    static bool isTargetVisibleForShooting(const NpcBlackboard& blackboard);
+
+    static bool isGunReady(const NpcBlackboard& blackboard);
+
+    static bool
+    isTargetValidAndVisibleAndInShootingRange(const NpcBlackboard& blackboard);
+
+    static bool enemyOnly_isTargetEligibleForMeleeAttacking(
+        const NpcBlackboard& blackboard);
+
+    static bool enemyOnly_isTargetEligibleForRangedAttacking(
+        const NpcBlackboard& blackboard);
+
+    static bool thereAreNoMoreAttackTickets(const NpcBlackboard&);
+
+    static bool shouldTriggerSelfDestruct(const NpcBlackboard& blackboard);
 
 private: // Utils
-    sf::Vector2f getDirectionToTarget(const NpcBlackboard& blackboard) const;
+    static sf::Vector2f getDirectionToTarget(const NpcBlackboard& blackboard);
 
-    void
+    static void
     moveInDirection(NpcBlackboard& blackboard, const sf::Vector2f& direction);
 
-    void computePathAndUpdateWaypoint(
+    static void computePathAndUpdateWaypoint(
         const sf::Vector2f& targetPosition,
         dgm::WorldNavMesh& navigationMesh,
         NpcBlackboard& blackboard);
 
-    std::optional<entt::entity> chooseTarget(
-        EntityKind eligibleEntityKind, const sf::Vector2f& thisEntityPosition);
+    static std::optional<entt::entity> chooseTarget(
+        EntityKind eligibleEntityKind,
+        const sf::Vector2f& thisEntityPosition,
+        const entt::registry& actors);
 
-    static fsm::Fsm<NpcBlackboard> buildFsmForScuttlebug(AiEngine& self);
+    static fsm::Fsm<NpcBlackboard> buildFsmForScuttlebug();
 
-    static fsm::Fsm<NpcBlackboard> buildFsmForGreaterScuttlebug(AiEngine& self);
+    static fsm::Fsm<NpcBlackboard> buildFsmForGreaterScuttlebug();
 
-    static fsm::Fsm<NpcBlackboard> buildFsmForBighead(AiEngine& self);
+    static fsm::Fsm<NpcBlackboard> buildFsmForBighead();
 
-    static fsm::Fsm<NpcBlackboard> buildFsmForBeholder(AiEngine& self);
+    static fsm::Fsm<NpcBlackboard> buildFsmForBeholder();
 
-    static fsm::Fsm<NpcBlackboard> buildFsmForTurretNpc(AiEngine& self);
+    static fsm::Fsm<NpcBlackboard> buildFsmForTurretNpc();
 
 private:
     GameScene& scene;
-    dgm::WorldNavMesh navMesh;
-    dgm::WorldNavMesh altNavMesh;
 #ifdef FSM_LOGGING_ENABLED
     fsm::CsvLogger logger;
 #endif

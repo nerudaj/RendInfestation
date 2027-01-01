@@ -12,6 +12,7 @@ AppStateMainMenu::AppStateMainMenu(
     dgm::App& app, DependencyContainer& dic) noexcept
     : dgm::AppState(app), dic(dic)
 {
+    srand(static_cast<unsigned>(time(nullptr)));
     buildLayout();
     dic.jukebox.changePlaylist(PLAYLIST.menuSongs);
 }
@@ -57,7 +58,13 @@ void AppStateMainMenu::buildLayout()
                         StringId::ExitButton,
                         [&] { onExit(); },
                         "MainMenu_Button_Exit")
-                    .build())
+                    .build(ButtonListOptions {
+#ifdef ANDROID
+                        .alignment = tgui::HorizontalAlignment::Left,
+#endif
+                        .width = "33%",
+                        .setFirstButtonFocused = true,
+                    }))
             .withNoCornerButtons()
             .build());
 }
@@ -79,7 +86,7 @@ void AppStateMainMenu::onSurvival()
 
 void AppStateMainMenu::onOptions()
 {
-    app.pushState<AppStateOptions>(dic);
+    app.pushState<AppStateOptions>(dic, "invokedFromGame"_false);
 }
 
 void AppStateMainMenu::onExit()

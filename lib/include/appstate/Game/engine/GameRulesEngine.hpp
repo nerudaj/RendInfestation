@@ -1,17 +1,34 @@
 #pragma once
 
-#include "appstate/Game/SurvivalGameDirector.hpp"
 #include "appstate/Game/Types.hpp"
 #include "appstate/Game/definitions/GameEvents.hpp"
 #include "appstate/Game/definitions/GameScene.hpp"
 #include "appstate/Game/definitions/GameTextureAtlas.hpp"
 #include "appstate/Game/enums/WeaponModule.hpp"
+#include "appstate/Game/utility/AudioUtility.hpp"
 #include "audio/SoundPlayer.hpp"
 #include "input/Input.hpp"
 #include "misc/EventQueue.hpp"
 #include "misc/SaveManager.hpp"
 #include "strings/StringProvider.hpp"
 
+/*
+ * NOTE for future me
+ *
+ * All these engines should've been called "systems"
+ * because ecs stands for entity-component-system.
+ *
+ * I do have entities and components relatively
+ * well put together, but engines should've been systems and they should've been
+ * smaller.
+ *
+ * Maybe they could only have templated update methods
+ * to denote what is actually used? But I dunno how to handle events
+ * intelligently.
+ *
+ * Also - put all entites under "entites" folder and namespace instead of
+ * definitions.
+ */
 class [[nodiscard]] GameRulesEngine final
 {
 public:
@@ -19,21 +36,12 @@ public:
         EventQueue<GameEvent>& eventQueue,
         GameScene& scene,
         const GameTextureAtlas& atlas,
-        Input& input,
-        SoundPlayer& player,
-        const StringProvider<StringId>& strings,
-        SaveManager& saveManager) noexcept
-        : eventQueue(eventQueue)
-        , scene(scene)
-        , atlas(atlas)
-        , input(input)
-        , soundPlayer(player)
-        , strings(strings)
-        , saves(saveManager)
+        AudioUtility& audio) noexcept
+        : eventQueue(eventQueue), scene(scene), atlas(atlas), audio(audio)
     {
     }
 
-    GameRulesEngine(GameRulesEngine&&) = delete;
+    GameRulesEngine(GameRulesEngine&&) = default;
     GameRulesEngine(const GameRulesEngine&) = delete;
 
 public:
@@ -49,6 +57,8 @@ public:
 
     void operator()(const event::ProjectileDestroyed& e);
 
+    void operator()(const event::DeathAnimationEnded& e);
+
     void operator()(const event::DoorOpened& e);
 
     void operator()(const event::DoorStartsClosing& e);
@@ -57,32 +67,20 @@ public:
 
     void operator()(const event::ObjectDestroyed& e);
 
-    void operator()(const event::SurvivalSpawnerTimerHit& e);
-
     void operator()(const event::ActorDamaged& e);
 
     void operator()(const event::WaveEnded& e);
 
-    void operator()(const event::PlayerDied& e);
+    void operator()(const event::PlayerKilled& e);
+
+    void operator()(const event::PlayerKilledForGood& e);
 
     void operator()(const auto&) {}
 
 public:
     void update(const dgm::Time& time);
 
-    void updateEntitiesWithInput(const dgm::Time& time);
-
-    void updateTriggers(const dgm::Time& time);
-
-    void updateHealth();
-
-    void evaluateUnlocks(int previousWeaponCount);
-
 private:
-    void updateLifetimes(const dgm::Time& time);
-
-    void updateMessages(const dgm::Time& time);
-
     Weapon& getActiveWeapon(WeaponInventory& inventory) const
     {
         return inventory.weapons[inventory.activeWeapon];
@@ -91,32 +89,17 @@ private:
     void handleProjectileToActorCollision(
         entt::entity projectileIdx, entt::entity actorIdx);
 
-    void createDamageMarkerForProjectile(
-        entt::entity projectile, ProjectileInventory* inventory);
-
     void handleDamageMarkerToActorCollision(
         entt::entity markerIdx, entt::entity actorIdx);
 
     void handleTriggerToActorCollision(
         entt::entity triggerIdx, entt::entity actorIdx);
 
-    void postMessage(StringId messageId, bool updateLedger = true);
-
-    sf::Vector2f pickEnemySpawnPosition() const;
-
-    void playAttenuated(
-        SoundId::IdType soundId,
-        const Collider& collider,
-        SoundChannel channel = SoundChannel::Enemy);
-
-    bool shallGainEmergencyRevive() const noexcept;
-
 private:
     EventQueue<GameEvent>& eventQueue;
     GameScene& scene;
     const GameTextureAtlas& atlas;
-    Input& input;
-    SoundPlayer& soundPlayer;
-    const StringProvider<StringId>& strings;
-    SaveManager& saves;
+    AudioUtility& audio;
+    std::set<entt::entity> perFrameDestroyedProjectileTracker = {};
+    std::set<entt::entity> perFrameDestroyedObjectTracker = {};
 };

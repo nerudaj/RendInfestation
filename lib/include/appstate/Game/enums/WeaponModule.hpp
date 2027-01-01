@@ -11,18 +11,25 @@ enum class [[nodiscard]] WeaponModule
     SpreadBarrel_x4,
     SpreadBarrel_x2,
     CadenceBarrel,
+    Burster,
     Ricochet,
     PassthruAmmo,
     BigBullet,
     Splitter,
+    Homing,
+    Durable,
     Spikes,
     Push,
     Dummy,
     ExplosiveAmmo,
     Turret,
     Zap,
-    ExtraHealth,
+    Freeze,
+    Vampire,
+    Heal,
     ExtraGun,
+    Revive,
+    MaxHealthUpgrade,
     ShatteringRicochet,
     PulseRounds,
     AutomaticShotgun,
@@ -35,10 +42,15 @@ constexpr auto ALLOWED_MODULES = std::array {
     WeaponModule::Ricochet,        WeaponModule::PassthruAmmo,
     WeaponModule::BigBullet,       WeaponModule::Spikes,
     WeaponModule::Splitter,        WeaponModule::Push,
-    WeaponModule::Turret,
+    WeaponModule::Turret,          WeaponModule::Durable,
+    WeaponModule::Freeze,
 };
 
-constexpr auto GOLD_MODULES = std::array {
+constexpr auto VENDOR_MODULES = std::array {
+    WeaponModule::Heal,
+    WeaponModule::MaxHealthUpgrade,
+    WeaponModule::ExtraGun,
+    WeaponModule::Revive,
     WeaponModule::ShatteringRicochet,
     WeaponModule::AutomaticShotgun,
     WeaponModule::PulseRounds,
@@ -64,6 +76,8 @@ static inline StringId getModuleName(WeaponModule module)
         return StringId::WeaponModule_BigBullet;
     case WeaponModule::Splitter:
         return StringId::WeaponModule_Splitter;
+    case WeaponModule::Durable:
+        return StringId::WeaponModule_Durable;
     case WeaponModule::Spikes:
         return StringId::WeaponModule_Spikes;
     case WeaponModule::Push:
@@ -74,10 +88,16 @@ static inline StringId getModuleName(WeaponModule module)
         return StringId::WeaponModule_Turret;
     case WeaponModule::Zap:
         return StringId::WeaponModule_Zap;
-    case WeaponModule::ExtraHealth:
-        return StringId::WeaponModule_ExtraHealth;
+    case WeaponModule::Freeze:
+        return StringId::WeaponModule_Freeze;
+    case WeaponModule::Heal:
+        return StringId::WeaponModule_Heal;
     case WeaponModule::ExtraGun:
         return StringId::WeaponModule_ExtraGun;
+    case WeaponModule::Revive:
+        return StringId::WeaponModule_Revive;
+    case WeaponModule::MaxHealthUpgrade:
+        return StringId::WeaponModule_MaxHealthUpgrade;
     case WeaponModule::ShatteringRicochet:
         return StringId::WeaponModule_ShatteringRicochet;
     case WeaponModule::PulseRounds:
@@ -110,6 +130,8 @@ static inline StringId getModuleDescription(WeaponModule module)
         return StringId::WeaponModuleDesc_BigBullet;
     case WeaponModule::Splitter:
         return StringId::WeaponModuleDesc_Splitter;
+    case WeaponModule::Durable:
+        return StringId::WeaponModuleDesc_Durable;
     case WeaponModule::Spikes:
         return StringId::WeaponModuleDesc_Spikes;
     case WeaponModule::Push:
@@ -120,10 +142,16 @@ static inline StringId getModuleDescription(WeaponModule module)
         return StringId::WeaponModuleDesc_Turret;
     case WeaponModule::Zap:
         return StringId::WeaponModuleDesc_Zap;
-    case WeaponModule::ExtraHealth:
-        return StringId::WeaponModuleDesc_ExtraHealth;
+    case WeaponModule::Freeze:
+        return StringId::WeaponModuleDesc_Freeze;
+    case WeaponModule::Heal:
+        return StringId::WeaponModuleDesc_Heal;
     case WeaponModule::ExtraGun:
         return StringId::WeaponModuleDesc_ExtraGun;
+    case WeaponModule::Revive:
+        return StringId::WeaponModuleDesc_Revive;
+    case WeaponModule::MaxHealthUpgrade:
+        return StringId::WeaponModuleDesc_MaxHealthUpgrade;
     case WeaponModule::ShatteringRicochet:
         return StringId::WeaponModuleDesc_ShatteringRicochet;
     case WeaponModule::PulseRounds:

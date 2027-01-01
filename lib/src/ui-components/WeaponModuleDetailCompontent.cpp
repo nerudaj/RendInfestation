@@ -1,38 +1,74 @@
 #include "ui-components/WeaponModuleDetailComponent.hpp"
 
-tgui::Container::Ptr WeaponModuleDetailComponent::buildLayout()
+namespace Ids
+{
+    constexpr const char* Footer = "Footer";
+}
+
+tgui::Container::Ptr WeaponModuleDetailComponent::buildLayout(
+    std::optional<std::function<tgui::Container::Ptr(void)>> buildFooterLayout)
 {
     auto&& panel = tgui::Panel::create();
     panel->setRenderer(
         tgui::Theme::getDefault()->getRenderer("AllCornersPanel"));
     panel->getRenderer()->setPadding({ 20.f, 20.f });
 
+    if (buildFooterLayout)
+    {
+        auto&& footer =
+            tgui::Group::create({ "100%", dic.sizer.getBaseContainerHeight() });
+
+        TguiHelper::alignInParent(
+            footer,
+            tgui::HorizontalAlignment::Left,
+            tgui::VerticalAlignment::Bottom);
+
+        tgui::Container::Ptr footerContent = (*buildFooterLayout)();
+        footer->add(footerContent);
+        panel->add(footer, Ids::Footer);
+    }
+
     auto&& nameGroup = WidgetBuilder::createRow(dic.sizer);
-    panel->add(nameGroup, "WeaponModuleDetailNameGroup");
     nameGroup->add(
         WidgetBuilder::createTextLabel("", dic.sizer, "justify"_true),
         "WeaponModuleDetailName");
 
     auto&& imageGroup = tgui::Group::create({ "100%", "40%" });
     imageGroup->setPosition({ "0%", "WeaponModuleDetailNameGroup.height" });
-    panel->add(imageGroup, "WeaponModuleDetailImageGroup");
     auto&& imagePanel = tgui::Panel::create({ "height", "80%" });
     TguiHelper::centerInParent(imagePanel);
     imageGroup->add(imagePanel, "WeaponModuleDetailImage");
 
-    auto&& descriptionPanel = tgui::ScrollablePanel::create(
-        { "100%",
-          "100% - WeaponModuleDetailNameGroup.height - "
-          "WeaponModuleDetailImageGroup.height" });
+    auto&& descriptionPanel =
+        WidgetBuilder::createContainer<tgui::ScrollablePanel>(
+            { "100%",
+              "100% - WeaponModuleDetailNameGroup.height - "
+              "WeaponModuleDetailImageGroup.height" },
+            dic.sizer);
     TguiHelper::alignInParent(
         descriptionPanel,
         tgui::HorizontalAlignment::Left,
         tgui::VerticalAlignment::Bottom);
-    descriptionPanel->getRenderer()->setPadding({ 20.f, 20.f });
-    panel->add(descriptionPanel);
+    descriptionPanel->getRenderer()->setPadding({ 10.f, 10.f });
 
     auto&& description = WidgetBuilder::createTextLabel("", dic.sizer);
     descriptionPanel->add(description, "WeaponModuleDetailDescription");
+
+    if (buildFooterLayout)
+    {
+        auto&& contentGroup = tgui::Group::create(
+            { "100%", uni::format("100% - {}.height", Ids::Footer).c_str() });
+        contentGroup->add(nameGroup, "WeaponModuleDetailNameGroup");
+        contentGroup->add(imageGroup, "WeaponModuleDetailImageGroup");
+        contentGroup->add(descriptionPanel);
+        panel->add(contentGroup);
+    }
+    else
+    {
+        panel->add(nameGroup, "WeaponModuleDetailNameGroup");
+        panel->add(imageGroup, "WeaponModuleDetailImageGroup");
+        panel->add(descriptionPanel);
+    }
 
     return panel;
 }

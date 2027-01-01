@@ -5,6 +5,7 @@
 #include "appstate/Game/definitions/NpcBlackboard.hpp"
 #include "appstate/Game/definitions/ParticleSystemConstants.hpp"
 #include "appstate/Game/definitions/PropConstants.hpp"
+#include "appstate/Game/definitions/StatusEffect.hpp"
 #include "appstate/Game/input/NpcInput.hpp"
 #include "appstate/Game/input/PlayerInput.hpp"
 #include "types/SemanticTypes.hpp"
@@ -97,6 +98,7 @@ entt::entity ActorBuilder::createPlayerLegs(
 entt::entity ActorBuilder::createNpc(
     entt::registry& actors,
     const sf::Vector2f& spawnPosition,
+    GameScene& scene,
     const SkinType skin,
     const GameTextureAtlas& atlas)
 {
@@ -143,6 +145,7 @@ entt::entity ActorBuilder::createNpc(
     actors.emplace<NpcBlackboard>(
         entity,
         NpcBlackboard {
+            .scene = scene,
             .ownerEntity = entity,
             .input = dynamic_cast<NpcInput&>(*underlyingInput),
             .kind = config.npcKind,
@@ -191,18 +194,6 @@ entt::entity ActorBuilder::createProp(
 
     if (propDef.animationStateName == "workbench")
     {
-        const auto triggerHalf =
-            sf::Vector2f { collider.getRadius(), collider.getRadius() };
-        auto trigger = actors.create();
-        actors.emplace<Collider>(
-            trigger,
-            dgm::Rect(collider.getPosition() - triggerHalf, triggerHalf * 2.f),
-            ColliderOptions {
-                .reportActorCollisions = true,
-                .nonblocking = true,
-            });
-        actors.emplace<InteractionTriggerInventory>(
-            trigger, InteractionTriggerType::Workbench);
     }
 
     if (propDef.health)
@@ -213,38 +204,29 @@ entt::entity ActorBuilder::createProp(
     return entity;
 }
 
-void ActorBuilder::destroyProp(entt::registry& actors, entt::entity entity)
+entt::entity ActorBuilder::createInteractionTrigger(
+    entt::registry& actors,
+    entt::entity anchorEntity,
+    InteractionTriggerType triggerType,
+    std::optional<int> value)
 {
-    auto& skin = actors.get<Skin>(entity);
-    if (skin.animation.getStateName() == "cactus-pot")
-    {
-        actors.remove<Health>(entity);
+    auto&& collider = actors.get<Collider>(anchorEntity);
 
-        auto& collider = actors.get<Collider>(entity);
-        collider.options.semighost = SEMIGHOST_PROJECTILE;
-        skin.animation.setState("cactus-pot-destroyed", "looping"_true);
+    const auto triggerHalf =
+        sf::Vector2f { collider.getRadius(), collider.getRadius() };
+    auto trigger = actors.create();
 
-        createParticleSystem(
-            actors,
-            collider.getPosition(),
-            sf::Vector2f { 1.f, 0.f },
-            ParticleSystemKind::CactusSpatter);
-    }
-    else if (skin.animation.getStateName() == "tree")
-    {
-        actors.remove<Health>(entity);
+    actors.emplace<Collider>(
+        trigger,
+        dgm::Rect(collider.getPosition() - triggerHalf, triggerHalf * 2.f),
+        ColliderOptions {
+            .reportActorCollisions = true,
+            .nonblocking = true,
+        });
 
-        auto& collider = actors.get<Collider>(entity);
-        collider.options.nonblocking = true;
-        collider.options.disabled = true;
-        skin.animation.setState("tree-destroyed", "looping"_true);
+    actors.emplace<InteractionTriggerInventory>(trigger, triggerType, value);
 
-        createParticleSystem(
-            actors,
-            collider.getPosition(),
-            sf::Vector2f { 1.f, 0.f },
-            ParticleSystemKind::CactusSpatter);
-    }
+    return trigger;
 }
 
 entt::entity ActorBuilder::createProjectile(
@@ -319,6 +301,12 @@ entt::entity ActorBuilder::createProjectile(
         actors.emplace<Interval>(
             entity, Interval { .delay = sf::milliseconds(30) });
     }
+
+    if (weapon.defaultProjectileInventory.traits & ProjectileTraits::Freezing)
+    {
+        actors.emplace<StatusEffectFrozen>(entity, StatusEffectFrozen { 0.f });
+    }
+
     return entity;
 }
 
@@ -326,6 +314,7 @@ entt::entity ActorBuilder::createTurret(
     entt::registry& actors,
     const sf::Vector2f& origin,
     const GameTextureAtlas& atlas,
+    GameScene& scene,
     const ProjectileInventory& inventory)
 {
     auto entity = actors.create();
@@ -386,6 +375,7 @@ entt::entity ActorBuilder::createTurret(
     actors.emplace<NpcBlackboard>(
         entity,
         NpcBlackboard {
+            .scene = scene,
             .ownerEntity = entity,
             .input = dynamic_cast<NpcInput&>(*underlyingInput),
             .kind = NpcKind::Turret,
@@ -395,60 +385,6 @@ entt::entity ActorBuilder::createTurret(
     actors.get<Skin>(entity).animation.setState("spawn", "looping"_false);
 
     return entity;
-}
-
-void ActorBuilder::shatterProjectile(
-    entt::registry& actors, entt::entity projectile)
-{
-    auto body = actors.get<PhysicsBody>(projectile);
-    auto skin = actors.get<Skin>(projectile);
-    skin.scale *= 0.5f;
-    auto inventory = actors.get<ProjectileInventory>(projectile);
-
-    inventory.damage /= 2;
-    inventory.traits = inventory.traits - ProjectileTraits::SplitOnHit;
-
-    auto collider = actors.get<Collider>(projectile);
-    collider.options.disabled = true; // gets reenabled via TimedScript
-    auto&& newEntities = std::vector<entt::entity>();
-    body.forward = body.forward.rotatedBy(sf::degrees(45));
-
-    for (auto&& _ : std::views::iota(0u, 4u))
-    {
-        auto entity = actors.create();
-        actors.emplace<Collider>(entity, collider);
-
-        body.forward = body.forward.rotatedBy(sf::degrees(90));
-        actors.emplace<PhysicsBody>(entity, body);
-
-        actors.emplace<Lifetime>(entity, actors.get<Lifetime>(projectile));
-        actors.emplace<ZIndex>(entity, actors.get<ZIndex>(projectile));
-        actors.emplace<Skin>(entity, skin);
-        actors.emplace<ProjectileInventory>(entity, inventory);
-
-        if (auto interval = actors.try_get<Interval>(projectile))
-        {
-            actors.emplace<Interval>(entity, *interval);
-        }
-
-        newEntities.push_back(entity);
-    }
-
-    // Re-enable colliders after some time
-    auto future = actors.create();
-    actors.emplace<TimedScript>(
-        future,
-        sf::seconds(0.1f),
-        [entities = newEntities, &actors]
-        {
-            for (auto&& entity : entities)
-            {
-                auto&& collider = actors.try_get<Collider>(entity);
-                if (!collider) continue;
-
-                collider->options.disabled = false;
-            }
-        });
 }
 
 entt::entity ActorBuilder::createDamageMarker(
@@ -471,80 +407,27 @@ entt::entity ActorBuilder::createDamageMarker(
             .reportActorCollisions = true,
             .nonblocking = true,
         });
+
+    decltype(DamageMarkerInventory::statusEffectChances) statusEffectChances;
+    if (inventory.traits & ProjectileTraits::Freezing)
+    {
+        statusEffectChances[StatusEffectType::Frost] = FREEZE_CHANCE;
+    }
+
+    const bool isExplosive = inventory.traits & ProjectileTraits::Explosive;
+
     actors.emplace<DamageMarkerInventory>(
         entity,
         DamageMarkerInventory {
             .originator = inventory.originator,
             .damage = inventory.damage,
-            .impactForceImpulse = projectileDirection * pushForce,
+            .impactForce = pushForce,
+            .impactForceDirectionOverride =
+                isExplosive ? std::nullopt
+                            : std::make_optional(projectileDirection),
+            .statusEffectChances = std::move(statusEffectChances),
         });
     actors.emplace<Lifetime>(entity, sf::Time::Zero);
-
-    return entity;
-}
-
-entt::entity ActorBuilder::createEffect(
-    entt::registry& actors,
-    const sf::Vector2f& origin,
-    const EffectType type,
-    const GameTextureAtlas& atlas,
-    const float scale)
-{
-    auto entity = actors.create();
-
-    actors.emplace<Collider>(
-        entity,
-        dgm::Circle(origin, 1.f),
-        ColliderOptions {
-            .disabled = true,
-        });
-
-    if (type == EffectType::BulletDeath)
-    {
-        actors.emplace<Skin>(
-            entity,
-            Skin {
-                .kind = EntityKind::Effect,
-                .skinType = SkinType::BigBullet,
-                .animation = dgm::Animation(
-                    atlas.getSkinAnimationStates(SkinType::BigBullet),
-                    BASE_ANIMATION_FPS),
-            });
-    }
-    else if (type == EffectType::Explosion)
-    {
-        actors.emplace<Skin>(
-            entity,
-            Skin {
-                .kind = EntityKind::Effect,
-                .skinType = SkinType::Explosion,
-                .animation = dgm::Animation(
-                    atlas.getSkinAnimationStates(SkinType::Explosion),
-                    BASE_ANIMATION_FPS),
-                .scale = scale,
-            });
-    }
-    else if (type == EffectType::FireballDecay)
-    {
-        actors.emplace<Skin>(
-            entity,
-            Skin {
-                .kind = EntityKind::Effect,
-                .skinType = SkinType::Fireball,
-                .animation = dgm::Animation(
-                    atlas.getSkinAnimationStates(SkinType::Fireball),
-                    BASE_ANIMATION_FPS),
-                .scale = scale,
-            });
-    }
-    else
-    {
-        assert(false && "Invalid effect type");
-    }
-
-    actors.emplace<ZIndex>(entity, ZINDEX_PROJECTILES);
-    auto&& animation = actors.get<Skin>(entity).animation;
-    animation.setState(DEATH_ANIMATION_STATE, "looping"_false);
 
     return entity;
 }

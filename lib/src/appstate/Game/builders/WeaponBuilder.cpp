@@ -84,12 +84,21 @@ WeaponBuilder::createWeaponModuleTransformer(WeaponModule module)
             return props;
         };
 
+    case Durable:
+        // this is on purpose, must be handled as a last module
+        return std::identity {};
+
     case Spikes:
         return [](WeaponProperties props)
         {
+            static_assert(PassthruAmmo < Spikes);
+
             props.projectileSpeed /= 2.f;
             props.kickback += 50.f;
-            props.projectileSkin = SkinType::Spikes;
+            props.projectileSkin =
+                props.projectileTraits & ProjectileTraits::Passthru
+                    ? SkinType::Forcefield
+                    : SkinType::Spikes;
             props.projectileTraits =
                 props.projectileTraits | ProjectileTraits::Shrapnels;
             props.spread *= 4;
@@ -111,9 +120,13 @@ WeaponBuilder::createWeaponModuleTransformer(WeaponModule module)
     case ExplosiveAmmo:
         return [](WeaponProperties props)
         {
+            static_assert(PassthruAmmo < ExplosiveAmmo);
+            static_assert(Spikes < ExplosiveAmmo);
+
             const bool isPassthru =
                 props.projectileTraits & ProjectileTraits::Passthru;
-            const bool isSpikes = props.projectileSkin == SkinType::Spikes;
+            const bool isSpikes =
+                props.projectileTraits & ProjectileTraits::Shrapnels;
 
             props.projectileTraits =
                 props.projectileTraits | ProjectileTraits::Explosive;
@@ -149,11 +162,30 @@ WeaponBuilder::createWeaponModuleTransformer(WeaponModule module)
             return props;
         };
 
-    case ShatteringRicochet:
+    case Freeze:
         return [](WeaponProperties props)
         {
             props.projectileTraits =
+                props.projectileTraits | ProjectileTraits::Freezing;
+            return props;
+        };
+
+    case ShatteringRicochet:
+        return [](WeaponProperties props)
+        {
+            static_assert(Ricochet < ShatteringRicochet);
+            props.projectileTraits =
                 props.projectileTraits | ProjectileTraits::ShrapnellingBounce;
+            if (props.projectileTraits & ProjectileTraits::Bouncy)
+            {
+                props.projectileTraits =
+                    props.projectileTraits | ProjectileTraits::ChargeOnBounce;
+            }
+            else
+            {
+                props.projectileTraits =
+                    props.projectileTraits | ProjectileTraits::Bouncy;
+            }
             return props;
         };
 
@@ -183,6 +215,8 @@ WeaponBuilder::createWeaponModuleTransformer(WeaponModule module)
             return props;
         };
     }
+
+    return std::identity {};
 }
 
 Weapon WeaponBuilder::createWeapon(EntityKind ownerKind, WeaponConfig config)
@@ -202,6 +236,12 @@ Weapon WeaponBuilder::createWeapon(EntityKind ownerKind, WeaponConfig config)
         {
             properties = createWeaponModuleTransformer(module)(properties);
         }
+    }
+
+    if (uni::ranges::contains(config.modules, WeaponModule::Durable))
+    {
+        properties.projectileLifetime =
+            sf::seconds(properties.projectileLifetime.asSeconds() * 3u);
     }
 
     return Weapon {
@@ -278,7 +318,22 @@ Weapon WeaponBuilder::createEnemyWeapon(int damage, EnemyWeaponKind weaponKind)
                     .originator = EntityKind::Npc,
                 },
         };
-    case BounceBall:
+    case SelfDestruct:
+        return Weapon {
+            .soundId = SoundId::BehemothAttack,
+            .cooldownBase = sf::seconds(1.f),
+            .projectileLifetime = sf::Time::Zero,
+            .kickback = 0.f,
+            .projectileSpeed = 0.f,
+            .projectileSkin = SkinType::Fireball,
+            .defaultProjectileInventory =
+                ProjectileInventory {
+                    .damage = damage,
+                    .traits = ProjectileTraits::Explosive,
+                    .originator = EntityKind::Npc,
+                },
+        };
+    /*case BounceBall:
         return Weapon {
             .soundId = SoundId::BigheadRangedAttack,
             .cooldownBase = sf::seconds(1.5f),
@@ -292,7 +347,7 @@ Weapon WeaponBuilder::createEnemyWeapon(int damage, EnemyWeaponKind weaponKind)
                     .traits = ProjectileTraits::Bouncy,
                     .originator = EntityKind::Npc,
                 },
-        };
+        };*/
     case Fireball:
         return Weapon {
             .soundId = SoundId::BehemothAttack,
@@ -308,4 +363,7 @@ Weapon WeaponBuilder::createEnemyWeapon(int damage, EnemyWeaponKind weaponKind)
                 },
         };
     }
+
+    assert(false);
+    return Weapon {};
 }

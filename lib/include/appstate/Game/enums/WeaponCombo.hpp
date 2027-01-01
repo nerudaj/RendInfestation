@@ -7,12 +7,16 @@ enum class [[nodiscard]] WeaponCombo
 {
     None,
     Random,
-    Sweeper,   // Push + Big + Passthru
-    Landmine,  // Spikes + Explosive + Shotgun x2
-    Fragshot,  // Spikes + Splitter + Shotgun x4
-    Painless,  // Cadence + Shotgun x2 + Bounce
-    WorstEver, // Spikes + Explosive + Passthru
-    Tower,     // Turret + Cadence + Push
+    Sweeper,    // Push + Big + Passthru
+    Landmine,   // Spikes + Explosive + Shotgun x2
+    Fragshot,   // Spikes + Splitter + Shotgun x4
+    Painless,   // Cadence + Shotgun x2 + Bounce
+    WorstEver,  // Spikes + Explosive + Passthru
+    Tower,      // Turret + Cadence + Freeze
+    Forcefield, // Spikes + Passtru + Push
+    // Note: below are combos only unlockable after unlocking gold modules
+    ChaosGun,    // Bounce + Splitter + Shattering Ricochet
+    Obliterator, // Automatic Shotgun + Shattering Ricochet + Pulse Rounds
 };
 
 NLOHMANN_JSON_SERIALIZE_ENUM(
@@ -26,6 +30,9 @@ NLOHMANN_JSON_SERIALIZE_ENUM(
         { WeaponCombo::Painless, "painless" },
         { WeaponCombo::WorstEver, "worst" },
         { WeaponCombo::Tower, "tower" },
+        { WeaponCombo::Forcefield, "forcefield" },
+        { WeaponCombo::ChaosGun, "chaos" },
+        { WeaponCombo::Obliterator, "obliterator" },
     });
 
 static inline StringId getWeaponComboName(const WeaponCombo combo)
@@ -50,7 +57,15 @@ static inline StringId getWeaponComboName(const WeaponCombo combo)
         return StringId::StartingWeapon_WorstEver;
     case Tower:
         return StringId::StartingWeapon_Tower;
+    case Forcefield:
+        return StringId::StartingWeapon_Forcefield;
+    case ChaosGun:
+        return StringId::StartingWeapon_ChaosGun;
+    case Obliterator:
+        return StringId::StartingWeapon_Obliterator;
     default:
         assert(false);
     }
+
+    return StringId::Placeholder;
 }

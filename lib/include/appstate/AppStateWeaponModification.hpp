@@ -14,6 +14,8 @@ public:
     AppStateWeaponModification(
         dgm::App& app, DependencyContainer& dic, GameScene& scene);
 
+    ~AppStateWeaponModification();
+
 public:
     void input() override;
     void update() override;
@@ -29,12 +31,12 @@ private:
 
     std::array<WeaponModule, 3>& getCurrentLoadout()
     {
-        return scene.loadout.weapons[currentWeaponIdx].modules;
+        return scene.playerInventory.loadout.weapons[currentWeaponIdx].modules;
     }
 
     const std::array<WeaponModule, 3>& getCurrentLoadout() const
     {
-        return scene.loadout.weapons[currentWeaponIdx].modules;
+        return scene.playerInventory.loadout.weapons[currentWeaponIdx].modules;
     }
 
     const tgui::Texture& getWeaponModuleTexture(const WeaponModule module) const
@@ -43,7 +45,6 @@ private:
             uni::format("ModuleIcon-{}", std::to_underlying(module)));
     }
 
-    void onResume();
     void onBack();
     void onModSelected();
     void onClearLoadout(size_t loadoutIdx);

@@ -1,5 +1,3 @@
-cmake_minimum_required ( VERSION 3.26 )
-
 configure_file (
 	"${CMAKE_CURRENT_SOURCE_DIR}/resources.rc.in"
 	"${CMAKE_CURRENT_BINARY_DIR}/resources.rc"
@@ -23,10 +21,5 @@ set_target_properties ( ${PROJECT_NAME} PROPERTIES
 
 # Packaging
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION bin )
+install(FILES $<TARGET_RUNTIME_DLLS:${PROJECT_NAME}> DESTINATION bin)
 
-file ( GLOB DLLS "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIG>/*.dll" )
-
-install (
-	FILES       ${DLLS}
-	DESTINATION "bin"
-)

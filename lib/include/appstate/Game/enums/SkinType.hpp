@@ -15,21 +15,17 @@ enum class [[nodiscard]] SkinType : unsigned char
 
     // Projectiles
     SmallBullet,
-    BigBullet,
     Landmine,
     Hyperbeam,
     Spikes,
-    PinkFireball,
     Fireball,
     Rocket,
     Freeze,
     TurretSpawner,
+    Forcefield,
 
     // Props
     Prop,
-
-    // Effects
-    Explosion,
 
     // Door
     DoorHorizontal,

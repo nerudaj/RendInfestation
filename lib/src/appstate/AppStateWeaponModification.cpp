@@ -16,13 +16,18 @@ AppStateWeaponModification::AppStateWeaponModification(
     dgm::App& app, DependencyContainer& dic, GameScene& scene)
     : dgm::AppState(
           app,
-          {
+          dgm::AppStateConfig {
               .shouldDrawUnderlyingState = true,
           })
     , dic(dic)
     , scene(scene)
 {
     buildLayout();
+}
+
+AppStateWeaponModification::~AppStateWeaponModification()
+{
+    scene.updatePlayerLoadout();
 }
 
 void AppStateWeaponModification::input()
@@ -40,29 +45,36 @@ void AppStateWeaponModification::draw()
 
 void AppStateWeaponModification::buildLayout()
 {
-    auto&& hbox = tgui::HorizontalLayout::create();
+#ifdef ANDROID
+    auto&& box = tgui::HorizontalLayout::create({ "90%", "80%" });
+#else
+    auto&& box = tgui::VerticalLayout::create({ "50%", "80%" });
+#endif
+
+    TguiHelper::centerInParent(box);
 
     auto&& weapon1Panel = buildLoadoutPanel(0);
     auto&& weapon2Panel = buildLoadoutPanel(1);
 
-    hbox->add(weapon1Panel);
-    hbox->addSpace(0.05f);
-    hbox->add(weapon2Panel);
+    box->add(weapon1Panel);
+    box->addSpace(0.05f);
+    box->add(weapon2Panel);
 
     dic.gui.rebuildWith(
         dic.guiBuilderFactory.createSimpleLayoutBuilder()
             .withNoBackground()
             .withNoTitle()
-            .withContent(hbox)
+            .withContent(box)
             .withNoBottomLeftButton()
-            .withBottomRightButton(StringId::Apply, [&] { onResume(); })
+            .withBottomRightButton(StringId::Back, [&] { onBack(); })
             .build());
 }
 
 tgui::Container::Ptr
 AppStateWeaponModification::buildLoadoutPanel(size_t loadoutIdx)
 {
-    const bool locked = scene.loadout.weapons.size() <= loadoutIdx;
+    const bool locked =
+        scene.playerInventory.loadout.weapons.size() <= loadoutIdx;
 
     auto&& panel = tgui::Panel::create();
     panel->getRenderer()->setPadding({ 20.f, 20.f });
@@ -94,30 +106,16 @@ AppStateWeaponModification::buildLoadoutPanel(size_t loadoutIdx)
     // === module select buttons ===
     auto&& buttonHbox = tgui::HorizontalLayout::create(
         { "100%", 3 * dic.sizer.getBaseContainerHeight() });
-    buttonHbox->setPosition({ "0%", "100% - height - ClearButton.height" });
+    buttonHbox->setPosition({ "0%", "50% - height / 2" });
 
     for (auto idx : std::views::iota(0u, 3u))
     {
-        const auto module = scene.loadout.weapons[loadoutIdx].modules[idx];
+        const auto module =
+            scene.playerInventory.loadout.weapons[loadoutIdx].modules[idx];
         buttonHbox->add(buildButtonForSelectingModule(module, idx, loadoutIdx));
     }
 
     panel->add(buttonHbox, "ModuleButtonsHbox");
-
-    // === image ===
-    auto&& imageGroup = tgui::Group::create(
-        { "100%",
-          "100% - WeaponTitle.height - ModuleButtonsHbox.height - "
-          "ClearButton.height" });
-    imageGroup->setPosition({ "0%", "WeaponTitle.height" });
-
-    auto&& imagePanel = tgui::Panel::create({ "height * 16 / 9", "80%" });
-    TguiHelper::centerInParent(imagePanel);
-    imagePanel->getRenderer()->setTextureBackground(
-        dic.resmgr.get<tgui::Texture>("placeholder16_9.png"));
-    imageGroup->add(imagePanel);
-
-    panel->add(imageGroup);
 
     return panel;
 }
@@ -148,17 +146,10 @@ tgui::Container::Ptr AppStateWeaponModification::buildButtonForSelectingModule(
     return wrapper;
 }
 
-void AppStateWeaponModification::onResume()
-{
-    scene.updatePlayerLoadout();
-    restoreGuiViewport();
-    app.popState(Messaging::serialize<PopIfNotGame>());
-}
-
 void AppStateWeaponModification::onBack()
 {
     restoreGuiViewport();
-    app.popState();
+    app.popState(Messaging::serialize<PopIfNotGame>());
 }
 
 void AppStateWeaponModification::onModSelected()
@@ -167,13 +158,15 @@ void AppStateWeaponModification::onModSelected()
         std::ref(dic),
         std::cref(scene),
         std::ref(selectedModule),
-        scene.loadout.weapons[selectedLoadoutIdx].modules[selectedModuleIdx]);
+        scene.playerInventory.loadout.weapons[selectedLoadoutIdx]
+            .modules[selectedModuleIdx]);
 }
 
 void AppStateWeaponModification::onClearLoadout(size_t loadoutIdx)
 {
-    assert(scene.loadout.weapons.size() > loadoutIdx);
-    for (auto& module : scene.loadout.weapons[loadoutIdx].modules)
+    assert(scene.playerInventory.loadout.weapons.size() > loadoutIdx);
+    for (auto& module :
+         scene.playerInventory.loadout.weapons[loadoutIdx].modules)
         module = WeaponModule::None;
     dic.soundPlayer.playPovSound(SoundId::UiModUninstall);
     buildLayout();
@@ -189,8 +182,8 @@ void AppStateWeaponModification::restoreFocusImpl(const std::string&)
 {
     if (selectedModule)
     {
-        scene.loadout.weapons[selectedLoadoutIdx].modules[selectedModuleIdx] =
-            *selectedModule;
+        scene.playerInventory.loadout.weapons[selectedLoadoutIdx]
+            .modules[selectedModuleIdx] = *selectedModule;
         buildLayout();
     }
 }
