@@ -29,7 +29,6 @@ public:
         const GameModeProperties& gameProps)
         : dgm::AppState(app)
         , dic(dic)
-        , atlas(atlas)
         , scene(scene)
         , audioUtility(scene, dic.soundPlayer)
         , systemExecutor(
@@ -40,7 +39,7 @@ public:
               EntityInputEngine(scene, gameEvents),
               GameRulesEngine(gameEvents, scene, atlas, audioUtility),
               TriggerUpdateEngine(scene, gameEvents),
-              AnimationEngine(scene, gameEvents, atlas),
+              AnimationEngine(scene, gameEvents),
               PhysicsEngine(scene, gameEvents),
               ParticleEngine(scene),
               LifetimeEngine(scene, gameEvents, atlas),
@@ -81,7 +80,6 @@ private:
 
 private:
     DependencyContainer& dic;
-    const GameTextureAtlas& atlas;
     GameScene& scene;
     EventQueue<GameEvent> gameEvents;
     AudioUtility audioUtility;

@@ -53,7 +53,7 @@ struct [[nodiscard]] PlayerInventory final
 
 struct [[nodiscard]] GameScene final
 {
-    GameStatus status;
+    GameStatus status = {};
     entt::registry actors;
     entt::entity playerEntity;
     entt::entity playerEntityLower;
@@ -67,7 +67,7 @@ struct [[nodiscard]] GameScene final
     std::vector<sf::Vector2f> enemySpawns;
     const std::vector<LightSource> lights;
     std::optional<SurvivalSpawnerContext> survivalContext = std::nullopt;
-    HudMessage hudMessage;
+    HudMessage hudMessage = {};
     std::optional<InteractionTriggerInventory> interactionTrigger =
         std::nullopt;
     PlayerInventory playerInventory;

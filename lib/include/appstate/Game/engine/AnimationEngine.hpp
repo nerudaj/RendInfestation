@@ -10,9 +10,8 @@ class [[nodiscard]] AnimationEngine final
 public:
     AnimationEngine(
         GameScene& scene,
-        EventQueue<GameEvent>& eventQueue,
-        const GameTextureAtlas& atlas)
-        : scene(scene), eventQueue(eventQueue), atlas(atlas)
+        EventQueue<GameEvent>& eventQueue)
+        : scene(scene), eventQueue(eventQueue)
     {
     }
 
@@ -41,5 +40,4 @@ public:
 private:
     GameScene& scene;
     EventQueue<GameEvent>& eventQueue;
-    const GameTextureAtlas& atlas;
 };

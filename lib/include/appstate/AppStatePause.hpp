@@ -9,14 +9,13 @@ class [[nodiscard]] AppStatePause final : public dgm::AppState
 {
 public:
     AppStatePause(
-        dgm::App& app, DependencyContainer& dic, GameScene& scene) noexcept
+        dgm::App& app, DependencyContainer& dic) noexcept
         : dgm::AppState(
               app,
               dgm::AppStateConfig {
                   .shouldDrawUnderlyingState = true,
               })
         , dic(dic)
-        , scene(scene)
     {
         buildLayout();
     }
@@ -36,5 +35,4 @@ private:
 
 private:
     DependencyContainer& dic;
-    GameScene& scene;
 };

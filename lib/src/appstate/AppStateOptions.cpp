@@ -9,7 +9,6 @@
 #include "types/Overloads.hpp"
 #include <ranges>
 
-const tgui::Color CONTENT_BGCOLOR = tgui::Color(255, 255, 255, 64);
 constexpr const char* TABS_ID = "Options_Tabs";
 constexpr const char* OPTIONS_PANEL_ID = "Options_Panel";
 

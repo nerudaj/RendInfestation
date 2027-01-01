@@ -1,8 +1,5 @@
 #include "appstate/Game/engine/RenderingEngine.hpp"
 #include "appstate/Game/definitions/Constants.hpp"
-#include "appstate/Game/enums/Hud.hpp"
-#include "gui/Icon.hpp"
-#include "misc/Finally.hpp"
 #include <cmath>
 
 RenderingEngine::RenderingEngine(
@@ -16,8 +13,6 @@ RenderingEngine::RenderingEngine(
     , atlas(atlas)
     , settings(settings)
     , touchController(touchController)
-    , strings(strings)
-    , resmgr(resmgr)
     , hudCamera(
           sf::FloatRect { { 0.f, 0.f }, { 1.f, 1.f } },
           INTERNAL_GAME_RESOLUTION)
@@ -29,7 +24,6 @@ RenderingEngine::RenderingEngine(
     , pipeline(atlas.atlas.getTexture())
     , lightPipeline(atlas.atlas.getTexture(), sf::BlendAdd)
     , tilesClip(atlas.atlas.getClip(atlas.tilesLocation))
-    , iconsClip(atlas.atlas.getClip(atlas.iconsLocation))
 {
     resmgr.getMutable<sf::Font>(FONT_NAME).setSmooth(false);
 }
@@ -69,7 +63,7 @@ void RenderingEngine::draw(dgm::Window& window)
     if (renderAnyTouchControls)
     {
         window.setViewFromCamera(touchInputCamera);
-        hudRenderer.renderTouchControls(window, settings.input.showTouchControls);
+        hudRenderer.renderTouchControls(window, touchController, settings.input.showTouchControls);
     }
 }
 

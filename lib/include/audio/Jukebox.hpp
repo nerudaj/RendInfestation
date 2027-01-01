@@ -58,8 +58,8 @@ private:
 
     struct [[nodiscard]] JukeboxCommand final
     {
-        JukeboxCommandKind kind;
-        std::vector<std::string> data;
+        JukeboxCommandKind kind = {};
+        std::vector<std::string> data = {};
     };
 
 private:

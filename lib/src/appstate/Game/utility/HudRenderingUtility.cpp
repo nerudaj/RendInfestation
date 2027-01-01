@@ -1,11 +1,13 @@
 #include "appstate/Game/utility/HudRenderingUtility.hpp"
 #include "appstate/Game/enums/Hud.hpp"
+#include "gui/Icon.hpp"
+#include "misc/Finally.hpp"
 #include <format>
 #include <ranges>
 
 void HudRenderingUtility::renderHud(dgm::Window& window)
 {
-    const bool hasTwoWeapons = scene.playerInventory.loadout.weapons.size() == 1;
+    const bool hasTwoWeapons = scene.playerInventory.loadout.weapons.size() == 2;
     const auto hudOrigin =
         sf::Vector2f { INTERNAL_GAME_RESOLUTION.x - hudClip.getFrameSize().x,
                        0.f };
@@ -28,8 +30,10 @@ void HudRenderingUtility::renderInteractPrompt(
         window.draw(text);
 }
 
-void RenderingEngine::renderTouchControls(
-    dgm::Window& window, const bool renderAllTouchControls)
+void HudRenderingUtility::renderTouchControls(
+    dgm::Window& window,
+    const TouchController& touchController,
+    const bool renderAllTouchControls)
 {
     [[maybe_unused]] auto&& finally =
         Finally([this] { hudSprite.setScale({ 1.f, 1.f }); });
@@ -87,8 +91,8 @@ void HudRenderingUtility::renderHudBackgroundAndHealth(
     const bool hasTwoWeapons)
 {
     hudSprite.setTextureRect(hudClip.getFrame(
-        hasTwoWeapons ? Hud::Background
-                      : Hud::Background2));
+        hasTwoWeapons ? Hud::Background2
+                      : Hud::Background));
     hudSprite.setPosition(hudOrigin);
     window.draw(hudSprite);
 
@@ -113,9 +117,6 @@ void HudRenderingUtility::renderHudReloadTimeAndModules(
         scene.actors.get<WeaponInventory>(scene.playerEntity);
     const auto activeWeapon =
         weaponInventory.weapons[weaponInventory.activeWeapon];
-    const auto cooldownFactor =
-        (activeWeapon.cooldown - activeWeapon.timeTillFire)
-        / activeWeapon.cooldown;
 
     renderHudReloadTime(hudOrigin, window, hasTwoWeapons);
 
@@ -139,9 +140,22 @@ void HudRenderingUtility::renderHudReloadTime(
     dgm::Window& window,
     const bool hasTwoWeapons)
 {
+    const auto& weaponInventory =
+        scene.actors.get<WeaponInventory>(scene.playerEntity);
+    const auto activeWeapon =
+        weaponInventory.weapons[weaponInventory.activeWeapon];
+    const auto cooldownFactor =
+        (activeWeapon.cooldown - activeWeapon.timeTillFire)
+        / activeWeapon.cooldown;
+
     if (hasTwoWeapons)
     {
+        auto&& reloadShape = sf::RectangleShape({ cooldownFactor * 52.f, 3.f });
+        reloadShape.setFillColor(COLOR_PURPLE);
+        reloadShape.setPosition(hudOrigin + sf::Vector2f { 4.f, 21.f });
+        window.draw(reloadShape);
 
+        // + inactive one
     }
     else {
         auto&& reloadShape = sf::RectangleShape({ cooldownFactor * 50.f, 3.f });
@@ -257,9 +271,8 @@ void HudRenderingUtility::renderHudNavigationArrows(dgm::Window& window)
         auto direction =
             dgm::Math::toUnit(collider.getPosition() - playerPosition);
 
-        auto&& redArrow = atlas.atlas.getClip(atlas.redArrowLocation);
-        hudSprite.setTextureRect(redArrow.getFrame(0));
-        hudSprite.setOrigin(sf::Vector2f(redArrow.getFrameSize() / 2u));
+        hudSprite.setTextureRect(redArrowClip.getFrame(0));
+        hudSprite.setOrigin(sf::Vector2f(redArrowClip.getFrameSize() / 2u));
         hudSprite.setPosition(
             INTERNAL_GAME_RESOLUTION / 2.f + direction * 50.f);
         hudSprite.setRotation(direction.angle());

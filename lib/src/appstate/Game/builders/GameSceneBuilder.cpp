@@ -65,8 +65,10 @@ static inline bool isAbyssTile(int id)
 }
 
 const int TRANSPARENT_TILE_ID = 28;
+#ifdef RENDER_LIGHTS
 const int WALL_LIGHT_TILE_ID = 38;
 const int WALL_LIGHT_TILE_ID2 = 50;
+#endif
 const int DOOR_TILE_ID = 42;
 const int ENEMY_SPAWN_TILE_ID = 43;
 const int PLAYER_SPAWN_TILE_ID = 44;
@@ -245,22 +247,23 @@ GameSceneBuilder::LevelCreationArtifact GameSceneBuilder::evaluateTileLayers(
     {
         for (unsigned x = 0; x < level.dataSize.x; ++x, ++idx)
         {
-            const int tileValue = level.meshLayer.data[idx] - 1;
             const int decorValue = level.decorLayer.data[idx] - 1;
+#ifdef RENDER_LIGHTS
+            const int tileValue = level.meshLayer.data[idx] - 1;
             if (tileValue == WALL_LIGHT_TILE_ID
                 || tileValue == WALL_LIGHT_TILE_ID2)
             {
                 const auto position =
                     sf::Vector2u { x, y }.componentWiseMul(level.voxelSize)
                     + sf::Vector2u { 16, 69 };
-#ifdef RENDER_LIGHTS
+
                 result.lights.push_back(LightSource {
                     .position = sf::Vector2f { position },
                     .spriteId = 0,
                     .color = COLOR_MUTED_YELLOW,
                 });
-#endif
             }
+#endif
 
             if (decorValue == ENEMY_SPAWN_TILE_ID)
             {

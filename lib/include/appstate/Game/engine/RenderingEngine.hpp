@@ -73,8 +73,6 @@ private:
     const GameTextureAtlas& atlas; // still needed?
     const AppSettings& settings;
     const TouchController& touchController;
-    const StringProvider<StringId>& strings; // remove?
-    const dgm::ResourceManager& resmgr;
     dgm::Camera hudCamera;
     dgm::Camera touchInputCamera;
 
@@ -85,6 +83,5 @@ private:
     ShadeableRenderingPipeline2D pipeline;
     ShadeableRenderingPipeline2D lightPipeline;
     const dgm::Clip& tilesClip;
-    const dgm::Clip& iconsClip;
     Blinker blinker;
 };

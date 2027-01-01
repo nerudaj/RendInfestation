@@ -4,6 +4,7 @@
 #include "appstate/Game/definitions/Constants.hpp"
 #include "appstate/Game/definitions/GameScene.hpp"
 #include "appstate/Game/definitions/GameTextureAtlas.hpp"
+#include "input/TouchController.hpp"
 #include "strings/StringId.hpp"
 #include "strings/StringProvider.hpp"
 #include <DGM/classes/ResourceManager.hpp>
@@ -19,23 +20,25 @@ public:
         const GameTextureAtlas& atlas,
         GameScene& scene,
         const StringProvider<StringId>& strings)
-    : resmgr(resmgr)
+    : strings(strings)
     , scene(scene)
-    , strings(strings)
     , hudSprite(atlas.atlas.getTexture())
     , hudClip(atlas.atlas.getClip(atlas.hudLocation))
     , modulesClip(atlas.atlas.getClip(atlas.modulesLocation))
+    , iconsClip(atlas.atlas.getClip(atlas.iconsLocation))
     , reviveIconClip(atlas.atlas.getClip(atlas.reviveIconLocation))
+    , redArrowClip(atlas.atlas.getClip(atlas.redArrowLocation))
     , text(resmgr.get<sf::Font>(FONT_NAME))
     {}
 
 public:
     void renderHud(dgm::Window& window);
 
-    void renderInteractPrompt(dgm::Window& window, const sf::Vector& origin);
+    void renderInteractPrompt(dgm::Window& window, const sf::Vector2f& origin);
     
     void renderTouchControls(
         dgm::Window& window,
+        const TouchController& touchController,
         const bool renderAllTouchControls);
 
 private:
@@ -63,13 +66,14 @@ private:
     void renderHudStrings(dgm::Window& window);
 
 private:
-    const dgm::ResourceManager& resmgr;
     const StringProvider<StringId>& strings;
     GameScene& scene;
     sf::Sprite hudSprite;
     const dgm::Clip& hudClip;
     const dgm::Clip& modulesClip;
+    const dgm::Clip& iconsClip;
     const dgm::Clip& reviveIconClip;
+    const dgm::Clip& redArrowClip;
     sf::Text text;
     TextBoundsCache textBounds;
 };

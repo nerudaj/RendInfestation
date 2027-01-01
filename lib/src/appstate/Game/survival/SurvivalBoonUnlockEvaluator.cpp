@@ -56,7 +56,7 @@ void SurvivalBoonUnlockEvaluator::evaluateUnlocks(
     }
 
     auto&& hasCombo =
-        [this, &playerInventory](const std::array<WeaponModule, 3u>& combo)
+        [&playerInventory](const std::array<WeaponModule, 3u>& combo)
     {
         const auto comboSet = combo | std::ranges::to<std::set>();
 
@@ -109,7 +109,7 @@ void SurvivalBoonUnlockEvaluator::evaluatePostGameUnlocks(
                            WeaponModule::AutomaticShotgun };
     for (auto&& [idx, module] : uni::views::enumerate(modules))
     {
-        if (mapIdx == idx && beatenWaveNum >= 10
+        if (mapIdx == static_cast<size_t>(idx) && beatenWaveNum >= 10
             && saves.tryUnlockModuleInShop(module) == UnlockStatus::Ok)
         {
             postMessage(StringId::ShopsHaveNewStuff);

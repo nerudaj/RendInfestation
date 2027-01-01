@@ -20,8 +20,8 @@ struct [[nodiscard]] GameBoons final
 
 struct [[nodiscard]] GameModeProperties final
 {
-    GameMode mode;
+    GameMode mode = GameMode::Survival;
     size_t mapIdx = 0;
-    std::string mapName;
-    GameBoons boons;
+    std::string mapName = "";
+    GameBoons boons = {};
 };

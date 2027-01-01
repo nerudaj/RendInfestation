@@ -38,7 +38,7 @@ struct [[nodiscard]] ColliderOptions final
 struct [[nodiscard]] Collider final
 {
     std::variant<dgm::Rect, dgm::Circle> shape;
-    ColliderOptions options;
+    ColliderOptions options = {};
 
     template<class T>
         requires std::same_as<T, dgm::Rect> || std::same_as<T, dgm::Circle>
@@ -197,7 +197,7 @@ struct [[nodiscard]] ProjectileInventory final
     EntityKind originator = {};
     // This is just solely for the Turret to know what weapon it should
     // get
-    std::vector<WeaponModule> spawnerDef;
+    std::vector<WeaponModule> spawnerDef = {};
 };
 
 struct [[nodiscard]] Weapon final
