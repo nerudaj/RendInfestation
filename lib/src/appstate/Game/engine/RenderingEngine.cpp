@@ -93,11 +93,13 @@ void RenderingEngine::renderWorld(dgm::Window& window)
     const auto playerPosition =
         scene.actors.get<Collider>(scene.playerEntity).getPosition();
 
+    const auto activeWeapon = scene.actors.get<WeaponInventory>(scene.playerEntity).activeWeapon;
+
     pipeline.addFace(
         playerPosition
             + scene.actors.get<LookDirection>(scene.playerEntity).get(),
         sf::FloatRect {
-            atlas.atlas.getClip(atlas.crosshairsLocation).getFrame(0) });
+            atlas.atlas.getClip(atlas.crosshairsLocation).getFrame(activeWeapon) });
 
     addParticlesToPipeline();
 
